@@ -1,6 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
-import { publicUrl, resolveLogoUrl } from "../../utils/publicUrl";
-import { useSettings } from "../../contexts/SettingsContext";
+import { useAppBranding } from "../../contexts/SettingsContext";
 import {
   Outlet,
   NavLink,
@@ -41,9 +40,8 @@ import { SoftphoneButton } from "../sip/SoftphoneButton";
 
 export const DispatcherLayout: React.FC = () => {
   const { t, i18n } = useTranslation();
-  const { settings } = useSettings();
-  const navLogo =
-    resolveLogoUrl(settings?.logo_small_url) ?? publicUrl("epm-logo.png");
+  // Uploaded branding (settings_attachments) first, then the plain setting.
+  const { smallLogo: navLogo, logoAlt } = useAppBranding();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
@@ -139,7 +137,7 @@ export const DispatcherLayout: React.FC = () => {
         <div className="flex items-center gap-3">
           <img
             src={navLogo}
-            alt={settings?.logo_alt_text || "Automax"}
+            alt={logoAlt}
             className={collapsed ? "h-8 w-auto" : "h-10 w-auto"}
           />
         </div>
