@@ -339,6 +339,11 @@ const EoRecordsPage = lazy(() =>
     default: m.EoRecordsPage,
   })),
 );
+const EoExecutiveTrackerPage = lazy(() =>
+  import("./pages/eo/EoExecutiveTrackerPage").then((m) => ({
+    default: m.EoExecutiveTrackerPage,
+  })),
+);
 const EoRecordDetailPage = lazy(() =>
   import("./pages/eo/EoRecordDetailPage").then((m) => ({
     default: m.EoRecordDetailPage,
@@ -1681,6 +1686,10 @@ function App() {
                           element={<EoRecordsPage />}
                         />
                         <Route path="/eo/records" element={<EoRecordsPage />} />
+                        <Route
+                          path="/eo/executive-tracker"
+                          element={<EoExecutiveTrackerPage />}
+                        />
                         <Route
                           path="/eo/:typeKey"
                           element={<EoRecordsPage />}

@@ -25,13 +25,15 @@ import { EoFieldValue } from "../../components/eo/EoFieldValue";
 import { EoStateBadge } from "../../components/eo/EoStateBadge";
 import { EoRecordFacts } from "../../components/eo/EoRecordFacts";
 import { EoRecordHistory } from "../../components/eo/EoRecordHistory";
+import { EoExecutionTracker } from "../../components/eo/EoExecutionTracker";
 import { EoTransitionModal } from "../../components/eo/EoTransitionModal";
 import { EoAddChildLink } from "../../components/eo/EoAddChildLink";
 import { EoParentLink } from "../../components/eo/EoParentLink";
+import { useEoRecordTracker } from "../../hooks/useEoTracker";
 import { flattenRecordValues } from "../../lib/eoFields";
 import { eoIsBlocked } from "../../lib/eoBlocking";
 
-type TabKey = "details" | "children" | "history";
+type TabKey = "details" | "children" | "history" | "tracker";
 
 export const EoRecordDetailPage: React.FC = () => {
   const { t } = useTranslation();
@@ -91,6 +93,11 @@ export const EoRecordDetailPage: React.FC = () => {
   // tab's badge is the server's `total_items`, and a count nothing has
   // fetched is a count the page cannot substantiate.
   const historyQuery = useEoHistory(id ?? "", historyPage);
+  // Tracker query is lazy: only the record id when the tracker tab is open.
+  // `useEoRecordTracker` already passes enabled: !!recordId, so undefined on
+  // the other tabs keeps it idle.
+  const trackerRecordId = tab === "tracker" ? id : undefined;
+  const trackerQuery = useEoRecordTracker(trackerRecordId);
 
   const workflowIds = useMemo(
     () =>
@@ -409,9 +416,36 @@ export const EoRecordDetailPage: React.FC = () => {
               </span>
             )}
           </button>
+          <button
+            onClick={() => setTab("tracker")}
+            className={tabClass("tracker")}
+          >
+            {t("eo.detail.tabs.tracker", "Executive Tracker")}
+          </button>
         </div>
 
-        {tab === "history" ? (
+        {tab === "tracker" ? (
+          <div className="p-6">
+            {(() => {
+              const tr = trackerQuery.data?.data;
+              const rows = tr
+                ? [
+                    ...(tr.stages ?? []).flatMap((s) => s.assignments ?? []),
+                    ...(tr.assignments_without_stage ?? []),
+                    ...(tr.direct_tasks ?? []),
+                  ]
+                : [];
+              return (
+                <EoExecutionTracker
+                  rows={rows}
+                  isLoading={trackerQuery.isLoading}
+                  error={trackerQuery.error}
+                  hideOrigin
+                />
+              );
+            })()}
+          </div>
+        ) : tab === "history" ? (
           <div className="p-6">
             <EoRecordHistory
               query={historyQuery}

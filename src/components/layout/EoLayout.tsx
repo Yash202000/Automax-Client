@@ -14,6 +14,7 @@ import {
   UserCircle,
   Languages,
   Layers,
+  LineChart,
 } from "lucide-react";
 import { useAuthStore } from "../../stores/authStore";
 import { authApi } from "../../api/auth";
@@ -190,6 +191,12 @@ export const EoLayout: React.FC = () => {
             "/eo/records",
             t("eo.nav.allRecords", "All records"),
             Layers,
+            true,
+          )}
+          {navItem(
+            "/eo/executive-tracker",
+            t("eo.nav.executiveTracker", "Executive Tracker"),
+            LineChart,
             true,
           )}
         </div>
