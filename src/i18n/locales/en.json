@@ -6067,6 +6067,8 @@
       "searchPlaceholder": "Reference or subject…"
     },
     "form": {
+      "carriedOverFrom": "Carried over from directive {{reference}} — read only",
+      "carriedOver": "Carried over from the directive — read only",
       "systemManaged": "Set automatically by the system",
       "selectPlaceholder": "Select…",
       "options": {
@@ -6120,6 +6122,27 @@
       "previewFailed": "Could not preview that file",
       "previewNotSupported": "This kind of file cannot be previewed safely, so it was downloaded instead.",
       "defaultName": "attachment"
+    },
+    "plan": {
+      "stages": {
+        "title": "Stages",
+        "hint": "Add one row per stage. The total duration is calculated automatically.",
+        "name": "Stage name",
+        "weeks": "Duration (weeks)",
+        "body": "Owning body",
+        "output": "Expected output",
+        "namePlaceholder": "e.g. Process mapping",
+        "weeksPlaceholder": "e.g. 2",
+        "bodyPlaceholder": "Select a body",
+        "outputPlaceholder": "e.g. Signed process map",
+        "add": "Add stage",
+        "remove": "Remove stage",
+        "total": "Total duration",
+        "weeksValue": "{{count}} weeks",
+        "required": "Add at least one stage to the plan.",
+        "incomplete": "Fill in the stage name, a duration of at least 1 week, the owning body and the expected output for every stage.",
+        "someFailed": "The plan was created, but {{count}} stage(s) could not be saved. Add them from the plan's Children tab."
+      }
     },
     "create": {
       "title": "New {{type}}",

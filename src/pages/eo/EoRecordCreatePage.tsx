@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import {
   Link,
   useNavigate,
@@ -16,7 +16,19 @@ import {
 import { useLocalizedField } from "../../hooks/useLocalizedField";
 import { usePermissions } from "../../hooks/usePermissions";
 import { EoRecordForm } from "../../components/eo/EoRecordForm";
+import { EoPlanStagesEditor } from "../../components/eo/EoPlanStagesEditor";
+import {
+  emptyStageRow,
+  isStageRowComplete,
+  isStageRowEmpty,
+  type EoPlanStageRow,
+} from "../../lib/eoPlanStages";
+import { flattenRecordValues } from "../../lib/eoFields";
 import type { EoValues } from "../../types/eoRecord";
+
+const EO_PLAN_TYPE_KEY = "eo_execution_plan";
+const EO_STAGE_TYPE_KEY = "eo_execution_plan_stage";
+const EO_STAGE_LINK_KEY = "eo_execution_plan_stage_parent";
 
 export const EoRecordCreatePage: React.FC = () => {
   const { t } = useTranslation();
@@ -67,6 +79,73 @@ export const EoRecordCreatePage: React.FC = () => {
     [typesQuery.data, parentRecord],
   );
 
+  const stageType = useMemo(
+    () =>
+      (typesQuery.data?.data ?? []).find(
+        (rt) => rt.key === EO_STAGE_TYPE_KEY && !rt.is_abstract,
+      ),
+    [typesQuery.data],
+  );
+  const withStages =
+    recordType?.key === EO_PLAN_TYPE_KEY && hasParent && !!stageType;
+  const [stageRows, setStageRows] = useState<EoPlanStageRow[]>([
+    emptyStageRow(),
+  ]);
+  const [stageError, setStageError] = useState<string | undefined>();
+  const [savingStages, setSavingStages] = useState(false);
+
+  const validateStages = (): boolean => {
+    if (!withStages) return true;
+    const filled = stageRows.filter((r) => !isStageRowEmpty(r));
+    if (filled.length === 0) {
+      setStageError(
+        t("eo.plan.stages.required", "Add at least one stage to the plan."),
+      );
+      return false;
+    }
+    if (!filled.every(isStageRowComplete)) {
+      setStageError(
+        t(
+          "eo.plan.stages.incomplete",
+          "Fill in the stage name, a duration of at least 1 week, the owning body and the expected output for every stage.",
+        ),
+      );
+      return false;
+    }
+    setStageError(undefined);
+    return true;
+  };
+
+  const createStages = async (planId: string): Promise<number> => {
+    if (!withStages || !stageType) return 0;
+    const parentValues = parentRecord ? flattenRecordValues(parentRecord) : {};
+    let failed = 0;
+    for (const row of stageRows.filter((r) => !isStageRowEmpty(r))) {
+      const name = row.stage.trim();
+      try {
+        await createRecord.mutateAsync({
+          record_type_id: stageType.id,
+          parent_record_id: planId,
+          parent_link_type_key: EO_STAGE_LINK_KEY,
+          values: {
+            subject_ar: name,
+            subject_en: name,
+            priority: parentValues.priority,
+            sensitivity: parentValues.sensitivity,
+            owning_body_id: row.body,
+            stage: name,
+            weeks: Number(row.weeks),
+            body: row.body,
+            output: row.output.trim(),
+          },
+        });
+      } catch {
+        failed += 1;
+      }
+    }
+    return failed;
+  };
+
   const handleSubmit = async (values: EoValues) => {
     if (!recordType) return;
     const res = await createRecord.mutateAsync({
@@ -79,8 +158,27 @@ export const EoRecordCreatePage: React.FC = () => {
         : {}),
       values,
     });
-    toast.success(t("eo.create.success", "Record created"));
     const created = res?.data;
+    let failedStages = 0;
+    if (created && withStages) {
+      setSavingStages(true);
+      try {
+        failedStages = await createStages(created.id);
+      } finally {
+        setSavingStages(false);
+      }
+    }
+    if (failedStages > 0) {
+      toast.warning(
+        t("eo.plan.stages.someFailed", {
+          count: failedStages,
+          defaultValue:
+            "The plan was created, but {{count}} stage(s) could not be saved. Add them from the plan's Children tab.",
+        }),
+      );
+    } else {
+      toast.success(t("eo.create.success", "Record created"));
+    }
     navigate(
       created ? `/eo/${recordType.key}/${created.id}` : `/eo/${recordType.key}`,
     );
@@ -192,8 +290,22 @@ export const EoRecordCreatePage: React.FC = () => {
         recordType={recordType}
         parentRecord={hasParent ? parentRecord : undefined}
         parentTypeKey={hasParent ? parentTypeKey : undefined}
+        extraSection={
+          withStages ? (
+            <EoPlanStagesEditor
+              rows={stageRows}
+              onChange={(rows) => {
+                setStageRows(rows);
+                setStageError(undefined);
+              }}
+              error={stageError}
+              disabled={createRecord.isPending || savingStages}
+            />
+          ) : undefined
+        }
+        validateExtra={validateStages}
         submitLabel={t("eo.create.submit", "Create record")}
-        isSubmitting={createRecord.isPending}
+        isSubmitting={createRecord.isPending || savingStages}
         onSubmit={handleSubmit}
         cancelTo={
           // Cancelling a child create returns to the record it was started
