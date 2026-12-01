@@ -25,13 +25,15 @@ import { EoFieldValue } from "../../components/eo/EoFieldValue";
 import { EoStateBadge } from "../../components/eo/EoStateBadge";
 import { EoRecordFacts } from "../../components/eo/EoRecordFacts";
 import { EoRecordHistory } from "../../components/eo/EoRecordHistory";
+import { EoExecutionTracker } from "../../components/eo/EoExecutionTracker";
+import { SAMPLE_TRACKER_ROWS } from "../../lib/eoTracker";
 import { EoTransitionModal } from "../../components/eo/EoTransitionModal";
 import { EoAddChildLink } from "../../components/eo/EoAddChildLink";
 import { EoParentLink } from "../../components/eo/EoParentLink";
 import { flattenRecordValues } from "../../lib/eoFields";
 import { eoIsBlocked } from "../../lib/eoBlocking";
 
-type TabKey = "details" | "children" | "history";
+type TabKey = "details" | "children" | "history" | "tracker";
 
 export const EoRecordDetailPage: React.FC = () => {
   const { t } = useTranslation();
@@ -409,9 +411,23 @@ export const EoRecordDetailPage: React.FC = () => {
               </span>
             )}
           </button>
+          <button
+            onClick={() => setTab("tracker")}
+            className={tabClass("tracker")}
+          >
+            {t("eo.detail.tabs.tracker", "Executive Tracker")}
+          </button>
         </div>
 
-        {tab === "history" ? (
+        {tab === "tracker" ? (
+          <div className="p-6">
+            {/* SAMPLE_TRACKER_ROWS is placeholder data shared with the
+                Executive Tracker page, not this record's own commitments: no
+                endpoint serves them yet. The heading and table belong to the
+                component. */}
+            <EoExecutionTracker rows={SAMPLE_TRACKER_ROWS} />
+          </div>
+        ) : tab === "history" ? (
           <div className="p-6">
             <EoRecordHistory
               query={historyQuery}

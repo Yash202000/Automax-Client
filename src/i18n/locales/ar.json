@@ -6048,8 +6048,26 @@
       "section": "المكتب التنفيذي",
       "myAssigned": "المسندة إليّ",
       "allRecords": "كل السجلات",
+      "executiveTracker": "المتابع التنفيذي",
       "recordTypes": "السجلات",
       "noRegisters": "لم يتم منحك أي سجلات. اطلب من المسؤول منحك صلاحية على نوع سجل."
+    },
+    "tracker": {
+      "title": "متتبع التنفيذ",
+      "description": "المراحل والتواريخ والمسؤولون. الالتزامات من الظهور الإعلامي والزيارات الرسمية واللجان تظهر في المتتبع نفسه.",
+      "item": "البند",
+      "comesFrom": "المصدر",
+      "responsible": "المسؤول",
+      "dueDate": "تاريخ الاستحقاق",
+      "done": "الإنجاز",
+      "noItems": "لا يوجد ما يتم تتبعه بعد.",
+      "status": {
+        "label": "الحالة",
+        "notStarted": "لم يبدأ",
+        "inProgress": "قيد التنفيذ",
+        "done": "مكتمل",
+        "overdue": "متأخر"
+      }
     },
     "table": {
       "reference": "المرجع",
@@ -6195,7 +6213,8 @@
       "tabs": {
         "details": "التفاصيل",
         "children": "السجلات الفرعية",
-        "history": "السجل الزمني"
+        "history": "السجل الزمني",
+        "tracker": "المتابع التنفيذي"
       },
       "childrenPageOf": "صفحة {{current}} من {{total}}",
       "historyPageOf": "صفحة {{current}} من {{total}}",

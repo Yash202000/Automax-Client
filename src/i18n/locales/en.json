@@ -6043,8 +6043,26 @@
       "section": "Executive Office",
       "myAssigned": "My assigned",
       "allRecords": "All records",
+      "executiveTracker": "Executive Tracker",
       "recordTypes": "Registers",
       "noRegisters": "No registers have been granted to you. Ask an administrator for access to a record type."
+    },
+    "tracker": {
+      "title": "Execution tracker",
+      "description": "Stages, dates and who is responsible. Commitments from Media Appearances, Official Visits and Committees show in the same tracker.",
+      "item": "Item",
+      "comesFrom": "Comes from",
+      "responsible": "Responsible",
+      "dueDate": "Due date",
+      "done": "Done",
+      "noItems": "Nothing is being tracked yet.",
+      "status": {
+        "label": "Status",
+        "notStarted": "Not started",
+        "inProgress": "In progress",
+        "done": "Done",
+        "overdue": "Overdue"
+      }
     },
     "table": {
       "reference": "Reference",
@@ -6178,7 +6196,8 @@
       "tabs": {
         "details": "Details",
         "children": "Children",
-        "history": "History"
+        "history": "History",
+        "tracker": "Executive Tracker"
       },
       "childrenPageOf": "Page {{current}} of {{total}}",
       "historyPageOf": "Page {{current}} of {{total}}",
