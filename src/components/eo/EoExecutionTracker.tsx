@@ -1,158 +1,228 @@
 import React from "react";
+import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import type { EoTrackerRow, EoTrackerStatus } from "../../lib/eoTracker";
+import { Loader2, AlertCircle, FileText } from "lucide-react";
+import type {
+  EoTrackerCommitment,
+  EoTrackerStatus,
+} from "../../types/eoTracker";
+import { useLocalizedField } from "../../hooks/useLocalizedField";
 
-/**
- * The execution tracker: stages, dates and who is responsible, in one table.
- *
- * Presentational and data-source agnostic ON PURPOSE. The tracker is shown in
- * more than one place — the Executive Tracker page lists every commitment,
- * while a single Directive or Execution Plan shows only its own — so the rows
- * are passed in and this component never fetches. Give it `rows` from
- * whichever query the caller already runs.
- *
- * Status is NOT derived here either. "Overdue" is a decision about a due date
- * and the record's state that belongs to the caller (or, in time, the server);
- * computing it from `dueDate < today` inside a presentational component would
- * mark a finished item overdue and hide the real rule. Callers that have no
- * rule yet can use `deriveTrackerStatus` below, which states its assumption.
- */
+const STATUS_STYLES: Record<EoTrackerStatus, string> = {
+  not_started:
+    "bg-slate-100 text-slate-700 dark:bg-slate-700/40 dark:text-slate-200",
+  in_progress:
+    "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300",
+  overdue: "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300",
+  done: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300",
+};
 
-interface EoExecutionTrackerProps {
-  rows: EoTrackerRow[];
-  title?: string;
-  description?: string;
-  /** Hides the heading block when the caller supplies its own. */
-  showHeader?: boolean;
-  /** Shown in place of the table when `rows` is empty. */
+const STATUS_LABELS: Record<EoTrackerStatus, string> = {
+  not_started: "Not started",
+  in_progress: "In progress",
+  overdue: "Overdue",
+  done: "Done",
+};
+
+const formatDate = (iso?: string | null) =>
+  iso
+    ? new Date(iso).toLocaleDateString(undefined, {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+      })
+    : "—";
+
+interface Props {
+  rows: EoTrackerCommitment[];
+  isLoading?: boolean;
+  error?: unknown;
   emptyMessage?: string;
-  className?: string;
+  /** When true the "Record" (parent) column is hidden — useful on a per-record view. */
+  hideOrigin?: boolean;
 }
 
-const STATUS_CLASSES: Record<EoTrackerStatus, string> = {
-  not_started:
-    "bg-slate-100 text-slate-600 dark:bg-slate-700/60 dark:text-slate-300",
-  in_progress: "bg-blue-500/10 text-blue-700 dark:text-blue-300",
-  done: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
-  overdue:
-    "bg-amber-500/20 text-amber-800 dark:bg-amber-400/15 dark:text-amber-300",
-};
-
-export const EoExecutionTracker: React.FC<EoExecutionTrackerProps> = ({
+/**
+ * Shared commitments table. Powers the Executive Tracker page and the record
+ * detail page's tracker tab. Data shape matches GET /eo-records/tracker items
+ * and the commitments nested inside GET /eo-records/:id/tracker.
+ */
+export const EoExecutionTracker: React.FC<Props> = ({
   rows,
-  title,
-  description,
-  showHeader = true,
+  isLoading,
+  error,
   emptyMessage,
-  className = "",
+  hideOrigin = false,
 }) => {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
+  const localize = useLocalizedField();
 
-  const statusLabel: Record<EoTrackerStatus, string> = {
-    not_started: t("eo.tracker.status.notStarted", "Not started"),
-    in_progress: t("eo.tracker.status.inProgress", "In progress"),
-    done: t("eo.tracker.status.done", "Done"),
-    overdue: t("eo.tracker.status.overdue", "Overdue"),
-  };
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center py-20">
+        <Loader2 className="w-6 h-6 animate-spin text-slate-400" />
+      </div>
+    );
+  }
 
-  const headerCell =
-    "px-6 py-3 ltr:text-left rtl:text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider";
-  const bodyCell = "px-6 py-4 text-sm text-slate-700 dark:text-slate-200";
-  const dash = "—";
+  if (error) {
+    return (
+      <div className="rounded-xl border border-red-300 dark:border-red-700/60 bg-red-50 dark:bg-red-900/20 p-4 flex items-center gap-3">
+        <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400" />
+        <p className="text-sm text-red-800 dark:text-red-300">
+          {t(
+            "eo.tracker.loadError",
+            "Could not load the execution tracker. Please try again.",
+          )}
+        </p>
+      </div>
+    );
+  }
 
-  const formatDate = (v?: string | Date | null) => {
-    if (!v) return dash;
-    const d = v instanceof Date ? v : new Date(v);
-    if (Number.isNaN(d.getTime())) return dash;
-    return d.toLocaleDateString(i18n.language, {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-    });
-  };
+  if (!rows.length) {
+    return (
+      <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/40 py-16 text-center">
+        <FileText className="w-6 h-6 mx-auto mb-2 text-slate-300 dark:text-slate-600" />
+        <p className="text-sm text-slate-500 dark:text-slate-400">
+          {emptyMessage || t("eo.tracker.empty", "No commitments to show yet.")}
+        </p>
+      </div>
+    );
+  }
 
   return (
-    <section className={className}>
-      {showHeader && (
-        <div className="mb-5">
-          <h2 className="text-xl font-bold text-slate-900 dark:text-white">
-            {title ?? t("eo.tracker.title", "Execution tracker")}
-          </h2>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-3xl leading-relaxed">
-            {description ??
-              t(
-                "eo.tracker.description",
-                "Stages, dates and who is responsible. Commitments from Media Appearances, Official Visits and Committees show in the same tracker.",
+    <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/40 overflow-hidden">
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead className="bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+            <tr>
+              <th className="text-left font-semibold px-4 py-3">
+                {t("eo.tracker.col.reference", "Reference")}
+              </th>
+              <th className="text-left font-semibold px-4 py-3">
+                {t("eo.tracker.col.subject", "Subject")}
+              </th>
+              <th className="text-left font-semibold px-4 py-3">
+                {t("eo.tracker.col.body", "Body")}
+              </th>
+              <th className="text-left font-semibold px-4 py-3">
+                {t("eo.tracker.col.responsible", "Responsible")}
+              </th>
+              <th className="text-left font-semibold px-4 py-3">
+                {t("eo.tracker.col.due", "Due date")}
+              </th>
+              <th className="text-left font-semibold px-4 py-3">
+                {t("eo.tracker.col.status", "Status")}
+              </th>
+              {!hideOrigin && (
+                <th className="text-left font-semibold px-4 py-3">
+                  {t("eo.tracker.col.comesFrom", "Record")}
+                </th>
               )}
-          </p>
-        </div>
-      )}
-
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
-        {rows.length === 0 ? (
-          <p className="px-6 py-12 text-center text-sm text-slate-500 dark:text-slate-400">
-            {emptyMessage ??
-              t("eo.tracker.noItems", "Nothing is being tracked yet.")}
-          </p>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead>
-                <tr className="bg-slate-50 dark:bg-slate-800">
-                  <th className={headerCell}>{t("eo.tracker.item", "Item")}</th>
-                  <th className={headerCell}>
-                    {t("eo.tracker.comesFrom", "Comes from")}
-                  </th>
-                  <th className={headerCell}>
-                    {t("eo.tracker.responsible", "Responsible")}
-                  </th>
-                  <th className={headerCell}>
-                    {t("eo.tracker.dueDate", "Due date")}
-                  </th>
-                  <th className={headerCell}>
-                    {t("eo.tracker.status.label", "Status")}
-                  </th>
-                  <th className={headerCell}>{t("eo.tracker.done", "Done")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => {
+              const subject =
+                localize(
+                  row as unknown as Record<string, unknown>,
+                  "subject",
+                ) ||
+                row.subject_en ||
+                row.subject_ar ||
+                "—";
+              const typeName =
+                localize(
+                  row as unknown as Record<string, unknown>,
+                  "record_type_name",
+                ) ||
+                row.record_type_name ||
+                row.record_type_key;
+              const bodyName = row.body
+                ? localize(
+                    row.body as unknown as Record<string, unknown>,
+                    "name",
+                  ) ||
+                  row.body.name ||
+                  "—"
+                : "—";
+              const stateName =
+                localize(
+                  row as unknown as Record<string, unknown>,
+                  "state_name",
+                ) ||
+                row.state_name ||
+                "—";
+              const originName = row.comes_from
+                ? localize(
+                    row.comes_from as unknown as Record<string, unknown>,
+                    "type_name",
+                  ) || row.comes_from.type_name
+                : "";
+              return (
+                <tr
+                  key={row.id}
+                  className="border-t border-slate-100 dark:border-slate-700/60 hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors"
+                >
+                  <td className="px-4 py-3 font-medium whitespace-nowrap">
+                    <Link
+                      to={`/eo/${row.record_type_key}/${row.id}`}
+                      className="text-blue-600 dark:text-blue-400 hover:underline"
+                    >
+                      {row.reference}
+                    </Link>
+                    <div className="text-xs text-slate-400">{typeName}</div>
+                  </td>
+                  <td className="px-4 py-3 text-slate-700 dark:text-slate-200 max-w-md">
+                    <div className="truncate" title={subject}>
+                      {subject}
+                    </div>
+                    <div className="text-xs text-slate-400">{stateName}</div>
+                  </td>
+                  <td className="px-4 py-3 text-slate-600 dark:text-slate-300">
+                    {bodyName}
+                  </td>
+                  <td className="px-4 py-3 text-slate-600 dark:text-slate-300">
+                    {row.responsible?.name || "—"}
+                  </td>
+                  <td className="px-4 py-3 text-slate-600 dark:text-slate-300 whitespace-nowrap">
+                    {formatDate(row.due_date)}
+                  </td>
+                  <td className="px-4 py-3">
+                    <span
+                      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${STATUS_STYLES[row.status]}`}
+                    >
+                      {t(
+                        `eo.tracker.status.${row.status}`,
+                        STATUS_LABELS[row.status],
+                      )}
+                    </span>
+                  </td>
+                  {!hideOrigin && (
+                    <td className="px-4 py-3 text-slate-600 dark:text-slate-300 whitespace-nowrap">
+                      {row.comes_from ? (
+                        <Link
+                          to={`/eo/${row.comes_from.type_key}/${row.comes_from.record_id}`}
+                          className="text-blue-600 dark:text-blue-400 hover:underline"
+                        >
+                          {row.comes_from.reference}
+                        </Link>
+                      ) : (
+                        "—"
+                      )}
+                      {row.comes_from && (
+                        <div className="text-xs text-slate-400">
+                          {originName}
+                        </div>
+                      )}
+                    </td>
+                  )}
                 </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-                {rows.map((row) => (
-                  <tr
-                    key={row.id}
-                    className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
-                  >
-                    <td className={`${bodyCell} font-medium`}>{row.item}</td>
-                    <td className={bodyCell}>
-                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 dark:bg-slate-700/60 dark:text-slate-200 whitespace-nowrap">
-                        {row.comesFrom}
-                      </span>
-                    </td>
-                    <td className={bodyCell}>{row.responsible || dash}</td>
-                    <td className={`${bodyCell} whitespace-nowrap`}>
-                      {formatDate(row.dueDate)}
-                    </td>
-                    <td className={bodyCell}>
-                      <span
-                        data-status={row.status}
-                        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold whitespace-nowrap ${STATUS_CLASSES[row.status]}`}
-                      >
-                        {statusLabel[row.status]}
-                      </span>
-                    </td>
-                    <td className={bodyCell}>
-                      {row.done === undefined
-                        ? dash
-                        : `${Math.round(row.done)}%`}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+              );
+            })}
+          </tbody>
+        </table>
       </div>
-    </section>
+    </div>
   );
 };
-
-export default EoExecutionTracker;
