@@ -20,7 +20,11 @@ import { useLocalizedField } from "../../hooks/useLocalizedField";
 import { EoRecordFilters } from "../../components/eo/EoRecordFilters";
 import { EoStateBadge } from "../../components/eo/EoStateBadge";
 import { EoFieldValue } from "../../components/eo/EoFieldValue";
-import { flattenRecordValues, registerColumnFields } from "../../lib/eoFields";
+import {
+  eoErrorMessage,
+  flattenRecordValues,
+  registerColumnFields,
+} from "../../lib/eoFields";
 import type { EoRecord, EoRecordFilter } from "../../types/eoRecord";
 
 const PRIORITY_CLASSES: Record<string, string> = {
@@ -257,9 +261,10 @@ export const EoRecordsPage: React.FC = () => {
                 {t("eo.failedToLoad", "Could not load the register")}
               </h3>
               <p className="mt-1 text-sm text-red-700 dark:text-red-400">
-                {error instanceof Error
-                  ? error.message
-                  : t("eo.unexpectedError", "An unexpected error occurred")}
+                {eoErrorMessage(
+                  error,
+                  t("eo.unexpectedError", "An unexpected error occurred"),
+                )}
               </p>
             </div>
           </div>

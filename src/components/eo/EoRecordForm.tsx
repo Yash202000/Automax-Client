@@ -1,15 +1,22 @@
 import React, { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import { AlertCircle, Loader2, Save } from "lucide-react";
+import { AlertCircle, Loader2, Lock, Save } from "lucide-react";
 import { toast } from "sonner";
 import { EoFieldInput } from "./EoFieldInput";
 import { useEoEffectiveFields } from "../../hooks/useEoRecords";
 import { useLocalizedField } from "../../hooks/useLocalizedField";
 import {
+  EO_NOT_FUTURE_DATE_KEYS,
+  EO_NOT_PAST_DATE_KEYS,
   buildValuesPayload,
+  eoErrorMessage,
+  eoToday,
+  eoFieldErrorMap,
   flattenRecordValues,
+  inheritedSourceTypeKey,
   isEmptyValue,
+  isReadOnlyField,
   seedFormValues,
   writableFields,
 } from "../../lib/eoFields";
@@ -24,6 +31,10 @@ interface EoRecordFormProps {
   recordType: EoRecordType;
   /** Present when editing; absent when creating. */
   record?: EoRecord;
+  parentRecord?: EoRecord;
+  parentTypeKey?: string;
+  extraSection?: React.ReactNode;
+  validateExtra?: () => boolean;
   submitLabel: string;
   isSubmitting: boolean;
   // eslint-disable-next-line no-unused-vars
@@ -55,6 +66,9 @@ const WIDE_KINDS = new Set([
 export const EoRecordForm: React.FC<EoRecordFormProps> = ({
   recordType,
   record,
+  parentRecord,
+  extraSection,
+  validateExtra,
   submitLabel,
   isSubmitting,
   onSubmit,
@@ -85,6 +99,15 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
   }
 
   const editable = useMemo(() => writableFields(fields), [fields]);
+  const displayed = useMemo(
+    () =>
+      fields.filter(
+        (f) =>
+          (!isReadOnlyField(f) || inheritedSourceTypeKey(f) !== null) &&
+          !(!record && f.required_mode === "at_state"),
+      ),
+    [fields, record],
+  );
 
   /**
    * What the server currently stores, as opposed to what the form holds. Only
@@ -96,6 +119,18 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
     () => (record ? flattenRecordValues(record) : {}),
     [record],
   );
+  const displayedKeys = useMemo(
+    () => new Set(displayed.map((f) => f.key)),
+    [displayed],
+  );
+  const parentValues = useMemo(
+    () => (parentRecord ? flattenRecordValues(parentRecord) : {}),
+    [parentRecord],
+  );
+  const inheritedValue = (field: EoFieldDefinition): unknown => {
+    if (record) return persisted[field.key];
+    return parentValues[field.key];
+  };
 
   const handleChange = (key: string, value: unknown) => {
     setForm((prev) => ({ ...(prev ?? {}), [key]: value }));
@@ -119,6 +154,34 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
           field: label,
           defaultValue: `${label} is required`,
         });
+      }
+    }
+
+    const today = eoToday();
+    for (const field of editable) {
+      if (field.kind !== "date" || !displayedKeys.has(field.key)) continue;
+      const v = form?.[field.key];
+      const day = typeof v === "string" ? v.slice(0, 10) : "";
+      if (!day || next[field.key]) continue;
+      const storedDay =
+        typeof persisted[field.key] === "string"
+          ? String(persisted[field.key]).slice(0, 10)
+          : "";
+      if (day === storedDay) continue;
+      if (EO_NOT_FUTURE_DATE_KEYS.has(field.key) && day > today) {
+        next[field.key] = t(
+          "eo.errors.noFuture",
+          "This date can't be in the future.",
+        );
+      } else if (
+        !record &&
+        EO_NOT_PAST_DATE_KEYS.has(field.key) &&
+        day < today
+      ) {
+        next[field.key] = t(
+          "eo.errors.noPast",
+          "This date can't be in the past.",
+        );
       }
     }
 
@@ -161,7 +224,8 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const clientErrors = validateForm();
-    if (Object.keys(clientErrors).length > 0) {
+    const extraOk = validateExtra ? validateExtra() : true;
+    if (Object.keys(clientErrors).length > 0 || !extraOk) {
       setErrors(clientErrors);
       toast.error(
         t("eo.create.fixErrors", "Fix the highlighted fields and try again"),
@@ -172,30 +236,15 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
     try {
       await onSubmit(buildValuesPayload(fields, form ?? {}));
     } catch (error: unknown) {
-      const res = (
-        error as {
-          response?: {
-            data?: {
-              errors?: Record<string, unknown>;
-              message?: string;
-              error?: string;
-            };
-          };
-        }
-      )?.response?.data;
-      const apiErrors = res?.errors;
-      if (apiErrors && typeof apiErrors === "object") {
-        setErrors((prev) => ({
-          ...prev,
-          ...Object.fromEntries(
-            Object.entries(apiErrors).map(([k, v]) => [k, String(v)]),
-          ),
-        }));
+      const apiErrors = eoFieldErrorMap(error);
+      if (Object.keys(apiErrors).length > 0) {
+        setErrors((prev) => ({ ...prev, ...apiErrors }));
       }
       toast.error(
-        res?.message ||
-          res?.error ||
+        eoErrorMessage(
+          error,
           t("eo.create.fixErrors", "Fix the highlighted fields and try again"),
+        ),
       );
     }
   };
@@ -210,7 +259,33 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
 
   // Errors the API reported for keys this form does not render (rare — an
   // engine-owned key, or a conditional rule naming a field of another type).
-  const renderedKeys = new Set(editable.map((f) => f.key));
+  const renderedKeys = new Set(displayed.map((f) => f.key));
+  const lockedFields = displayed.filter(
+    (f) => inheritedSourceTypeKey(f) !== null,
+  );
+  const openFields = displayed.filter(
+    (f) => inheritedSourceTypeKey(f) === null,
+  );
+  const renderField = (field: EoFieldDefinition) => {
+    const locked = inheritedSourceTypeKey(field) !== null;
+    return (
+      <div
+        key={field.key}
+        className={WIDE_KINDS.has(field.kind) ? "md:col-span-2" : ""}
+      >
+        <EoFieldInput
+          field={field}
+          value={locked ? inheritedValue(field) : form[field.key]}
+          onChange={locked ? () => undefined : handleChange}
+          error={errors[field.key]}
+          disabled={isSubmitting}
+          locked={locked}
+          recordId={record?.id}
+          persistedValue={persisted[field.key]}
+        />
+      </div>
+    );
+  };
   const orphanErrors = Object.entries(errors).filter(
     ([k, v]) => v && k !== "submit" && !renderedKeys.has(k),
   );
@@ -222,36 +297,41 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
           <div className="flex items-start gap-3">
             <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
             <ul className="text-sm text-red-700 dark:text-red-300 space-y-1">
-              {orphanErrors.map(([k, v]) => (
-                <li key={k}>
-                  <span className="font-medium">{k}</span>: {v}
-                </li>
+              {Array.from(new Set(orphanErrors.map(([, v]) => v))).map((v) => (
+                <li key={v}>{v}</li>
               ))}
             </ul>
           </div>
         </div>
       )}
 
+      {lockedFields.length > 0 && (
+        <div className="rounded-xl border-2 border-blue-200 dark:border-blue-800/60 bg-blue-50 dark:bg-blue-950/30 p-6">
+          <div className="flex items-center gap-2 mb-4 text-sm font-semibold uppercase tracking-wide text-blue-700 dark:text-blue-300">
+            <Lock className="w-4 h-4" aria-hidden="true" />
+            {parentRecord?.reference
+              ? t("eo.form.carriedOverFrom", {
+                  reference: parentRecord.reference,
+                  defaultValue: "Carried over from {{reference}} — read only",
+                })
+              : t(
+                  "eo.form.carriedOver",
+                  "Carried over from the directive — read only",
+                )}
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {lockedFields.map(renderField)}
+          </div>
+        </div>
+      )}
+
       <div className="rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 p-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {editable.map((field: EoFieldDefinition) => (
-            <div
-              key={field.key}
-              className={WIDE_KINDS.has(field.kind) ? "md:col-span-2" : ""}
-            >
-              <EoFieldInput
-                field={field}
-                value={form[field.key]}
-                onChange={handleChange}
-                error={errors[field.key]}
-                disabled={isSubmitting}
-                recordId={record?.id}
-                persistedValue={persisted[field.key]}
-              />
-            </div>
-          ))}
+          {openFields.map(renderField)}
         </div>
       </div>
+
+      {extraSection}
 
       <div className="flex items-center justify-end gap-3">
         <button

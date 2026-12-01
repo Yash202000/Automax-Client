@@ -14,7 +14,13 @@ import {
   useEoFieldOptions,
   type EoResolvedOptions,
 } from "../../hooks/useLookupValues";
-import { isReadOnlyField, toFileIdList } from "../../lib/eoFields";
+import {
+  EO_NOT_FUTURE_DATE_KEYS,
+  EO_NOT_PAST_DATE_KEYS,
+  eoToday,
+  isReadOnlyField,
+  toFileIdList,
+} from "../../lib/eoFields";
 import type { EoFieldDefinition } from "../../types/eoRecord";
 import type { Department, User } from "../../types";
 import type { TreeSelectNode } from "../../utils/treeUtils";
@@ -27,6 +33,7 @@ interface EoFieldInputProps {
   onChange: (key: string, value: unknown) => void;
   error?: string;
   disabled?: boolean;
+  locked?: boolean;
   /**
    * The record being edited, when there is one. `file` / `multi_file` need it:
    * POST /eo-records/:id/files files into THAT record's Documenta folder, so
@@ -205,7 +212,8 @@ export const EoFieldInput: React.FC<EoFieldInputProps> = ({
   value,
   onChange,
   error,
-  disabled = false,
+  disabled: disabledProp = false,
+  locked = false,
   recordId,
   persistedValue,
 }) => {
@@ -218,7 +226,8 @@ export const EoFieldInput: React.FC<EoFieldInputProps> = ({
     "help_text",
   );
   const required = field.required_mode === "always";
-  const readOnly = isReadOnlyField(field);
+  const readOnly = isReadOnlyField(field) && !locked;
+  const disabled = disabledProp || locked;
 
   const needsUsers = field.kind === "user";
   const needsDepartments =
@@ -409,6 +418,12 @@ export const EoFieldInput: React.FC<EoFieldInputProps> = ({
           type="date"
           disabled={disabled}
           value={toDateInput(value)}
+          max={EO_NOT_FUTURE_DATE_KEYS.has(field.key) ? eoToday() : undefined}
+          min={
+            !recordId && EO_NOT_PAST_DATE_KEYS.has(field.key)
+              ? eoToday()
+              : undefined
+          }
           // The API stores RFC3339; send midnight UTC the way GoalCreatePage does.
           onChange={(e) =>
             set(e.target.value ? `${e.target.value}T00:00:00Z` : "")

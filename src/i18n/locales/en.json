@@ -6085,6 +6085,8 @@
       "searchPlaceholder": "Reference or subject…"
     },
     "form": {
+      "carriedOverFrom": "Carried over from {{reference}} — read only",
+      "carriedOver": "Carried over from the directive — read only",
       "systemManaged": "Set automatically by the system",
       "selectPlaceholder": "Select…",
       "options": {
@@ -6138,6 +6140,55 @@
       "previewFailed": "Could not preview that file",
       "previewNotSupported": "This kind of file cannot be previewed safely, so it was downloaded instead.",
       "defaultName": "attachment"
+    },
+    "plan": {
+      "stages": {
+        "title": "Stages",
+        "hint": "Add one row per stage. The total duration is calculated automatically.",
+        "name": "Stage name",
+        "weeks": "Duration (weeks)",
+        "body": "Owning body",
+        "output": "Expected output",
+        "namePlaceholder": "e.g. Process mapping",
+        "weeksPlaceholder": "e.g. 2",
+        "bodyPlaceholder": "Select a body",
+        "outputPlaceholder": "e.g. Signed process map",
+        "add": "Add stage",
+        "remove": "Remove stage",
+        "total": "Total duration",
+        "weeksValue": "{{count}} weeks",
+        "required": "Add at least one stage to the plan.",
+        "incomplete": "Fill in the stage name, a duration of at least 1 week, the owning body and the expected output for every stage.",
+        "someFailed": "The plan was created, but {{count}} stage(s) could not be saved. Add them from the plan's Children tab."
+      }
+    },
+    "errors": {
+      "duplicate": "This value is already used by another record. Please enter a different value.",
+      "required": "Please fill in this field.",
+      "automatic": "This field is filled in automatically.",
+      "locked": "This field can't be changed at this stage.",
+      "noFuture": "This date can't be in the future.",
+      "noPast": "This date can't be in the past.",
+      "date": "Please choose a valid date.",
+      "number": "Please enter a number.",
+      "option": "Please choose one of the options in the list.",
+      "planNotApproved": "The execution plan must be approved first.",
+      "planMissing": "Prepare the execution plan and have it approved first.",
+      "planNeeded": "This directive needs an approved execution plan before it can be assigned.",
+      "planNotNeeded": "This directive doesn't need an execution plan. Use “Assign directly” instead.",
+      "comment": "Please add a comment.",
+      "file": "Please attach the required file.",
+      "notAllowed": "This value can't be changed here.",
+      "checkValue": "Please check this value.",
+      "checkFields": "Some details need your attention. Please check the highlighted fields.",
+      "session": "Your session has ended. Please sign in again.",
+      "permission": "You don't have permission to do this.",
+      "notFound": "This record could not be found. It may have been removed.",
+      "conflict": "This can't be done right now. Please refresh the page and try again.",
+      "tooLarge": "The file is too large.",
+      "unavailable": "This service is not available right now. Please try again later.",
+      "network": "We couldn't reach the server. Check your connection and try again.",
+      "generic": "Something went wrong. Please try again."
     },
     "create": {
       "title": "New {{type}}",
