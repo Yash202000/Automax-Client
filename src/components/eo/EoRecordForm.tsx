@@ -9,7 +9,9 @@ import { useLocalizedField } from "../../hooks/useLocalizedField";
 import {
   buildValuesPayload,
   flattenRecordValues,
+  inheritedSourceTypeKey,
   isEmptyValue,
+  isReadOnlyField,
   seedFormValues,
   writableFields,
 } from "../../lib/eoFields";
@@ -24,6 +26,8 @@ interface EoRecordFormProps {
   recordType: EoRecordType;
   /** Present when editing; absent when creating. */
   record?: EoRecord;
+  parentRecord?: EoRecord;
+  parentTypeKey?: string;
   submitLabel: string;
   isSubmitting: boolean;
   // eslint-disable-next-line no-unused-vars
@@ -55,6 +59,8 @@ const WIDE_KINDS = new Set([
 export const EoRecordForm: React.FC<EoRecordFormProps> = ({
   recordType,
   record,
+  parentRecord,
+  parentTypeKey,
   submitLabel,
   isSubmitting,
   onSubmit,
@@ -85,6 +91,13 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
   }
 
   const editable = useMemo(() => writableFields(fields), [fields]);
+  const displayed = useMemo(
+    () =>
+      fields.filter(
+        (f) => !isReadOnlyField(f) || inheritedSourceTypeKey(f) !== null,
+      ),
+    [fields],
+  );
 
   /**
    * What the server currently stores, as opposed to what the form holds. Only
@@ -96,6 +109,17 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
     () => (record ? flattenRecordValues(record) : {}),
     [record],
   );
+  const parentValues = useMemo(
+    () => (parentRecord ? flattenRecordValues(parentRecord) : {}),
+    [parentRecord],
+  );
+  const inheritedValue = (field: EoFieldDefinition): unknown => {
+    if (record) return persisted[field.key];
+    const source = inheritedSourceTypeKey(field);
+    return source && source === parentTypeKey
+      ? parentValues[field.key]
+      : undefined;
+  };
 
   const handleChange = (key: string, value: unknown) => {
     setForm((prev) => ({ ...(prev ?? {}), [key]: value }));
@@ -210,7 +234,7 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
 
   // Errors the API reported for keys this form does not render (rare — an
   // engine-owned key, or a conditional rule naming a field of another type).
-  const renderedKeys = new Set(editable.map((f) => f.key));
+  const renderedKeys = new Set(displayed.map((f) => f.key));
   const orphanErrors = Object.entries(errors).filter(
     ([k, v]) => v && k !== "submit" && !renderedKeys.has(k),
   );
@@ -234,22 +258,26 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
 
       <div className="rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 p-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {editable.map((field: EoFieldDefinition) => (
-            <div
-              key={field.key}
-              className={WIDE_KINDS.has(field.kind) ? "md:col-span-2" : ""}
-            >
-              <EoFieldInput
-                field={field}
-                value={form[field.key]}
-                onChange={handleChange}
-                error={errors[field.key]}
-                disabled={isSubmitting}
-                recordId={record?.id}
-                persistedValue={persisted[field.key]}
-              />
-            </div>
-          ))}
+          {displayed.map((field: EoFieldDefinition) => {
+            const locked = inheritedSourceTypeKey(field) !== null;
+            return (
+              <div
+                key={field.key}
+                className={WIDE_KINDS.has(field.kind) ? "md:col-span-2" : ""}
+              >
+                <EoFieldInput
+                  field={field}
+                  value={locked ? inheritedValue(field) : form[field.key]}
+                  onChange={locked ? () => undefined : handleChange}
+                  error={errors[field.key]}
+                  disabled={isSubmitting}
+                  locked={locked}
+                  recordId={record?.id}
+                  persistedValue={persisted[field.key]}
+                />
+              </div>
+            );
+          })}
         </div>
       </div>
 

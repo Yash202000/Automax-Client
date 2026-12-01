@@ -27,6 +27,7 @@ interface EoFieldInputProps {
   onChange: (key: string, value: unknown) => void;
   error?: string;
   disabled?: boolean;
+  locked?: boolean;
   /**
    * The record being edited, when there is one. `file` / `multi_file` need it:
    * POST /eo-records/:id/files files into THAT record's Documenta folder, so
@@ -205,7 +206,8 @@ export const EoFieldInput: React.FC<EoFieldInputProps> = ({
   value,
   onChange,
   error,
-  disabled = false,
+  disabled: disabledProp = false,
+  locked = false,
   recordId,
   persistedValue,
 }) => {
@@ -218,7 +220,8 @@ export const EoFieldInput: React.FC<EoFieldInputProps> = ({
     "help_text",
   );
   const required = field.required_mode === "always";
-  const readOnly = isReadOnlyField(field);
+  const readOnly = isReadOnlyField(field) && !locked;
+  const disabled = disabledProp || locked;
 
   const needsUsers = field.kind === "user";
   const needsDepartments =

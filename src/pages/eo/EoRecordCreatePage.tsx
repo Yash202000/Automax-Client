@@ -190,6 +190,8 @@ export const EoRecordCreatePage: React.FC = () => {
 
       <EoRecordForm
         recordType={recordType}
+        parentRecord={hasParent ? parentRecord : undefined}
+        parentTypeKey={hasParent ? parentTypeKey : undefined}
         submitLabel={t("eo.create.submit", "Create record")}
         isSubmitting={createRecord.isPending}
         onSubmit={handleSubmit}
