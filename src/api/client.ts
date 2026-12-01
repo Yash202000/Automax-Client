@@ -18,6 +18,8 @@ declare global {
       SIP_PASSWORD?: string;
       ENABLE_GIS?: string;
       ENABLE_WORKFLOW_CODE?: string;
+      ENABLE_CODE_FIELD?: string;
+      USER_PHONE_REQUIRED?: string;
       SESSION_TIMEOUT_MINUTES?: string;
       APP_VERSION?: string;
       ENABLE_SIGNUP?: string;
