@@ -675,15 +675,20 @@ export const EoTransitionModal: React.FC<EoTransitionModalProps> = ({
                               key={key}
                               className="text-sm text-red-700 dark:text-red-400"
                             >
-                              <span className="font-medium">
-                                {localize(
-                                  (fieldByKey.get(key) ?? {
-                                    label: key,
-                                  }) as unknown as Record<string, unknown>,
-                                  "label",
-                                ) || key}
-                              </span>
-                              {": "}
+                              {fieldByKey.get(key) ? (
+                                <>
+                                  <span className="font-medium">
+                                    {localize(
+                                      fieldByKey.get(key) as unknown as Record<
+                                        string,
+                                        unknown
+                                      >,
+                                      "label",
+                                    )}
+                                  </span>
+                                  {": "}
+                                </>
+                              ) : null}
                               {message}
                             </li>
                           ),
