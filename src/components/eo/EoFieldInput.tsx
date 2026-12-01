@@ -14,7 +14,13 @@ import {
   useEoFieldOptions,
   type EoResolvedOptions,
 } from "../../hooks/useLookupValues";
-import { isReadOnlyField, toFileIdList } from "../../lib/eoFields";
+import {
+  EO_NOT_FUTURE_DATE_KEYS,
+  EO_NOT_PAST_DATE_KEYS,
+  eoToday,
+  isReadOnlyField,
+  toFileIdList,
+} from "../../lib/eoFields";
 import type { EoFieldDefinition } from "../../types/eoRecord";
 import type { Department, User } from "../../types";
 import type { TreeSelectNode } from "../../utils/treeUtils";
@@ -412,6 +418,12 @@ export const EoFieldInput: React.FC<EoFieldInputProps> = ({
           type="date"
           disabled={disabled}
           value={toDateInput(value)}
+          max={EO_NOT_FUTURE_DATE_KEYS.has(field.key) ? eoToday() : undefined}
+          min={
+            !recordId && EO_NOT_PAST_DATE_KEYS.has(field.key)
+              ? eoToday()
+              : undefined
+          }
           // The API stores RFC3339; send midnight UTC the way GoalCreatePage does.
           onChange={(e) =>
             set(e.target.value ? `${e.target.value}T00:00:00Z` : "")

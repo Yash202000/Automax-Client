@@ -1,3 +1,4 @@
+import i18n from "i18next";
 import { isEoDestructiveKey } from "./eoRefusalText";
 import type {
   EoFieldDefinition,
@@ -7,6 +8,7 @@ import type {
   EoRecordType,
   EoValues,
 } from "../types/eoRecord";
+import { friendlyFieldMessage, friendlyHeadline } from "./eoFriendlyErrors";
 
 /**
  * Client-side mirrors of three server rules the EO API does not expose as an
@@ -142,6 +144,23 @@ export function inheritedSourceTypeKey(
   if (!formula.startsWith(prefix) || !formula.endsWith(suffix)) return null;
   const typeKey = formula.slice(prefix.length, formula.length - suffix.length);
   return typeKey || null;
+}
+
+export const EO_NOT_FUTURE_DATE_KEYS = new Set([
+  "approval_date",
+  "verified_on",
+]);
+export const EO_NOT_PAST_DATE_KEYS = new Set([
+  "start_date",
+  "due_date",
+  "plan_start",
+  "plan_end",
+]);
+
+export function eoToday(): string {
+  const d = new Date();
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
 /** Fields the user may actually edit, in form order. */
@@ -316,13 +335,37 @@ export function eoRecordLabel(
  * particular name the setting and the record, which is the whole value of
  * them.
  */
-export function eoErrorMessage(error: unknown, fallback = ""): string {
+export function eoServerMessage(error: unknown, fallback = ""): string {
   const data = (
     error as {
       response?: { data?: { error?: string; message?: string } };
     }
   )?.response?.data;
   return data?.error || data?.message || fallback;
+}
+
+export function eoServerFieldMap(error: unknown): Record<string, string> {
+  const errors = (error as { response?: { data?: { errors?: unknown } } })
+    ?.response?.data?.errors;
+  if (!errors || typeof errors !== "object" || Array.isArray(errors)) return {};
+  const out: Record<string, string> = {};
+  for (const [key, value] of Object.entries(
+    errors as Record<string, unknown>,
+  )) {
+    if (value === null || value === undefined) continue;
+    out[key] = typeof value === "string" ? value : JSON.stringify(value);
+  }
+  return out;
+}
+
+export function eoErrorMessage(error: unknown, fallback = ""): string {
+  const fields = Object.values(eoServerFieldMap(error));
+  return friendlyHeadline(
+    eoServerMessage(error),
+    eoErrorStatus(error),
+    fields,
+    fallback,
+  );
 }
 
 /**
@@ -340,15 +383,9 @@ export function eoErrorMessage(error: unknown, fallback = ""): string {
  * a non-string value must still be printable rather than "[object Object]".
  */
 export function eoFieldErrorMap(error: unknown): Record<string, string> {
-  const errors = (error as { response?: { data?: { errors?: unknown } } })
-    ?.response?.data?.errors;
-  if (!errors || typeof errors !== "object" || Array.isArray(errors)) return {};
   const out: Record<string, string> = {};
-  for (const [key, value] of Object.entries(
-    errors as Record<string, unknown>,
-  )) {
-    if (value === null || value === undefined) continue;
-    out[key] = typeof value === "string" ? value : JSON.stringify(value);
+  for (const [key, message] of Object.entries(eoServerFieldMap(error))) {
+    out[key] = friendlyFieldMessage(message);
   }
   return out;
 }
@@ -363,13 +400,7 @@ export function eoFieldErrorMap(error: unknown): Record<string, string> {
  * nothing at all (a network failure).
  */
 export function eoRefusalMessage(error: unknown, fallback = ""): string {
-  const direct = eoErrorMessage(error);
-  if (direct) return direct;
-  const fields = Object.entries(eoFieldErrorMap(error));
-  if (fields.length > 0) {
-    return fields.map(([key, message]) => `${key}: ${message}`).join("; ");
-  }
-  return fallback;
+  return eoErrorMessage(error, fallback);
 }
 
 /** The HTTP status of an axios rejection, or 0 when there is none. */
@@ -416,7 +447,11 @@ export function eoDocumentaDisabledMessage(error: unknown): string | null {
     (typeof body.error === "string" && body.error.trim()) ||
     (typeof body.message === "string" && body.message.trim()) ||
     "";
-  return text || null;
+  if (!text) return null;
+  return i18n.t("eo.form.storageOff", {
+    defaultValue:
+      "Document storage is not set up for the Executive Office, so files cannot be attached yet.",
+  }) as string;
 }
 
 /**
@@ -471,8 +506,8 @@ const stringMap = (value: unknown): Record<string, string> | undefined => {
 
 export function eoServerRefusal(error: unknown): EoServerRefusal | null {
   if (eoErrorStatus(error) !== 400) return null;
-  if (Object.keys(eoFieldErrorMap(error)).length > 0) return null;
-  const message = eoErrorMessage(error);
+  if (Object.keys(eoServerFieldMap(error)).length > 0) return null;
+  const message = eoServerMessage(error);
   if (!message) return null;
   // Every refusal models.eoDestructiveChanges builds says so in the sentence
   // — "removing field %q is destructive while records exist", "changing kind

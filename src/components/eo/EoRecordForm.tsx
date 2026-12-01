@@ -7,7 +7,12 @@ import { EoFieldInput } from "./EoFieldInput";
 import { useEoEffectiveFields } from "../../hooks/useEoRecords";
 import { useLocalizedField } from "../../hooks/useLocalizedField";
 import {
+  EO_NOT_FUTURE_DATE_KEYS,
+  EO_NOT_PAST_DATE_KEYS,
   buildValuesPayload,
+  eoErrorMessage,
+  eoToday,
+  eoFieldErrorMap,
   flattenRecordValues,
   inheritedSourceTypeKey,
   isEmptyValue,
@@ -97,9 +102,11 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
   const displayed = useMemo(
     () =>
       fields.filter(
-        (f) => !isReadOnlyField(f) || inheritedSourceTypeKey(f) !== null,
+        (f) =>
+          (!isReadOnlyField(f) || inheritedSourceTypeKey(f) !== null) &&
+          !(!record && f.required_mode === "at_state"),
       ),
-    [fields],
+    [fields, record],
   );
 
   /**
@@ -111,6 +118,10 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
   const persisted = useMemo(
     () => (record ? flattenRecordValues(record) : {}),
     [record],
+  );
+  const displayedKeys = useMemo(
+    () => new Set(displayed.map((f) => f.key)),
+    [displayed],
   );
   const parentValues = useMemo(
     () => (parentRecord ? flattenRecordValues(parentRecord) : {}),
@@ -143,6 +154,34 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
           field: label,
           defaultValue: `${label} is required`,
         });
+      }
+    }
+
+    const today = eoToday();
+    for (const field of editable) {
+      if (field.kind !== "date" || !displayedKeys.has(field.key)) continue;
+      const v = form?.[field.key];
+      const day = typeof v === "string" ? v.slice(0, 10) : "";
+      if (!day || next[field.key]) continue;
+      const storedDay =
+        typeof persisted[field.key] === "string"
+          ? String(persisted[field.key]).slice(0, 10)
+          : "";
+      if (day === storedDay) continue;
+      if (EO_NOT_FUTURE_DATE_KEYS.has(field.key) && day > today) {
+        next[field.key] = t(
+          "eo.errors.noFuture",
+          "This date can't be in the future.",
+        );
+      } else if (
+        !record &&
+        EO_NOT_PAST_DATE_KEYS.has(field.key) &&
+        day < today
+      ) {
+        next[field.key] = t(
+          "eo.errors.noPast",
+          "This date can't be in the past.",
+        );
       }
     }
 
@@ -197,30 +236,15 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
     try {
       await onSubmit(buildValuesPayload(fields, form ?? {}));
     } catch (error: unknown) {
-      const res = (
-        error as {
-          response?: {
-            data?: {
-              errors?: Record<string, unknown>;
-              message?: string;
-              error?: string;
-            };
-          };
-        }
-      )?.response?.data;
-      const apiErrors = res?.errors;
-      if (apiErrors && typeof apiErrors === "object") {
-        setErrors((prev) => ({
-          ...prev,
-          ...Object.fromEntries(
-            Object.entries(apiErrors).map(([k, v]) => [k, String(v)]),
-          ),
-        }));
+      const apiErrors = eoFieldErrorMap(error);
+      if (Object.keys(apiErrors).length > 0) {
+        setErrors((prev) => ({ ...prev, ...apiErrors }));
       }
       toast.error(
-        res?.message ||
-          res?.error ||
+        eoErrorMessage(
+          error,
           t("eo.create.fixErrors", "Fix the highlighted fields and try again"),
+        ),
       );
     }
   };
@@ -273,10 +297,8 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
           <div className="flex items-start gap-3">
             <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
             <ul className="text-sm text-red-700 dark:text-red-300 space-y-1">
-              {orphanErrors.map(([k, v]) => (
-                <li key={k}>
-                  <span className="font-medium">{k}</span>: {v}
-                </li>
+              {Array.from(new Set(orphanErrors.map(([, v]) => v))).map((v) => (
+                <li key={v}>{v}</li>
               ))}
             </ul>
           </div>
