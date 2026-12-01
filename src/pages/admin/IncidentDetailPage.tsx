@@ -114,7 +114,12 @@ import type {
   ValidationRules,
   IncidentRevision,
 } from "../../types";
-import { cn, getLocalizedField, getLocalizedName } from "@/lib/utils";
+import {
+  cn,
+  getChangeSummary,
+  getLocalizedField,
+  getLocalizedName,
+} from "@/lib/utils";
 import { usePermissions } from "../../hooks/usePermissions";
 import { NazahaIncidentDetails } from "../../components/incidents/NazahaIncidentDetails";
 import { isNazahaClient } from "../../utils/nazaha";
@@ -7055,7 +7060,7 @@ export const IncidentDetailPage: React.FC = () => {
 function AIQualityReport({ feedback }: { feedback: AIQualityFeedback }) {
   const { t } = useTranslation();
   const isResolved = feedback.resolution_status?.toLowerCase() === "resolved";
-  const changeSummary = getLocalizedField(feedback, "changed_summary");
+  const changeSummary = getChangeSummary(feedback);
   const resolutionStatus = getLocalizedField(feedback, "resolution_status");
 
   console.log("[AIQuality] Rendering AIQualityReport with feedback:", feedback);
