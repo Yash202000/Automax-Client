@@ -132,6 +132,18 @@ export function isReadOnlyField(
   );
 }
 
+export function inheritedSourceTypeKey(
+  field: Pick<EoFieldDefinition, "key" | "provenance" | "formula">,
+): string | null {
+  if (field.provenance !== "derived" || !field.formula) return null;
+  const formula = field.formula.trim();
+  const prefix = "ancestor_";
+  const suffix = `_${field.key}`;
+  if (!formula.startsWith(prefix) || !formula.endsWith(suffix)) return null;
+  const typeKey = formula.slice(prefix.length, formula.length - suffix.length);
+  return typeKey || null;
+}
+
 /** Fields the user may actually edit, in form order. */
 export function writableFields(
   fields: EoFieldDefinition[],
