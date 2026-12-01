@@ -62,7 +62,6 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
   recordType,
   record,
   parentRecord,
-  parentTypeKey,
   extraSection,
   validateExtra,
   submitLabel,
@@ -119,10 +118,7 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
   );
   const inheritedValue = (field: EoFieldDefinition): unknown => {
     if (record) return persisted[field.key];
-    const source = inheritedSourceTypeKey(field);
-    return source && source === parentTypeKey
-      ? parentValues[field.key]
-      : undefined;
+    return parentValues[field.key];
   };
 
   const handleChange = (key: string, value: unknown) => {
@@ -294,8 +290,7 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
             {parentRecord?.reference
               ? t("eo.form.carriedOverFrom", {
                   reference: parentRecord.reference,
-                  defaultValue:
-                    "Carried over from directive {{reference}} — read only",
+                  defaultValue: "Carried over from {{reference}} — read only",
                 })
               : t(
                   "eo.form.carriedOver",
