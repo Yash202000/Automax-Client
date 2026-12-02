@@ -336,7 +336,7 @@ export function useIncidentDraft({
       if (!draft) return;
       try {
         await incidentDraftApi.deleteAttachment(draft.id, attachmentId);
-        setDraft((prev) =>
+        const drop = (prev: IncidentDraft | null | undefined) =>
           prev
             ? {
                 ...prev,
@@ -344,13 +344,18 @@ export function useIncidentDraft({
                   (a) => a.id !== attachmentId,
                 ),
               }
-            : prev,
+            : prev;
+        setDraft((prev) => drop(prev) ?? null);
+        // Keep the cached detail in sync so reopening the draft doesn't show the file.
+        queryClient.setQueryData<IncidentDraft>(
+          [...INCIDENT_DRAFTS_QUERY_KEY, "detail", draft.id],
+          (prev) => drop(prev) ?? undefined,
         );
       } catch (error) {
         onSaveError(error);
       }
     },
-    [draft, onSaveError],
+    [draft, onSaveError, queryClient],
   );
 
   // Delete
@@ -359,6 +364,7 @@ export function useIncidentDraft({
     try {
       await incidentDraftApi.remove(draft.id);
       markClean();
+      setDraft(null);
       invalidateLists();
       toast.success(t("drafts.deleted", "Draft deleted"));
       return true;
