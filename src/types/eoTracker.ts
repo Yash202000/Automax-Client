@@ -44,6 +44,7 @@ export interface EoTrackerStage {
   start_date?: string | null;
   end_date?: string | null;
   owning_body?: EoTrackerBody | null;
+  body?: EoTrackerBody | null;
   output?: string;
   assignments?: EoTrackerCommitment[];
 }

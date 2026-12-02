@@ -30,10 +30,11 @@ import { EoTransitionModal } from "../../components/eo/EoTransitionModal";
 import { EoAddChildLink } from "../../components/eo/EoAddChildLink";
 import { EoParentLink } from "../../components/eo/EoParentLink";
 import { useEoRecordTracker } from "../../hooks/useEoTracker";
+import { EoRecordHierarchy } from "../../components/eo/EoRecordHierarchy";
 import { flattenRecordValues } from "../../lib/eoFields";
 import { eoIsBlocked } from "../../lib/eoBlocking";
 
-type TabKey = "details" | "children" | "history" | "tracker";
+type TabKey = "details" | "children" | "hierarchy" | "history" | "tracker";
 
 export const EoRecordDetailPage: React.FC = () => {
   const { t } = useTranslation();
@@ -406,6 +407,12 @@ export const EoRecordDetailPage: React.FC = () => {
             )}
           </button>
           <button
+            onClick={() => setTab("hierarchy")}
+            className={tabClass("hierarchy")}
+          >
+            {t("eo.detail.tabs.hierarchy", "Hierarchy")}
+          </button>
+          <button
             onClick={() => setTab("history")}
             className={tabClass("history")}
           >
@@ -452,6 +459,10 @@ export const EoRecordDetailPage: React.FC = () => {
               page={historyPage}
               onPageChange={setHistoryPage}
             />
+          </div>
+        ) : tab === "hierarchy" ? (
+          <div className="p-6">
+            <EoRecordHierarchy recordId={record.id} stateMap={stateMap} />
           </div>
         ) : tab === "details" ? (
           <div className="p-6">

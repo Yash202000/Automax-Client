@@ -19,6 +19,7 @@ import {
   eoErrorMessage,
   resolveEffectiveFields,
 } from "../lib/eoFields";
+import { eoTrackerKeys } from "./useEoTracker";
 import type {
   EoDocumentaStatus,
   EoFieldDefinition,
@@ -392,6 +393,8 @@ export function useExecuteEoTransition() {
       queryClient.invalidateQueries({
         queryKey: eoKeys.historyOf(variables.id),
       });
+      // The hierarchy and tracker tabs show the states of this record too.
+      queryClient.invalidateQueries({ queryKey: eoTrackerKeys.all });
     },
     // NO onError toast. A transition refusal is usually
     // `{success:false, errors:{field_key: message}}` with no message beside

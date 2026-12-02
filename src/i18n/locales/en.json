@@ -6247,6 +6247,7 @@
       "tabs": {
         "details": "Details",
         "children": "Children",
+        "hierarchy": "Hierarchy",
         "history": "History",
         "tracker": "Executive Tracker"
       },
@@ -6277,6 +6278,17 @@
         "failedHint": "This is a problem reaching the server \u2014 it does not mean this record has no children.",
         "failedStale": "What is shown below was read earlier and may be out of date.",
         "unreadable": "The server's answer could not be read, so this page cannot say whether this record has children."
+      },
+      "hierarchy": {
+        "record": "Record",
+        "owner": "Owner",
+        "body": "Body",
+        "completion": "Completion",
+        "expand": "Expand",
+        "collapse": "Collapse",
+        "empty": "Nothing has been created under this record yet.",
+        "failed": "The hierarchy could not be loaded",
+        "truncated": "Not everything under this record is shown. Open a record further down to see the rest."
       }
     },
     "transition": {
