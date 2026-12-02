@@ -328,15 +328,12 @@ const UnitFormInner: React.FC<{ id?: string; existing?: Resource }> = ({
     onError: (e) => {
       const { status, message, fields } = parseApiError(e);
       if (status === 409) {
-        setServerErrors({
-          unique_id: [
-            message ||
-              t(
-                "unitManagement.unitCodeExists",
-                "This Unique ID already exists",
-              ),
-          ],
-        });
+        // Duplicate: toast only, no inline field error.
+        setServerErrors({});
+        toast.error(
+          message ||
+            t("unitManagement.unitCodeExists", "This Unique ID already exists"),
+        );
       } else {
         setServerErrors(fields);
         toast.error(

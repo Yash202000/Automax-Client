@@ -278,14 +278,8 @@ const FireStationFormInner: React.FC<{
           "unitManagement.radioIdExists",
           "This radio ID already exists in the department",
         );
-        // Shown as a toast and inline under the clashing field.
-        setServerErrors(
-          nameDup
-            ? { name: [nameMsg] }
-            : radioDup
-              ? { radio_id: [radioMsg] }
-              : {},
-        );
+        // Duplicates are reported by the toast only (no inline field error).
+        setServerErrors({});
         toast.error(
           nameDup
             ? nameMsg

@@ -52,7 +52,8 @@ type TabKey =
   | "attachments"
   | "comments"
   | "activity"
-  | "dispatchLogs";
+  | "dispatchLogs"
+  | "sirenDetails";
 
 const fmt = (iso?: string | null) =>
   iso ? new Date(iso).toLocaleString() : "—";
@@ -111,6 +112,18 @@ export function IncidentDetailModal({
   } = useQuery({
     queryKey: ["dispatcher", "logs", incident.id],
     queryFn: () => dispatcherApi.listLogs(incident.id),
+  });
+  const {
+    data: sirenAlerts = [],
+    isLoading: sirenLoading,
+    isError: sirenError,
+  } = useQuery({
+    queryKey: ["dispatcher", "fire-station-alerts", incident.id],
+    queryFn: () => dispatcherApi.listFireStationAlerts(incident.id),
+    // Always load fresh when the modal opens: no cached copy is reused.
+    gcTime: 0,
+    staleTime: 0,
+    refetchOnMount: "always",
   });
   const queryClient = useQueryClient();
   const { data: transitionsRes, isLoading: transitionsLoading } = useQuery({
@@ -205,6 +218,10 @@ export function IncidentDetailModal({
     {
       key: "dispatchLogs",
       label: `${t("dispatcher.dispatchLogs", "Dispatch logs")} (${dispatchLogs.length})`,
+    },
+    {
+      key: "sirenDetails",
+      label: `${t("dispatcher.sirenDetails", "Activated siren details")} (${sirenAlerts.length})`,
     },
   ];
 
@@ -563,6 +580,65 @@ export function IncidentDetailModal({
                   : null}
               </div>
             </div>
+            <div className={cn(card, "lg:col-span-2")}>
+              <h3 className={cardTitle}>
+                <Flame className="h-2.5 w-2.5 text-primary" />
+                {t("dispatcher.dispatchDetails", "Incident dispatch details")}
+              </h3>
+              {logsLoading ? (
+                <p className="text-xs text-[hsl(var(--muted-foreground))]">
+                  {t("common.loading", "Loading...")}
+                </p>
+              ) : logsError ? (
+                <p className="text-xs text-rose-600">
+                  {t(
+                    "dispatcher.dispatchLogsFailed",
+                    "Failed to load dispatch logs",
+                  )}
+                </p>
+              ) : logsDesc.length === 0 ? (
+                <p className="text-xs text-[hsl(var(--muted-foreground))]">
+                  {t(
+                    "dispatcher.noDispatchLogs",
+                    "No dispatch logs for this incident",
+                  )}
+                </p>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-xs">
+                    <thead>
+                      <tr className="border-b border-[hsl(var(--border))] text-start text-[10px] text-[hsl(var(--muted-foreground))]">
+                        <th className="py-1.5 pe-3 text-start font-medium">
+                          {t("dispatcher.logFireStation", "Fire station")}
+                        </th>
+                        <th className="py-1.5 pe-3 text-start font-medium">
+                          {t("dispatcher.logUnit", "Unit")}
+                        </th>
+                        <th className="py-1.5 text-start font-medium">
+                          {t("dispatcher.logAction", "Action")}
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {logsDesc.map((log) => (
+                        <tr
+                          key={log.id}
+                          className="border-b border-[hsl(var(--border))] last:border-0"
+                        >
+                          <td className="py-1.5 pe-3 font-semibold">
+                            {log.fire_station_name || "—"}
+                          </td>
+                          <td className="py-1.5 pe-3">
+                            {log.unit_name || "—"}
+                          </td>
+                          <td className="py-1.5">{humanize(log.action)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
           </div>
         ) : null}
 
@@ -654,6 +730,59 @@ export function IncidentDetailModal({
                   </div>
                 </li>
               ))}
+            </ul>
+          )
+        ) : null}
+
+        {tab === "sirenDetails" ? (
+          sirenLoading ? (
+            loadingText
+          ) : sirenError ? (
+            <div className={cn(card, "text-xs text-rose-600")}>
+              {t(
+                "dispatcher.sirenDetailsFailed",
+                "Failed to load activated siren details",
+              )}
+            </div>
+          ) : sirenAlerts.length === 0 ? (
+            <div
+              className={cn(
+                card,
+                "text-xs text-[hsl(var(--muted-foreground))]",
+              )}
+            >
+              {t(
+                "dispatcher.noSirenDetails",
+                "No siren has been activated for this incident",
+              )}
+            </div>
+          ) : (
+            <ul className="space-y-2">
+              {[...sirenAlerts]
+                .sort(
+                  (a, b) =>
+                    new Date(b.alerted_at).getTime() -
+                    new Date(a.alerted_at).getTime(),
+                )
+                .map((a) => (
+                  <li
+                    key={`${a.service_point_id}-${a.alerted_at}`}
+                    className={cn(
+                      card,
+                      "grid grid-cols-1 sm:grid-cols-3 gap-2",
+                    )}
+                  >
+                    {field(
+                      t("dispatcher.logFireStation", "Fire station"),
+                      a.name,
+                    )}
+                    {field(t("dispatcher.radioId", "Radio ID"), a.radio_id)}
+                    {field(
+                      t("dispatcher.alertedAt", "Activated at"),
+                      fmt(a.alerted_at),
+                    )}
+                  </li>
+                ))}
             </ul>
           )
         ) : null}

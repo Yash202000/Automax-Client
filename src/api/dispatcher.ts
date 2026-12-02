@@ -27,6 +27,7 @@ export interface DispatchLog {
   assignment_id: string;
   incident_id: string;
   resource_id: string;
+  unit_name?: string | null;
   role: string;
   action: string;
   from_status?: string | null;
@@ -38,7 +39,25 @@ export interface DispatchLog {
   created_at: string;
 }
 
+/** A fire station whose siren was activated for an incident. */
+export interface FireStationAlert {
+  service_point_id: string;
+  name: string;
+  radio_id?: string | null;
+  alerted_at: string;
+}
+
 export const dispatcherApi = {
+  /** Activated siren details: stations alerted for an incident. */
+  listFireStationAlerts: async (
+    incidentId: string,
+  ): Promise<FireStationAlert[]> => {
+    const { data } = await apiClient.get<
+      { data: FireStationAlert[] } | FireStationAlert[]
+    >(`/dispatch/incidents/${incidentId}/fire-station-alerts`);
+    return Array.isArray(data) ? data : (data.data ?? []);
+  },
+
   /** Dispatch logs of an incident, as returned by the API (list envelope). */
   listLogs: async (incidentId: string): Promise<DispatchLog[]> => {
     const { data } = await apiClient.get<
