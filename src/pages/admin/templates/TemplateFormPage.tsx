@@ -41,12 +41,23 @@ const uniqueVariables = (variables: string[]) => Array.from(new Set(variables));
 const PLACEHOLDER_REGEX = /\{\{\.?([A-Za-z0-9_]+)\}\}/g;
 
 // The backend stores default values as a JSON text, e.g. {"validity_minutes":"1"}.
+// Only text values are kept: a number or true/false is turned into text, and null or anything else is
+// dropped, so a value that was not saved as text (for example edited directly in the database) cannot break the form.
 const parseDefaults = (raw?: string): Record<string, string> => {
   try {
     const parsed = raw ? JSON.parse(raw) : {};
-    return parsed && typeof parsed === "object" && !Array.isArray(parsed)
-      ? parsed
-      : {};
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return {};
+    }
+    const defaults: Record<string, string> = {};
+    for (const [name, value] of Object.entries(parsed)) {
+      if (typeof value === "string") {
+        defaults[name] = value;
+      } else if (typeof value === "number" || typeof value === "boolean") {
+        defaults[name] = String(value);
+      }
+    }
+    return defaults;
   } catch {
     return {};
   }
