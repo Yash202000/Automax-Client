@@ -257,39 +257,35 @@ export const EoRecordFacts: React.FC<EoRecordFactsProps> = ({
         </div>
       </div>
 
-      <div className="min-w-0">
-        <div className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
-          {t("eo.header.due", "Due")}
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 text-slate-900 dark:text-white">
-            <CalendarClock
-              className="w-4 h-4 text-slate-400"
-              aria-hidden="true"
-            />
-            {record.due_date ? (
-              dateOnly(record.due_date, i18n.language)
-            ) : (
-              <span className="text-slate-500 dark:text-slate-400">
-                {t("eo.header.noDue", "No due date")}
+      {record.due_date && (
+        <div className="min-w-0">
+          <div className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+            {t("eo.header.due", "Due")}
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 text-slate-900 dark:text-white">
+              <CalendarClock
+                className="w-4 h-4 text-slate-400"
+                aria-hidden="true"
+              />
+              {dateOnly(record.due_date, i18n.language)}
+            </span>
+            {daysOverdue > 0 && (
+              <span
+                data-testid="eo-overdue"
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-red-50 text-red-700 border border-red-300 dark:bg-red-900/20 dark:text-red-300 dark:border-red-700/60"
+              >
+                <AlertTriangle className="w-3 h-3" aria-hidden="true" />
+                {t("eo.header.overdueBy", {
+                  count: daysOverdue,
+                  defaultValue_one: "Overdue by {{count}} day",
+                  defaultValue_other: "Overdue by {{count}} days",
+                })}
               </span>
             )}
-          </span>
-          {daysOverdue > 0 && (
-            <span
-              data-testid="eo-overdue"
-              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-red-50 text-red-700 border border-red-300 dark:bg-red-900/20 dark:text-red-300 dark:border-red-700/60"
-            >
-              <AlertTriangle className="w-3 h-3" aria-hidden="true" />
-              {t("eo.header.overdueBy", {
-                count: daysOverdue,
-                defaultValue_one: "Overdue by {{count}} day",
-                defaultValue_other: "Overdue by {{count}} days",
-              })}
-            </span>
-          )}
+          </div>
         </div>
-      </div>
+      )}
 
       {summary && (
         <div className="min-w-0" data-testid="eo-referral-summary">
