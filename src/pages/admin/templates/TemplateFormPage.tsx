@@ -230,10 +230,12 @@ export default function TemplateFormPage() {
     return Object.keys(e).length === 0;
   };
 
-  // Default values: one box per {{variable}} found in the message (either language).
-  const bodyVariables = uniqueVariables(
+  // Default values: one box per {{variable}} found in the message (subject or body, either language).
+  const messageVariables = uniqueVariables(
     [
-      ...`${formData.body_en} ${formData.body_ar}`.matchAll(PLACEHOLDER_REGEX),
+      ...`${formData.subject_en} ${formData.body_en} ${formData.subject_ar} ${formData.body_ar}`.matchAll(
+        PLACEHOLDER_REGEX,
+      ),
     ].map((m) => m[1]),
   );
   // Variables the system already fills for this action type (no mapping needed).
@@ -242,7 +244,7 @@ export default function TemplateFormPage() {
   );
   // Save only the defaults of variables that are still in the message and are not empty.
   const usedDefaults = Object.fromEntries(
-    bodyVariables
+    messageVariables
       .filter((name) => formData.variable_defaults[name]?.trim())
       .map((name) => [name, formData.variable_defaults[name].trim()]),
   );
@@ -264,7 +266,13 @@ export default function TemplateFormPage() {
       );
       return;
     }
-    if (bodyVariables.some((v) => v.toLowerCase() === name.toLowerCase())) {
+    // Only the language being edited counts, so the same variable can be added to both English and Arabic.
+    const activeBody =
+      formData.language === "ar" ? formData.body_ar : formData.body_en;
+    const usedInActiveBody = [...activeBody.matchAll(PLACEHOLDER_REGEX)].some(
+      (m) => m[1].toLowerCase() === name.toLowerCase(),
+    );
+    if (usedInActiveBody) {
       toast.error(
         t(
           "notificationTemplates.form.variableAlreadyUsed",
@@ -683,7 +691,7 @@ export default function TemplateFormPage() {
             )}
           </p>
           {/* Variables the system already fills are in "Available variables"; list only the rest here. */}
-          {bodyVariables
+          {messageVariables
             .filter((name) => !systemVariableNames.has(name.toLowerCase()))
             .map((name) => {
               const value = formData.variable_defaults[name] ?? "";
