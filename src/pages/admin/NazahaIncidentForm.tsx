@@ -1641,11 +1641,14 @@ function NazahaIncidentForm({
     const saved = await draftCtl.saveDraft();
     if (!saved) return;
     setIsDirty(false);
+    // On failed uploads the hook already showed a warning; skip the success toast.
+    const ok = !saved.failedUploads.length;
     if (draftId) {
-      toast.success(t("drafts.saved", "Draft saved"));
+      if (ok) toast.success(t("drafts.saved", "Draft saved"));
     } else {
       // First save from Create Incident: go to My Drafts.
-      toast.success(t("drafts.savedSuccess", "Draft saved successfully"));
+      if (ok)
+        toast.success(t("drafts.savedSuccess", "Draft saved successfully"));
       navigate(MY_DRAFTS_PATH);
     }
   };

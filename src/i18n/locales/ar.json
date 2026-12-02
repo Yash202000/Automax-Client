@@ -6214,6 +6214,7 @@
     "fixFormatErrors": "صحّح الحقول المحددة لحفظ المسودة",
     "conflict": "تم تعديل هذه المسودة في مكان آخر. أعد التحميل وحاول مرة أخرى",
     "attachmentUploadFailed": "تعذّر رفع {{name}}",
+    "savedWithUploadFailures": "تم حفظ المسودة، لكن تعذّر رفع {{names}}",
     "notFound": "هذه المسودة لم تعد موجودة. ربما تم نشرها أو حذفها أو انتهت صلاحيتها.",
     "completeRequired_zero": "يرجى إكمال الحقول المطلوبة: {{fields}}",
     "completeRequired_one": "يرجى إكمال حقل مطلوب واحد: {{fields}}",

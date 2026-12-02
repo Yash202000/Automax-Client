@@ -6205,6 +6205,7 @@
     "fixFormatErrors": "Fix the highlighted fields to save the draft",
     "conflict": "This draft was changed elsewhere. Reload and try again",
     "attachmentUploadFailed": "{{name}} could not be uploaded",
+    "savedWithUploadFailures": "Draft saved, but {{names}} could not be uploaded",
     "notFound": "This draft no longer exists. It may have been published, deleted or expired.",
     "completeRequired_one": "Please complete {{count}} required field: {{fields}}",
     "completeRequired_other": "Please complete {{count}} required fields: {{fields}}",

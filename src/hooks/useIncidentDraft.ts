@@ -187,6 +187,7 @@ export function useIncidentDraft({
     async (target: IncidentDraft, files: File[]) => {
       const uploaded: File[] = [];
       const stored: IncidentDraftAttachment[] = [];
+      const failed: string[] = [];
       for (const file of files) {
         try {
           stored.push(await incidentDraftApi.uploadAttachment(target.id, file));
@@ -206,18 +207,13 @@ export function useIncidentDraft({
               related_label: file.name,
             });
           }
-          toast.error(
-            t("drafts.attachmentUploadFailed", {
-              name: file.name,
-              defaultValue: "{{name}} could not be uploaded",
-            }),
-          );
+          failed.push(file.name);
         }
       }
       if (uploaded.length) onFilesUploaded(uploaded);
-      return stored;
+      return { stored, failed };
     },
-    [onFilesUploaded, t],
+    [onFilesUploaded],
   );
 
   /** Saves the draft; returns null when nothing was saved (errors already shown). */
@@ -263,9 +259,11 @@ export function useIncidentDraft({
               ...body,
               client_request_id: clientRequestId.current,
             });
+        let failedUploads: string[] = [];
         if (files.length) {
-          const stored = await uploadPending(saved, files);
+          const { stored, failed } = await uploadPending(saved, files);
           saved = { ...saved, attachments: [...saved.attachments, ...stored] };
+          failedUploads = failed;
         }
         setDraft(saved);
         queryClient.setQueryData(
@@ -278,7 +276,16 @@ export function useIncidentDraft({
         // Changes made while the request was in flight stay dirty.
         setBaseline(savedKey.replace(/\|files:\d+$/, "|files:0"));
         invalidateLists();
-        return saved;
+        // The draft is saved; say which files were not, instead of a plain success.
+        if (failedUploads.length) {
+          toast.warning(
+            t("drafts.savedWithUploadFailures", {
+              names: failedUploads.join(", "),
+              defaultValue: "Draft saved, but {{names}} could not be uploaded",
+            }),
+          );
+        }
+        return { ...saved, failedUploads };
       } catch (error: any) {
         if (auto) {
           setAutoSaveFailed(true);
