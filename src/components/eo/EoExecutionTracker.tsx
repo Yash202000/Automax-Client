@@ -7,6 +7,7 @@ import type {
   EoTrackerStatus,
 } from "../../types/eoTracker";
 import { useLocalizedField } from "../../hooks/useLocalizedField";
+import { EO_TRACKER_STATUS_I18N } from "../../lib/eoTrackerFilters";
 
 const STATUS_STYLES: Record<EoTrackerStatus, string> = {
   not_started:
@@ -15,13 +16,6 @@ const STATUS_STYLES: Record<EoTrackerStatus, string> = {
     "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300",
   overdue: "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300",
   done: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300",
-};
-
-const STATUS_LABELS: Record<EoTrackerStatus, string> = {
-  not_started: "Not started",
-  in_progress: "In progress",
-  overdue: "Overdue",
-  done: "Done",
 };
 
 const formatDate = (iso?: string | null) =>
@@ -193,8 +187,8 @@ export const EoExecutionTracker: React.FC<Props> = ({
                       className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${STATUS_STYLES[row.status]}`}
                     >
                       {t(
-                        `eo.tracker.status.${row.status}`,
-                        STATUS_LABELS[row.status],
+                        EO_TRACKER_STATUS_I18N[row.status].key,
+                        EO_TRACKER_STATUS_I18N[row.status].fallback,
                       )}
                     </span>
                   </td>
