@@ -773,9 +773,10 @@ function NazahaIncidentForm({
   const maxSizeMB = attachmentPolicy.maxSizeMB;
   const isOversized = (file: File) => file.size > maxSizeMB * 1024 * 1024;
   const addAttachments = async (files: File[]) => {
+    // Count files already saved on the draft toward the limit.
     const accepted = await attachmentPolicy.filterFiles(
       files,
-      attachments.length,
+      attachments.length + draftAttachmentCountRef.current,
     );
     const { valid } = await imageValidation.validate(accepted);
     setAttachments((prev) => [...prev, ...valid]);

@@ -334,7 +334,8 @@ export function IncidentCreatePage() {
 
   // report=false checks without writing to the Error Log (used for draft snapshots).
   const validateAttachments = (files: File[], report = true): string => {
-    if (files.length > MAX_ATTACHMENTS) {
+    // The limit covers files already saved on the draft too.
+    if (files.length + draftAttachmentCountRef.current > MAX_ATTACHMENTS) {
       return t("incidents.attachmentLimitExceeded", {
         max: MAX_ATTACHMENTS,
         defaultValue: `Maximum ${MAX_ATTACHMENTS} attachments allowed`,
@@ -364,7 +365,7 @@ export function IncidentCreatePage() {
   const addAttachmentFiles = async (newFiles: File[]) => {
     const accepted = await attachmentPolicy.filterFiles(
       newFiles,
-      attachments.length,
+      attachments.length + draftAttachmentCountRef.current,
     );
     const { valid } = await imageValidation.validate(accepted);
     const next = [...attachments, ...valid];
