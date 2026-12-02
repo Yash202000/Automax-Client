@@ -1210,6 +1210,7 @@ export interface NotificationTemplate {
   subject_ar?: string;
   body_ar?: string;
   variables?: string;
+  variable_defaults?: string;
   transition_id?: string;
   is_active: boolean;
   created_at: string;
