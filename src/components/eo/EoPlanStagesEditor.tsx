@@ -1,21 +1,22 @@
 import React, { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { useQuery } from "@tanstack/react-query";
 import { Plus, Trash2 } from "lucide-react";
 import { TreeSelect } from "../ui/TreeSelect";
-import { departmentApi } from "../../api/admin";
+import { useEoDepartmentDirectory } from "../../hooks/useEoRecords";
 import type { Department } from "../../types";
 import type { TreeSelectNode } from "../../utils/treeUtils";
 import { emptyStageRow, type EoPlanStageRow } from "../../lib/eoPlanStages";
 
 const toTreeNodes = (depts: Department[]): TreeSelectNode[] =>
-  depts.map((d) => ({
-    id: d.id,
-    name: d.name,
-    name_ar: d.name_ar,
-    type: d.type,
-    children: d.children ? toTreeNodes(d.children) : undefined,
-  }));
+  depts
+    .filter((d) => d.is_active !== false)
+    .map((d) => ({
+      id: d.id,
+      name: d.name,
+      name_ar: d.name_ar,
+      type: d.type,
+      children: d.children ? toTreeNodes(d.children) : undefined,
+    }));
 
 const inputClasses =
   "w-full px-3 py-2 bg-[hsl(var(--background))] border-2 border-[hsl(var(--border))] rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))] transition-all disabled:opacity-60";
@@ -35,11 +36,7 @@ export const EoPlanStagesEditor: React.FC<EoPlanStagesEditorProps> = ({
 }) => {
   const { t } = useTranslation();
 
-  const departmentsQuery = useQuery({
-    queryKey: ["admin", "departments", "tree", "eo-picker"],
-    queryFn: () => departmentApi.getTree(),
-    staleTime: 5 * 60 * 1000,
-  });
+  const departmentsQuery = useEoDepartmentDirectory();
   const departmentTree = useMemo(
     () => toTreeNodes(departmentsQuery.data?.data ?? []),
     [departmentsQuery.data],

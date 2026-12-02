@@ -99,10 +99,7 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
     setForm(seedFormValues(fields, record));
   }
 
-  const editable = useMemo(
-    () => writableFields(fields).filter((f) => !isStampedField(f)),
-    [fields],
-  );
+  const editable = useMemo(() => writableFields(fields), [fields]);
   const displayed = useMemo(
     () =>
       fields.filter(

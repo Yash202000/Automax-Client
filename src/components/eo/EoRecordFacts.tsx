@@ -1,6 +1,6 @@
 import React, { useMemo } from "react";
 import { Link } from "react-router-dom";
-import { useQueries, useQuery } from "@tanstack/react-query";
+import { useQueries } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import {
   AlertTriangle,
@@ -9,9 +9,8 @@ import {
   Lock,
   User,
 } from "lucide-react";
-import { userApi } from "../../api/admin";
 import { eoRecordApi } from "../../api/eoRecords";
-import { eoKeys } from "../../hooks/useEoRecords";
+import { eoKeys, useEoUserDirectory } from "../../hooks/useEoRecords";
 import {
   eoDaysOverdue,
   isEoRecordClosed,
@@ -172,15 +171,7 @@ export const EoRecordFacts: React.FC<EoRecordFactsProps> = ({
    * -key options mismatch, which is a separate piece of work.
    */
   const needsUser = !!record.assigned_user_id;
-  const usersQuery = useQuery({
-    // Same key EoFieldValue uses, so the two share one request.
-    queryKey: ["admin", "users", "eo-picker"],
-    queryFn: () => userApi.list(1, 200),
-    enabled: needsUser,
-    retry: false,
-    retryOnMount: false,
-    staleTime: 5 * 60 * 1000,
-  });
+  const usersQuery = useEoUserDirectory(needsUser);
   const assignee = useMemo(() => {
     const u = ((usersQuery.data?.data ?? []) as UserT[]).find(
       (x) => x.id === record.assigned_user_id,
