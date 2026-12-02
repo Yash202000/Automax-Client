@@ -1,6 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import { ArrowLeft, Copy, Plus, Save } from "lucide-react";
+import {
+  ArrowLeft,
+  ChevronDown,
+  ChevronUp,
+  Copy,
+  Plus,
+  Save,
+} from "lucide-react";
 
 import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -63,6 +70,51 @@ const parseDefaults = (raw?: string): Record<string, string> => {
   }
 };
 
+// Reads a stored variable list the way the backend does: a JSON array, or names separated by comma, semicolon or
+// new line (a name may be written with or without braces).
+const parseVariableList = (raw?: string): string[] => {
+  const text = (raw ?? "").trim();
+  if (!text) return [];
+  let parsed: unknown = null;
+  if (text.startsWith("[")) {
+    try {
+      parsed = JSON.parse(text);
+    } catch {
+      parsed = null;
+    }
+  }
+  const names = Array.isArray(parsed)
+    ? parsed.map(String)
+    : text.split(/[,;\n]/);
+  return names
+    .map((n) =>
+      n
+        .trim()
+        .replace(/^\{\{/, "")
+        .replace(/\}\}$/, "")
+        .trim()
+        .replace(/^\./, ""),
+    )
+    .filter(Boolean);
+};
+
+// Same rule as the backend when a message is edited: variables still in the message keep their position in
+// `order`, new ones are added at the end in message order, and ones no longer in the message are dropped.
+const reconcileOrder = (order: string[], inMessage: string[]): string[] => {
+  const present = new Set(inMessage.map((n) => n.toLowerCase()));
+  const result: string[] = [];
+  const seen = new Set<string>();
+  for (const name of [...order, ...inMessage]) {
+    const key = name.toLowerCase();
+    const isNew = !order.includes(name);
+    if (!seen.has(key) && (isNew || present.has(key))) {
+      seen.add(key);
+      result.push(name);
+    }
+  }
+  return result;
+};
+
 export default function TemplateFormPage() {
   const navigate = useNavigate();
 
@@ -118,6 +170,10 @@ export default function TemplateFormPage() {
   const bodyBoxRef = useRef<HTMLDivElement>(null);
   const lastEditorRange = useRef<Range | null>(null);
   const cursorPlaced = useRef(false); // true once the user has clicked into the message
+  // Order of the variable values sent to Amana: the order saved with the template, and the order the user
+  // has chosen with the arrows (null = not changed yet, so the saved order is shown).
+  const [storedVariables, setStoredVariables] = useState<string[]>([]);
+  const [variableOrder, setVariableOrder] = useState<string[] | null>(null);
   useEffect(() => {
     const rememberCursor = () => {
       const selection = window.getSelection();
@@ -208,6 +264,8 @@ export default function TemplateFormPage() {
 
       variable_defaults: parseDefaults(template.variable_defaults),
     });
+    setStoredVariables(parseVariableList(template.variables));
+    setVariableOrder(null);
   }, [template]);
 
   const smsCharCount = [
@@ -249,6 +307,18 @@ export default function TemplateFormPage() {
       ),
     ].map((m) => m[1]),
   );
+  // The order the values are sent to Amana: the chosen (or saved) order, brought up to date with the message.
+  const orderedVariables = reconcileOrder(
+    variableOrder ?? storedVariables,
+    messageVariables,
+  );
+  const moveVariable = (index: number, step: -1 | 1) => {
+    const target = index + step;
+    if (target < 0 || target >= orderedVariables.length) return;
+    const next = [...orderedVariables];
+    [next[index], next[target]] = [next[target], next[index]];
+    setVariableOrder(next);
+  };
   // Variables the system already fills for this action type (no mapping needed).
   const systemVariableNames = new Set(
     actionVariables.map((v) => v.toLowerCase()),
@@ -283,20 +353,22 @@ export default function TemplateFormPage() {
       );
       return;
     }
-    // Only the language being edited counts, so the same variable can be added to both English and Arabic.
-    const activeBody =
-      formData.language === "ar" ? formData.body_ar : formData.body_en;
-    const usedInActiveBody = [...activeBody.matchAll(PLACEHOLDER_REGEX)].some(
-      (m) => m[1].toLowerCase() === name.toLowerCase(),
-    );
-    if (usedInActiveBody) {
-      toast.error(
-        t(
-          "notificationTemplates.form.variableAlreadyUsed",
-          "This variable is already in the message.",
-        ),
+    // A variable can be added as many times as needed. For an SMS, a repeat also adds an extra value to the
+    // list sent to Amana, so the admin is warned (the add is not blocked): the Amana template must match.
+    if (formData.channel === "sms") {
+      const activeBody =
+        formData.language === "ar" ? formData.body_ar : formData.body_en;
+      const alreadyInMessage = [...activeBody.matchAll(PLACEHOLDER_REGEX)].some(
+        (m) => m[1].toLowerCase() === name.toLowerCase(),
       );
-      return;
+      if (alreadyInMessage) {
+        toast.warning(
+          t(
+            "notificationTemplates.form.variableRepeatedInSms",
+            "This variable is already in the SMS. It was added again; Amana receives one value for each variable in the list, so make sure the Amana template has the same variables.",
+          ),
+        );
+      }
     }
     insertAtCursor(`{{${name}}}`);
     if (newVar.value.trim()) {
@@ -366,6 +438,11 @@ export default function TemplateFormPage() {
     subject_ar: formData.subject_ar,
     body_ar: formData.body_ar,
     variable_defaults: JSON.stringify(usedDefaults),
+    // For an SMS the order shown in the form is the order that is saved (the user maintains it with the
+    // arrows), so the backend never re-orders it. An email does not send its list to Amana, so nothing is sent.
+    ...(formData.channel === "sms" && orderedVariables.length > 0
+      ? { variables: JSON.stringify(orderedVariables) }
+      : {}),
     is_active: formData.is_active,
   });
 
@@ -817,6 +894,66 @@ export default function TemplateFormPage() {
             </Button>
           </div>
         </div>
+
+        {formData.channel === "sms" && orderedVariables.length > 1 && (
+          <div className="mt-4 space-y-2">
+            <p className="text-sm font-medium">
+              {t(
+                "notificationTemplates.form.variableOrder",
+                "Variable order sent to Amana",
+              )}
+            </p>
+            <p className="text-xs text-muted-foreground">
+              {t(
+                "notificationTemplates.form.variableOrderHint",
+                "Amana reads the values by position (1st, 2nd, ...). Use the arrows so the order matches the Amana template. This order is saved exactly as shown. Editing the message keeps it; new variables are added at the end.",
+              )}
+            </p>
+            <ol className="space-y-1">
+              {orderedVariables.map((name, index) => (
+                <li
+                  key={name}
+                  className="flex items-center justify-between rounded-md border px-2 py-1 text-sm"
+                >
+                  <span>
+                    <span className="mr-2 text-muted-foreground">
+                      {index + 1}.
+                    </span>
+                    <code>{formatVariable(name)}</code>
+                  </span>
+                  <span className="flex gap-1">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="icon"
+                      disabled={index === 0}
+                      onClick={() => moveVariable(index, -1)}
+                      aria-label={t(
+                        "notificationTemplates.form.moveUp",
+                        "Move up",
+                      )}
+                    >
+                      <ChevronUp className="h-4 w-4" />
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="icon"
+                      disabled={index === orderedVariables.length - 1}
+                      onClick={() => moveVariable(index, 1)}
+                      aria-label={t(
+                        "notificationTemplates.form.moveDown",
+                        "Move down",
+                      )}
+                    >
+                      <ChevronDown className="h-4 w-4" />
+                    </Button>
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
       </Card>
 
       <div className="flex justify-end">
