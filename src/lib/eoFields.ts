@@ -146,6 +146,26 @@ export function inheritedSourceTypeKey(
   return typeKey || null;
 }
 
+const EO_STAMPED_FIELD_KINDS: Record<string, string[]> = {
+  approved_by: ["user"],
+  approval_date: ["date"],
+  verified_by: ["user", "user_date"],
+  verified_on: ["date"],
+};
+
+export function isStampedField(
+  field: Pick<
+    EoFieldDefinition,
+    "key" | "kind" | "provenance" | "required_mode"
+  >,
+): boolean {
+  return (
+    (EO_STAMPED_FIELD_KINDS[field.key] ?? []).includes(field.kind) &&
+    field.required_mode === "at_state" &&
+    (!field.provenance || field.provenance === "user")
+  );
+}
+
 export const EO_NOT_FUTURE_DATE_KEYS = new Set([
   "approval_date",
   "verified_on",
