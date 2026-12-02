@@ -18,6 +18,8 @@ import {
   isEmptyValue,
   isReadOnlyField,
   isStampedField,
+  groupFieldPairs,
+  mandatoryFirst,
   seedFormValues,
   writableFields,
 } from "../../lib/eoFields";
@@ -102,11 +104,13 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
   const editable = useMemo(() => writableFields(fields), [fields]);
   const displayed = useMemo(
     () =>
-      fields.filter(
-        (f) =>
-          (!isReadOnlyField(f) || inheritedSourceTypeKey(f) !== null) &&
-          !isStampedField(f) &&
-          !(!record && f.required_mode === "at_state"),
+      mandatoryFirst(
+        fields.filter(
+          (f) =>
+            (!isReadOnlyField(f) || inheritedSourceTypeKey(f) !== null) &&
+            !isStampedField(f) &&
+            !(!record && f.required_mode === "at_state"),
+        ),
       ),
     [fields, record],
   );
@@ -268,13 +272,13 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
   const openFields = displayed.filter(
     (f) => inheritedSourceTypeKey(f) === null,
   );
-  const renderField = (field: EoFieldDefinition) => {
+  const renderField = (
+    field: EoFieldDefinition,
+    wide: boolean = WIDE_KINDS.has(field.kind),
+  ) => {
     const locked = inheritedSourceTypeKey(field) !== null;
     return (
-      <div
-        key={field.key}
-        className={WIDE_KINDS.has(field.kind) ? "md:col-span-2" : ""}
-      >
+      <div key={field.key} className={wide ? "md:col-span-2" : ""}>
         <EoFieldInput
           field={field}
           value={locked ? inheritedValue(field) : form[field.key]}
@@ -285,6 +289,25 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
           recordId={record?.id}
           persistedValue={persisted[field.key]}
         />
+      </div>
+    );
+  };
+  /**
+   * An Arabic/English pair (`subject_ar` + `subject_en`) always shares one
+   * row: it spans the full grid width and splits it in two itself, so an odd
+   * number of half-width fields before it can never push its halves onto
+   * different rows. Inside the pair each half takes one column even for a
+   * wide kind (a long_text description pair sits side by side). Anything that
+   * is not exactly a pair renders field by field, as before.
+   */
+  const renderUnit = (unit: EoFieldDefinition[]) => {
+    if (unit.length !== 2) return unit.map((f) => renderField(f));
+    return (
+      <div
+        key={`pair:${unit[0].key}`}
+        className="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-6"
+      >
+        {unit.map((f) => renderField(f, false))}
       </div>
     );
   };
@@ -322,14 +345,14 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
                 )}
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {lockedFields.map(renderField)}
+            {groupFieldPairs(lockedFields).map(renderUnit)}
           </div>
         </div>
       )}
 
       <div className="rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 p-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {openFields.map(renderField)}
+          {groupFieldPairs(openFields).map(renderUnit)}
         </div>
       </div>
 

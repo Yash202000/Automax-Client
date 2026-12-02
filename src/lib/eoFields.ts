@@ -10,6 +10,63 @@ import type {
 } from "../types/eoRecord";
 import { friendlyFieldMessage, friendlyHeadline } from "./eoFriendlyErrors";
 
+type EoOrderable = Pick<EoFieldDefinition, "key" | "required_mode">;
+
+/** `subject_ar` / `subject_en` → `subject`; any other key is its own unit. */
+export function eoFieldPairKey(key: string): string {
+  return key.replace(/_(ar|en)$/, "");
+}
+
+/**
+ * Groups items into units by `eoFieldPairKey` — a `_ar`/`_en` pair becomes one
+ * unit, every other field a unit of one. Units come out in the order of their
+ * first member; members keep their relative order.
+ */
+export function groupFieldPairs<T>(
+  items: readonly T[],
+  // eslint-disable-next-line no-unused-vars
+  fieldOf: (item: T) => Pick<EoFieldDefinition, "key"> = (item) =>
+    item as unknown as Pick<EoFieldDefinition, "key">,
+): T[][] {
+  const units = new Map<string, T[]>();
+  for (const item of items) {
+    const unitKey = eoFieldPairKey(fieldOf(item).key);
+    const unit = units.get(unitKey);
+    if (unit) unit.push(item);
+    else units.set(unitKey, [item]);
+  }
+  return [...units.values()];
+}
+
+/**
+ * Mandatory fields first, everything else after. "Mandatory" is
+ * `required_mode === "always"` — the fields EoFieldInput marks with `*` and
+ * the form validates itself; conditional / at-state requiredness is the
+ * server's call and those fields stay in the second group.
+ *
+ * Language pairs move as one unit: keys that differ only by a trailing
+ * `_ar` / `_en` (`subject_ar` + `subject_en`) are kept side by side, and the
+ * pair counts as mandatory when EITHER half is — so a required Arabic subject
+ * is never separated from its optional English twin.
+ *
+ * Stable: units keep the order they arrived in (normally `sort_order`), a unit
+ * sits where its first member was, and members keep their own relative order.
+ * `fieldOf` lets callers sort rows that wrap a field, e.g. `{ field, owner }`.
+ */
+export function mandatoryFirst<T>(
+  items: readonly T[],
+  // eslint-disable-next-line no-unused-vars
+  fieldOf: (item: T) => EoOrderable = (item) => item as unknown as EoOrderable,
+): T[] {
+  const isMandatory = (unit: T[]) =>
+    unit.some((item) => fieldOf(item).required_mode === "always");
+  const ordered = groupFieldPairs(items, fieldOf);
+  return [
+    ...ordered.filter(isMandatory),
+    ...ordered.filter((unit) => !isMandatory(unit)),
+  ].flat();
+}
+
 /**
  * Client-side mirrors of three server rules the EO API does not expose as an
  * endpoint. Each one is cited against the Go file it mirrors so the two can be
