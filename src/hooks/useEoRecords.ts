@@ -32,6 +32,7 @@ import type {
   EoTransitionRequest,
   EoWorkflowState,
 } from "../types/eoRecord";
+import type { Department, User } from "../types";
 
 // ──────────────────────────────────────────────────
 // Query Keys
@@ -62,7 +63,34 @@ export const eoKeys = {
   history: (id: string, page: number) =>
     [...eoKeys.historyOf(id), page] as const,
   documenta: () => [...eoKeys.all, "documenta-status"] as const,
+  directory: () => [...eoKeys.all, "directory"] as const,
 };
+
+const EO_DIRECTORY_STALE_MS = 5 * 60 * 1000;
+
+export function useEoUserDirectory(enabled = true) {
+  return useQuery({
+    queryKey: eoKeys.directory(),
+    queryFn: () => eoRecordApi.directory(),
+    enabled,
+    staleTime: EO_DIRECTORY_STALE_MS,
+    retry: false,
+    select: (res) => ({ data: (res.data?.users ?? []) as unknown as User[] }),
+  });
+}
+
+export function useEoDepartmentDirectory(enabled = true) {
+  return useQuery({
+    queryKey: eoKeys.directory(),
+    queryFn: () => eoRecordApi.directory(),
+    enabled,
+    staleTime: EO_DIRECTORY_STALE_MS,
+    retry: false,
+    select: (res) => ({
+      data: (res.data?.departments ?? []) as unknown as Department[],
+    }),
+  });
+}
 
 // ──────────────────────────────────────────────────
 // Catalogue queries

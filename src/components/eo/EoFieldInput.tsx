@@ -1,14 +1,16 @@
 import React, { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
-import { useQuery } from "@tanstack/react-query";
 import { Select } from "../ui/SelectInput";
 import { MultiSelect } from "../ui/MultiSelect";
 import { TreeSelect } from "../ui/TreeSelect";
 import { MultiTreeSelect } from "../ui/MultiTreeSelect";
 import { EoRecordPicker } from "./EoRecordPicker";
 import { EoFileField } from "./EoFileField";
-import { userApi, departmentApi } from "../../api/admin";
+import {
+  useEoDepartmentDirectory,
+  useEoUserDirectory,
+} from "../../hooks/useEoRecords";
 import { useLocalizedField } from "../../hooks/useLocalizedField";
 import {
   useEoFieldOptions,
@@ -188,13 +190,15 @@ const toDateTimeInput = (v: unknown): string => {
 
 /** Departments arrive as a Department tree; TreeSelect wants TreeSelectNode. */
 const toTreeNodes = (depts: Department[]): TreeSelectNode[] =>
-  depts.map((d) => ({
-    id: d.id,
-    name: d.name,
-    name_ar: d.name_ar,
-    type: d.type,
-    children: d.children ? toTreeNodes(d.children) : undefined,
-  }));
+  depts
+    .filter((d) => d.is_active !== false)
+    .map((d) => ({
+      id: d.id,
+      name: d.name,
+      name_ar: d.name_ar,
+      type: d.type,
+      children: d.children ? toTreeNodes(d.children) : undefined,
+    }));
 
 const flattenDepartments = (depts: Department[]): Department[] =>
   depts.flatMap((d) => [d, ...flattenDepartments(d.children ?? [])]);
@@ -235,28 +239,19 @@ export const EoFieldInput: React.FC<EoFieldInputProps> = ({
     field.kind === "multi_org_unit" ||
     field.kind === "external_body";
 
-  const usersQuery = useQuery({
-    queryKey: ["admin", "users", "eo-picker"],
-    queryFn: () => userApi.list(1, 200),
-    enabled: needsUsers,
-    staleTime: 5 * 60 * 1000,
-  });
-
-  const departmentsQuery = useQuery({
-    queryKey: ["admin", "departments", "tree", "eo-picker"],
-    queryFn: () => departmentApi.getTree(),
-    enabled: needsDepartments,
-    staleTime: 5 * 60 * 1000,
-  });
+  const usersQuery = useEoUserDirectory(needsUsers);
+  const departmentsQuery = useEoDepartmentDirectory(needsDepartments);
 
   const userOptions = useMemo(
     () =>
-      ((usersQuery.data?.data ?? []) as User[]).map((u) => ({
-        value: u.id,
-        label:
-          `${u.first_name ?? ""} ${u.last_name ?? ""}`.trim() || u.username,
-        description: u.email,
-      })),
+      ((usersQuery.data?.data ?? []) as User[])
+        .filter((u) => u.is_active !== false)
+        .map((u) => ({
+          value: u.id,
+          label:
+            `${u.first_name ?? ""} ${u.last_name ?? ""}`.trim() || u.username,
+          description: u.email,
+        })),
     [usersQuery.data],
   );
 
@@ -268,7 +263,7 @@ export const EoFieldInput: React.FC<EoFieldInputProps> = ({
   const externalBodyOptions = useMemo(
     () =>
       flattenDepartments(departmentsQuery.data?.data ?? [])
-        .filter((d) => d.type === "external")
+        .filter((d) => d.type === "external" && d.is_active !== false)
         .map((d) => ({
           value: d.id,
           label:

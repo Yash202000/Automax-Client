@@ -1,11 +1,13 @@
 import React, { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { useQuery } from "@tanstack/react-query";
 import { Check, Minus } from "lucide-react";
-import { userApi, departmentApi } from "../../api/admin";
 import { useLocalizedField } from "../../hooks/useLocalizedField";
 import { useEoFieldOptions } from "../../hooks/useLookupValues";
-import { useEoRecord } from "../../hooks/useEoRecords";
+import {
+  useEoDepartmentDirectory,
+  useEoRecord,
+  useEoUserDirectory,
+} from "../../hooks/useEoRecords";
 import { eoRecordLabel, toFileIdList } from "../../lib/eoFields";
 import { EoFileLinks } from "./EoFileField";
 import type { EoFieldDefinition } from "../../types/eoRecord";
@@ -77,19 +79,10 @@ export const EoFieldValue: React.FC<EoFieldValueProps> = ({
     field.kind === "multi_org_unit" ||
     field.kind === "external_body";
 
-  const usersQuery = useQuery({
-    queryKey: ["admin", "users", "eo-picker"],
-    queryFn: () => userApi.list(1, 200),
-    enabled: needsUsers && !!value,
-    staleTime: 5 * 60 * 1000,
-  });
-
-  const departmentsQuery = useQuery({
-    queryKey: ["admin", "departments", "tree", "eo-picker"],
-    queryFn: () => departmentApi.getTree(),
-    enabled: needsDepartments && !!value,
-    staleTime: 5 * 60 * 1000,
-  });
+  const usersQuery = useEoUserDirectory(needsUsers && !!value);
+  const departmentsQuery = useEoDepartmentDirectory(
+    needsDepartments && !!value,
+  );
 
   /**
    * A `link` field stores a record id. Printing it raw gives the reader a UUID,

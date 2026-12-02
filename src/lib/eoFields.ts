@@ -188,7 +188,7 @@ export function eoToday(): string {
 export function writableFields(
   fields: EoFieldDefinition[],
 ): EoFieldDefinition[] {
-  return fields.filter((f) => !isReadOnlyField(f));
+  return fields.filter((f) => !isReadOnlyField(f) && !isStampedField(f));
 }
 
 /**

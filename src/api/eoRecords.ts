@@ -68,12 +68,45 @@ export const eoWorkflowApi = {
   listStates: async (
     workflowId: string,
   ): Promise<ApiResponse<EoWorkflowState[]>> => {
-    const res = await apiClient.get(`/admin/workflows/${workflowId}/states`);
+    const res = await apiClient.get(
+      `/eo-records/workflow-states/${workflowId}`,
+    );
     return res.data;
   },
 };
 
+export interface EoDirectoryUser {
+  id: string;
+  first_name: string;
+  last_name: string;
+  username: string;
+  email: string;
+  is_active: boolean;
+}
+
+export interface EoDirectoryBody {
+  id: string;
+  name: string;
+  name_ar: string;
+  code: string;
+  type: string;
+  parent_id: string | null;
+  sort_order: number;
+  is_active: boolean;
+  children?: EoDirectoryBody[];
+}
+
+export interface EoDirectory {
+  users: EoDirectoryUser[];
+  departments: EoDirectoryBody[];
+}
+
 export const eoRecordApi = {
+  directory: async (): Promise<ApiResponse<EoDirectory>> => {
+    const res = await apiClient.get("/eo-records/directory");
+    return res.data;
+  },
+
   list: async (filter: EoRecordFilter = {}): Promise<EoRecordListResponse> => {
     const res = await apiClient.get(
       `/eo-records?${buildEoFilterParams(filter)}`,
