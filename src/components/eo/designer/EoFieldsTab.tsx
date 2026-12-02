@@ -32,6 +32,7 @@ import {
   eoFieldDestructiveChanges,
   eoRefusalMessage,
   eoServerRefusal,
+  mandatoryFirst,
   type EoFieldDestructiveChange,
 } from "../../../lib/eoFields";
 import {
@@ -202,14 +203,20 @@ export const EoFieldsTab: React.FC<EoFieldsTabProps> = ({
   const ownQuery = useEoTypeOwnFields(recordType.id);
   const own = useMemo<EoFieldDefinition[]>(() => {
     const defs = ownQuery.data?.data ?? [];
-    return [...defs].sort((a, b) =>
-      a.sort_order !== b.sort_order
-        ? a.sort_order - b.sort_order
-        : a.key.localeCompare(b.key),
+    return mandatoryFirst(
+      [...defs].sort((a, b) =>
+        a.sort_order !== b.sort_order
+          ? a.sort_order - b.sort_order
+          : a.key.localeCompare(b.key),
+      ),
     );
   }, [ownQuery.data]);
 
   const inherited = useEoTypeInheritedFields(recordType.id, types);
+  const inheritedRows = useMemo(
+    () => mandatoryFirst(inherited.fields, (row) => row.field),
+    [inherited.fields],
+  );
 
   const statesQuery = useEoWorkflowStates(recordType.workflow_id);
   const states = useMemo(
@@ -632,7 +639,7 @@ export const EoFieldsTab: React.FC<EoFieldsTabProps> = ({
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
-                {inherited.fields.map(({ field, owner }) => {
+                {inheritedRows.map(({ field, owner }) => {
                   const req = requiredness(field);
                   const replaced = ownKeys.includes(field.key);
                   return (
