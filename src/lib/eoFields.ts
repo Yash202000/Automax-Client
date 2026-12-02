@@ -155,6 +155,7 @@ export const EO_NOT_PAST_DATE_KEYS = new Set([
   "due_date",
   "plan_start",
   "plan_end",
+  "needed_by",
 ]);
 
 export function eoToday(): string {

@@ -160,6 +160,8 @@ export interface EoTreeNode {
   sensitivity?: string;
   owning_body_id?: string | null;
   assigned_user_id?: string | null;
+  body?: EoTrackerBody | null;
+  responsible?: EoTrackerUser | null;
   due_date?: string | null;
   closed_at?: string | null;
   completion_rate?: number | null;
