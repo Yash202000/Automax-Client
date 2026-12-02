@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
@@ -8,11 +8,10 @@ import {
   ChevronRight,
   RotateCw,
 } from "lucide-react";
-import { useEoRecordTracker, useEoRecordTree } from "../../hooks/useEoTracker";
+import { useEoRecordTree } from "../../hooks/useEoTracker";
 import { useLocalizedField } from "../../hooks/useLocalizedField";
 import { EoStateBadge } from "./EoStateBadge";
 import { GoalProgressBar } from "../goals/GoalProgressBar";
-import { hierarchyPeople, type EoHierarchyPeople } from "../../lib/eoHierarchy";
 import type { EoWorkflowState } from "../../types/eoRecord";
 import type { EoTreeNode } from "../../types/eoTracker";
 
@@ -40,9 +39,8 @@ const formatDate = (value: string | null | undefined, lang: string) => {
 
 const TreeRow: React.FC<{
   node: EoTreeNode;
-  people: EoHierarchyPeople;
   stateMap: Map<string, EoWorkflowState>;
-}> = ({ node, people, stateMap }) => {
+}> = ({ node, stateMap }) => {
   const { t, i18n } = useTranslation();
   const localize = useLocalizedField();
   const [expanded, setExpanded] = useState(true);
@@ -50,10 +48,7 @@ const TreeRow: React.FC<{
   const fields = node as unknown as Record<string, unknown>;
   const subject =
     localize(fields, "subject") || node.subject_en || node.subject_ar;
-  const found = people.byRecord.get(node.id);
-  const body =
-    found?.body ??
-    (node.owning_body_id ? people.bodies.get(node.owning_body_id) : undefined);
+  const body = node.body ?? undefined;
   const state = node.state_id ? stateMap.get(node.state_id) : undefined;
   const hasChildren = node.children.length > 0;
 
@@ -112,7 +107,7 @@ const TreeRow: React.FC<{
           {localize(fields, "record_type_name") || node.record_type_key}
         </td>
         <td className={`${bodyCell} whitespace-nowrap`}>
-          {found?.owner || "—"}
+          {node.responsible?.name || "—"}
         </td>
         <td className={`${bodyCell} whitespace-nowrap`}>
           {body
@@ -144,12 +139,7 @@ const TreeRow: React.FC<{
       </tr>
       {expanded &&
         node.children.map((child) => (
-          <TreeRow
-            key={child.id}
-            node={child}
-            people={people}
-            stateMap={stateMap}
-          />
+          <TreeRow key={child.id} node={child} stateMap={stateMap} />
         ))}
     </>
   );
@@ -161,15 +151,9 @@ export const EoRecordHierarchy: React.FC<EoRecordHierarchyProps> = ({
 }) => {
   const { t } = useTranslation();
   const treeQuery = useEoRecordTree(recordId);
-  const trackerQuery = useEoRecordTracker(recordId);
-
-  const people = useMemo(
-    () => hierarchyPeople(trackerQuery.data?.data),
-    [trackerQuery.data],
-  );
   const tree = treeQuery.data?.data;
 
-  if (treeQuery.isLoading || trackerQuery.isLoading) {
+  if (treeQuery.isLoading) {
     return (
       <div className="flex items-center justify-center py-10">
         <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600" />
@@ -245,7 +229,7 @@ export const EoRecordHierarchy: React.FC<EoRecordHierarchyProps> = ({
             </tr>
           </thead>
           <tbody>
-            <TreeRow node={tree.root} people={people} stateMap={stateMap} />
+            <TreeRow node={tree.root} stateMap={stateMap} />
           </tbody>
         </table>
       </div>
