@@ -18,6 +18,27 @@ export function eoFieldPairKey(key: string): string {
 }
 
 /**
+ * Groups items into units by `eoFieldPairKey` — a `_ar`/`_en` pair becomes one
+ * unit, every other field a unit of one. Units come out in the order of their
+ * first member; members keep their relative order.
+ */
+export function groupFieldPairs<T>(
+  items: readonly T[],
+  // eslint-disable-next-line no-unused-vars
+  fieldOf: (item: T) => Pick<EoFieldDefinition, "key"> = (item) =>
+    item as unknown as Pick<EoFieldDefinition, "key">,
+): T[][] {
+  const units = new Map<string, T[]>();
+  for (const item of items) {
+    const unitKey = eoFieldPairKey(fieldOf(item).key);
+    const unit = units.get(unitKey);
+    if (unit) unit.push(item);
+    else units.set(unitKey, [item]);
+  }
+  return [...units.values()];
+}
+
+/**
  * Mandatory fields first, everything else after. "Mandatory" is
  * `required_mode === "always"` — the fields EoFieldInput marks with `*` and
  * the form validates itself; conditional / at-state requiredness is the
@@ -37,16 +58,9 @@ export function mandatoryFirst<T>(
   // eslint-disable-next-line no-unused-vars
   fieldOf: (item: T) => EoOrderable = (item) => item as unknown as EoOrderable,
 ): T[] {
-  const units = new Map<string, T[]>();
-  for (const item of items) {
-    const unitKey = eoFieldPairKey(fieldOf(item).key);
-    const unit = units.get(unitKey);
-    if (unit) unit.push(item);
-    else units.set(unitKey, [item]);
-  }
   const isMandatory = (unit: T[]) =>
     unit.some((item) => fieldOf(item).required_mode === "always");
-  const ordered = [...units.values()];
+  const ordered = groupFieldPairs(items, fieldOf);
   return [
     ...ordered.filter(isMandatory),
     ...ordered.filter((unit) => !isMandatory(unit)),
