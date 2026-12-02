@@ -17,6 +17,7 @@ import {
   inheritedSourceTypeKey,
   isEmptyValue,
   isReadOnlyField,
+  isStampedField,
   seedFormValues,
   writableFields,
 } from "../../lib/eoFields";
@@ -98,12 +99,16 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
     setForm(seedFormValues(fields, record));
   }
 
-  const editable = useMemo(() => writableFields(fields), [fields]);
+  const editable = useMemo(
+    () => writableFields(fields).filter((f) => !isStampedField(f)),
+    [fields],
+  );
   const displayed = useMemo(
     () =>
       fields.filter(
         (f) =>
           (!isReadOnlyField(f) || inheritedSourceTypeKey(f) !== null) &&
+          !isStampedField(f) &&
           !(!record && f.required_mode === "at_state"),
       ),
     [fields, record],

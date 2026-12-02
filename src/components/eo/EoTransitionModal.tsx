@@ -11,6 +11,7 @@ import {
   eoErrorMessage,
   eoFieldErrorMap,
   eoRefusalMessage,
+  isStampedField,
 } from "../../lib/eoFields";
 import {
   eoBlockedRefusal,
@@ -193,7 +194,10 @@ export const EoTransitionModal: React.FC<EoTransitionModalProps> = ({
     return [...changes]
       .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
       .map((change) => ({ change, field: fieldByKey.get(change.field_name) }))
-      .filter((entry): entry is EoChangeField => !!entry.field);
+      .filter(
+        (entry): entry is EoChangeField =>
+          !!entry.field && !isStampedField(entry.field),
+      );
   }, [selectedTransition, fieldByKey]);
 
   const commentRequired = useMemo(() => {
