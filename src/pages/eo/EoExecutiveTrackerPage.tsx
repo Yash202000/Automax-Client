@@ -1,8 +1,17 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Search, ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEoTrackerList } from "../../hooks/useEoTracker";
+import { useDebounce } from "../../hooks/useDebounce";
 import { EoExecutionTracker } from "../../components/eo/EoExecutionTracker";
+import { EoTrackerFilters } from "../../components/eo/EoTrackerFilters";
+import {
+  hasEoTrackerFilters,
+  isEoDueRangeInverted,
+} from "../../lib/eoTrackerFilters";
+import type { EoTrackerListFilter } from "../../types/eoTracker";
+
+const PAGE_SIZE = 25;
 
 /**
  * /eo/executive-tracker — one list across every register: every Assignment
@@ -11,15 +20,29 @@ import { EoExecutionTracker } from "../../components/eo/EoExecutionTracker";
  */
 export const EoExecutiveTrackerPage: React.FC = () => {
   const { t } = useTranslation();
-  const [search, setSearch] = useState("");
-  const [page, setPage] = useState(1);
-  const limit = 25;
-
-  const { data, isLoading, error, isFetching } = useEoTrackerList({
-    page,
-    limit,
-    search: search.trim() || undefined,
+  const [filters, setFilters] = useState<EoTrackerListFilter>({
+    page: 1,
+    limit: PAGE_SIZE,
   });
+  const page = filters.page ?? 1;
+  const limit = filters.limit ?? PAGE_SIZE;
+  const setPage = (next: number) => setFilters((f) => ({ ...f, page: next }));
+
+  // The search box is debounced so typing does not fire a request per key;
+  // every other filter applies at once. A backwards date range is dropped
+  // rather than sent (the filter bar explains why).
+  const debouncedSearch = useDebounce(filters.search ?? "", 300);
+  const query = useMemo<EoTrackerListFilter>(() => {
+    const inverted = isEoDueRangeInverted(filters);
+    return {
+      ...filters,
+      search: debouncedSearch.trim() || undefined,
+      due_from: inverted ? undefined : filters.due_from,
+      due_to: inverted ? undefined : filters.due_to,
+    };
+  }, [filters, debouncedSearch]);
+
+  const { data, isLoading, error, isFetching } = useEoTrackerList(query);
 
   const items = data?.data?.items ?? [];
   const total = data?.data?.total ?? 0;
@@ -49,26 +72,21 @@ export const EoExecutiveTrackerPage: React.FC = () => {
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-3">
-        <div className="relative flex-1 min-w-[240px]">
-          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => {
-              setSearch(e.target.value);
-              setPage(1);
-            }}
-            placeholder={t(
-              "eo.tracker.searchPlaceholder",
-              "Search by reference or subject…",
-            )}
-            className="w-full pl-9 pr-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
-        </div>
-      </div>
+      <EoTrackerFilters filters={filters} onChange={setFilters} />
 
-      <EoExecutionTracker rows={items} isLoading={isLoading} error={error} />
+      <EoExecutionTracker
+        rows={items}
+        isLoading={isLoading}
+        error={error}
+        emptyMessage={
+          hasEoTrackerFilters(filters)
+            ? t(
+                "eo.tracker.filters.noMatch",
+                "No commitments match these filters.",
+              )
+            : undefined
+        }
+      />
 
       {totalPages > 1 && (
         <div className="flex items-center justify-between text-sm text-slate-600 dark:text-slate-300">
@@ -86,7 +104,7 @@ export const EoExecutiveTrackerPage: React.FC = () => {
           </div>
           <div className="flex items-center gap-2">
             <button
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              onClick={() => setPage(Math.max(1, page - 1))}
               disabled={page <= 1 || isFetching}
               className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed"
             >
@@ -94,7 +112,7 @@ export const EoExecutiveTrackerPage: React.FC = () => {
               {t("common.previous", "Previous")}
             </button>
             <button
-              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+              onClick={() => setPage(Math.min(totalPages, page + 1))}
               disabled={page >= totalPages || isFetching}
               className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed"
             >

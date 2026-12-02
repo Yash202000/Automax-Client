@@ -12,6 +12,13 @@ const buildTrackerListParams = (f: EoTrackerListFilter): URLSearchParams => {
   if (f.page) params.append("page", String(f.page));
   if (f.limit) params.append("limit", String(f.limit));
   if (f.search) params.append("search", f.search);
+  // Multi-valued filters go out as repeated keys, as the endpoint expects.
+  for (const s of f.status ?? []) params.append("status", s);
+  for (const k of f.record_type_key ?? []) params.append("record_type_key", k);
+  for (const id of f.body_id ?? []) params.append("body_id", id);
+  for (const id of f.responsible_id ?? []) params.append("responsible_id", id);
+  if (f.due_from) params.append("due_from", f.due_from);
+  if (f.due_to) params.append("due_to", f.due_to);
   return params;
 };
 

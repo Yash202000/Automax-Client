@@ -24,8 +24,12 @@ import {
   toFileIdList,
 } from "../../lib/eoFields";
 import type { EoFieldDefinition } from "../../types/eoRecord";
-import type { Department, User } from "../../types";
-import type { TreeSelectNode } from "../../utils/treeUtils";
+import type { User } from "../../types";
+import {
+  eoDepartmentTreeNodes,
+  eoUserDisplayName,
+  flattenEoDepartments,
+} from "../../lib/eoDirectory";
 import type { TreeNode } from "../ui/HierarchicalTreeSelect";
 
 interface EoFieldInputProps {
@@ -188,21 +192,6 @@ const toDateTimeInput = (v: unknown): string => {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 };
 
-/** Departments arrive as a Department tree; TreeSelect wants TreeSelectNode. */
-const toTreeNodes = (depts: Department[]): TreeSelectNode[] =>
-  depts
-    .filter((d) => d.is_active !== false)
-    .map((d) => ({
-      id: d.id,
-      name: d.name,
-      name_ar: d.name_ar,
-      type: d.type,
-      children: d.children ? toTreeNodes(d.children) : undefined,
-    }));
-
-const flattenDepartments = (depts: Department[]): Department[] =>
-  depts.flatMap((d) => [d, ...flattenDepartments(d.children ?? [])]);
-
 /**
  * Renders ONE server-defined EO field as an input, switching on `field.kind`.
  *
@@ -248,21 +237,20 @@ export const EoFieldInput: React.FC<EoFieldInputProps> = ({
         .filter((u) => u.is_active !== false)
         .map((u) => ({
           value: u.id,
-          label:
-            `${u.first_name ?? ""} ${u.last_name ?? ""}`.trim() || u.username,
+          label: eoUserDisplayName(u),
           description: u.email,
         })),
     [usersQuery.data],
   );
 
   const departmentTree = useMemo(
-    () => toTreeNodes(departmentsQuery.data?.data ?? []),
+    () => eoDepartmentTreeNodes(departmentsQuery.data?.data ?? []),
     [departmentsQuery.data],
   );
 
   const externalBodyOptions = useMemo(
     () =>
-      flattenDepartments(departmentsQuery.data?.data ?? [])
+      flattenEoDepartments(departmentsQuery.data?.data ?? [])
         .filter((d) => d.type === "external" && d.is_active !== false)
         .map((d) => ({
           value: d.id,

@@ -79,10 +79,22 @@ export interface EoTrackerCommitment {
   tasks?: EoTrackerCommitment[];
 }
 
+/**
+ * Query for GET /eo-records/tracker. Every array is sent as a repeated key
+ * (`status=overdue&status=done`), which the server ORs within one filter and
+ * ANDs across filters. Dates are inclusive YYYY-MM-DD.
+ */
 export interface EoTrackerListFilter {
   page?: number;
   limit?: number;
   search?: string;
+  status?: EoTrackerStatus[];
+  /** `eo_assignment` and/or `eo_task`. */
+  record_type_key?: string[];
+  body_id?: string[];
+  responsible_id?: string[];
+  due_from?: string;
+  due_to?: string;
 }
 
 export interface EoTrackerListResponse {

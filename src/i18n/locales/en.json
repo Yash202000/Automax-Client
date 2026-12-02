@@ -6062,6 +6062,21 @@
         "inProgress": "In progress",
         "done": "Done",
         "overdue": "Overdue"
+      },
+      "filters": {
+        "status": "Status",
+        "type": "Type",
+        "body": "Body",
+        "responsible": "Responsible",
+        "dueFrom": "Due from",
+        "dueTo": "Due to",
+        "allStatuses": "All statuses",
+        "allTypes": "All types",
+        "allBodies": "All bodies",
+        "anyone": "Anyone",
+        "clearAll": "Clear all",
+        "noMatch": "No commitments match these filters.",
+        "invalidRange": "“Due from” is after “Due to”, so the date range is ignored."
       }
     },
     "table": {
