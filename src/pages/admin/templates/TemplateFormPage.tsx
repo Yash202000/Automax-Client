@@ -242,11 +242,17 @@ export default function TemplateFormPage() {
   const systemVariableNames = new Set(
     actionVariables.map((v) => v.toLowerCase()),
   );
+  // The saved value of a variable. Own properties only, so a placeholder named like an object method
+  // ({{constructor}}, {{toString}}) cannot pick up an inherited function and crash the form.
+  const defaultOf = (name: string): string =>
+    Object.prototype.hasOwnProperty.call(formData.variable_defaults, name)
+      ? formData.variable_defaults[name]
+      : "";
   // Save only the defaults of variables that are still in the message and are not empty.
   const usedDefaults = Object.fromEntries(
     messageVariables
-      .filter((name) => formData.variable_defaults[name]?.trim())
-      .map((name) => [name, formData.variable_defaults[name].trim()]),
+      .filter((name) => defaultOf(name).trim())
+      .map((name) => [name, defaultOf(name).trim()]),
   );
   const setDefault = (name: string, value: string) =>
     setFormData((prev) => ({
@@ -694,7 +700,7 @@ export default function TemplateFormPage() {
           {messageVariables
             .filter((name) => !systemVariableNames.has(name.toLowerCase()))
             .map((name) => {
-              const value = formData.variable_defaults[name] ?? "";
+              const value = defaultOf(name);
               // "{{incident_number}}" means: take the value of that system variable.
               const mappedTo =
                 /^\{\{\s*\.?(\w+)\s*\}\}$/.exec(value)?.[1] ?? "";
