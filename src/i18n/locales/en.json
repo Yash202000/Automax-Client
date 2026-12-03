@@ -542,6 +542,13 @@
     "setGoalsTrackMetrics": "Set goals, track metrics, manage approvals"
   },
   "incidents": {
+    "callRecording": {
+      "title": "Voice Recordings",
+      "callId": "Call ID",
+      "callDate": "Call date",
+      "duration": "Duration",
+      "notAvailable": "Recording not available"
+    },
     "nearby": {
       "button": "Nearby Incidents",
       "title": "Nearby Incidents",
