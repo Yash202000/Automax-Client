@@ -27,12 +27,17 @@ import {
   Languages,
   FileText,
   Bot,
+  FileClock,
 } from "lucide-react";
 import { useAuthStore } from "../../stores/authStore";
 import { useIncidentFilterStore } from "../../stores/incidentFilterStore";
 import { authApi } from "../../api/auth";
 import { setLoggingOut } from "../../api/client";
 import { incidentApi } from "../../api/admin";
+import {
+  INCIDENT_DRAFT_COUNT_QUERY_KEY,
+  incidentDraftApi,
+} from "../../api/incidentDrafts";
 import i18n, {
   setLanguage,
   getCurrentLanguage,
@@ -91,6 +96,14 @@ export const IncidentLayout: React.FC = () => {
     isSuperAdmin || hasPermission(PERMISSIONS.REQUESTS_VIEW);
   const canCreateRequest =
     isSuperAdmin || hasPermission(PERMISSIONS.REQUESTS_CREATE);
+
+  // My Drafts badge: the user's own drafts only.
+  const { data: draftCount = 0 } = useQuery({
+    queryKey: INCIDENT_DRAFT_COUNT_QUERY_KEY,
+    queryFn: incidentDraftApi.count,
+    enabled: canCreateIncident,
+    refetchInterval: 60_000,
+  });
 
   useEffect(() => {
     const handleInitiateCall = () => {
@@ -290,6 +303,49 @@ export const IncidentLayout: React.FC = () => {
                     <span className="ms-3 font-medium text-sm">
                       {t("sidebar.newIncident")}
                     </span>
+                  )}
+                </>
+              )}
+            </NavLink>
+          )}
+
+          {canCreateIncident && (
+            <NavLink
+              to="/incidents/drafts"
+              onClick={() => setMobileMenuOpen(false)}
+              title={collapsed ? t("drafts.title", "My Drafts") : undefined}
+              className={({ isActive }) =>
+                `group relative flex items-center ${collapsed ? "justify-center" : ""} px-3 py-2.5 rounded-xl transition-all duration-200 ${
+                  isActive
+                    ? "bg-linear-to-r from-primary to-accent text-white shadow-lg shadow-blue-500/20"
+                    : "text-slate-400 hover:text-white hover:bg-white/5"
+                }`
+              }
+            >
+              {({ isActive }) => (
+                <>
+                  {isActive && (
+                    <div className="absolute start-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-white rounded-e-full" />
+                  )}
+                  <span className="relative flex-shrink-0">
+                    <FileClock size={20} />
+                    {collapsed && draftCount > 0 && (
+                      <span className="absolute -top-1.5 -end-1.5 min-w-4 h-4 px-1 rounded-full bg-amber-500 text-[10px] leading-4 text-white text-center">
+                        {draftCount > 99 ? "99+" : draftCount}
+                      </span>
+                    )}
+                  </span>
+                  {!collapsed && (
+                    <>
+                      <span className="ms-3 font-medium text-sm flex-1">
+                        {t("drafts.title", "My Drafts")}
+                      </span>
+                      {draftCount > 0 && (
+                        <span className="ms-2 min-w-5 px-1.5 py-0.5 rounded-full bg-amber-500 text-[11px] font-semibold leading-none text-white text-center">
+                          {draftCount > 99 ? "99+" : draftCount}
+                        </span>
+                      )}
+                    </>
                   )}
                 </>
               )}

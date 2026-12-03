@@ -76,6 +76,20 @@ import { PERMISSIONS } from "../../constants/permissions";
 import { useAuthStore } from "../../stores/authStore";
 import { useSoftphoneStore } from "@/stores/softphoneStore";
 import { useAttachmentPolicy } from "@/hooks/useAttachmentPolicy";
+import { useIncidentDraft, MY_DRAFTS_PATH } from "@/hooks/useIncidentDraft";
+import {
+  DraftBanner,
+  DraftLeaveDialog,
+  DeleteDraftDialog,
+  DraftFormActions,
+  DraftWorkflowActions,
+  draftValidation,
+  missingFieldsMessage,
+  draftDueDateToInput,
+  lookupValuesFromDraft,
+  openDraftAttachment,
+  type RequiredCheck,
+} from "@/components/incidents/drafts";
 import { useImageValidation } from "@/hooks/useImageValidation";
 import { generateRecordTitle } from "@/utils/generateLocalizedTitle";
 import { getLocalizedName } from "@/lib/utils";
@@ -247,7 +261,14 @@ interface FormState {
   due_date: string;
 }
 
-function NazahaIncidentForm({ incidentId }: { incidentId?: string }) {
+function NazahaIncidentForm({
+  incidentId,
+  draftId,
+}: {
+  incidentId?: string;
+  // A saved draft opened from My Drafts ("Continue"); it is a create, not an edit.
+  draftId?: string;
+}) {
   const isEdit = Boolean(incidentId);
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
@@ -761,9 +782,10 @@ function NazahaIncidentForm({ incidentId }: { incidentId?: string }) {
   const maxSizeMB = attachmentPolicy.maxSizeMB;
   const isOversized = (file: File) => file.size > maxSizeMB * 1024 * 1024;
   const addAttachments = async (files: File[]) => {
+    // Count files already saved on the draft toward the limit.
     const accepted = await attachmentPolicy.filterFiles(
       files,
-      attachments.length,
+      attachments.length + draftAttachmentCountRef.current,
     );
     const { valid } = await imageValidation.validate(accepted);
     setAttachments((prev) => [...prev, ...valid]);
@@ -792,22 +814,54 @@ function NazahaIncidentForm({ incidentId }: { incidentId?: string }) {
     });
   };
 
-  const validate = (): boolean => {
+  // Stored draft attachments; a ref because the draft hook is created later.
+  const draftAttachmentCountRef = useRef(0);
+  const formRef = useRef<HTMLFormElement>(null);
+
+  // Runs every check; `checks` lets a draft separate missing values (allowed)
+  // from format errors (not allowed) and count "x of y".
+  const collectValidation = () => {
     const e: Record<string, string> = {};
+    const checks: RequiredCheck[] = [];
+    // Records a required rule and sets its error when unmet.
+    const requireField = (
+      key: string,
+      label: string,
+      filled: boolean,
+      message = requiredMsg(label),
+      counted = true,
+    ) => {
+      checks.push({ key, label, filled, counted });
+      if (!filled) e[key] = message;
+    };
     const need = (key: keyof FormState, label: string) => {
       const value = form[key];
-      if (typeof value === "string" ? !value.trim() : !value)
-        e[key] = requiredMsg(label);
+      requireField(
+        key,
+        label,
+        typeof value === "string" ? !!value.trim() : !!value,
+      );
     };
 
-    if (!form.workflow_id) e.workflow_id = t("incidents.workflowRequired");
-    if (!generatedTitle.trim()) e.title = t("incidents.titleRequired");
+    requireField(
+      "workflow_id",
+      t("incidents.workflow", "Workflow"),
+      !!form.workflow_id,
+      t("incidents.workflowRequired"),
+    );
+    requireField(
+      "title",
+      t("incidents.incidentTitle"),
+      !!generatedTitle.trim(),
+      t("incidents.titleRequired"),
+      false,
+    );
 
     // Always required
     need("classification_id", t("nazaha.classification"));
     need("location_id", t("nazaha.reportLocation"));
-    if (form.report_location_id && cityOptions.length > 0 && !cityNode)
-      e.city = requiredMsg(t("nazaha.city"));
+    if (form.report_location_id && cityOptions.length > 0)
+      requireField("city", t("nazaha.city"), !!cityNode);
     // Nazaha fields the workflow can require: [form field, label, workflow field]
     const nazahaRequired: [keyof FormState, string, string?][] = [
       ["caller_number", t("nazaha.callerNumber"), "reporter_phone"],
@@ -828,7 +882,7 @@ function NazahaIncidentForm({ incidentId }: { incidentId?: string }) {
       const empty = Array.isArray(value)
         ? value.length === 0
         : !String(value ?? "").trim();
-      if (isRequired(workflowField) && empty) e[field] = requiredMsg(label);
+      if (isRequired(workflowField)) requireField(field, label, !empty);
     }
 
     // Workflow-configured
@@ -853,31 +907,36 @@ function NazahaIncidentForm({ incidentId }: { incidentId?: string }) {
     if (isRequired("department_id"))
       need("department_id", t("incidents.department"));
     if (isRequired("due_date")) need("due_date", t("incidents.dueDate"));
+    if (isRequired("geolocation"))
+      requireField(
+        "geolocation",
+        t("nazaha.map"),
+        form.latitude !== undefined && form.longitude !== undefined,
+      );
+    if (isRequired("attachments"))
+      requireField(
+        "attachments",
+        t("nazaha.attachments"),
+        attachments.length +
+          existingAttachments.length +
+          draftAttachmentCountRef.current >
+          0,
+      );
     if (
-      isRequired("geolocation") &&
-      (form.latitude === undefined || form.longitude === undefined)
+      assignmentMode === "manual" ||
+      (showAssigneeFallback && isRequired("assignee_id"))
     )
-      e.geolocation = requiredMsg(t("nazaha.map"));
-    if (
-      isRequired("attachments") &&
-      attachments.length + existingAttachments.length === 0
-    )
-      e.attachments = requiredMsg(t("nazaha.attachments"));
-    if (
-      (assignmentMode === "manual" ||
-        (showAssigneeFallback && isRequired("assignee_id"))) &&
-      !form.assignee_id
-    )
-      e.assignee_id = requiredMsg(t("incidents.assignee"));
+      requireField("assignee_id", t("incidents.assignee"), !!form.assignee_id);
     for (const category of lookupCategories) {
       const key = `lookup:${category.code}`;
       const value = lookupValues[category.id];
       const empty = !value || (Array.isArray(value) && value.length === 0);
-      if (isRequired(key) && empty) {
-        e[key] = requiredMsg(
+      if (isRequired(key))
+        requireField(
+          key,
           (i18n.language === "ar" && category.name_ar) || category.name,
+          !empty,
         );
-      }
     }
 
     // Formats
@@ -914,6 +973,11 @@ function NazahaIncidentForm({ incidentId }: { incidentId?: string }) {
         max: maxSizeMB,
       });
 
+    return { errors: e, checks };
+  };
+
+  const validate = (): boolean => {
+    const { errors: e } = collectValidation();
     setErrors(e);
     return Object.keys(e).length === 0;
   };
@@ -939,9 +1003,9 @@ function NazahaIncidentForm({ incidentId }: { incidentId?: string }) {
             number: response.data.incident_number,
           }),
         );
-        navigate(`/incidents/${response.data.id}`);
+        draftCtl.afterCreate(`/incidents/${response.data.id}`);
       } else {
-        navigate("/incidents");
+        draftCtl.afterCreate("/incidents");
       }
     },
     onError: (error: any) => showSaveError(error),
@@ -999,13 +1063,8 @@ function NazahaIncidentForm({ incidentId }: { incidentId?: string }) {
     }
   }
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!validate()) {
-      toast.error(t("nazaha.fixErrors"));
-      return;
-    }
-
+  // Lookup values as the request sends them.
+  const buildLookupPayload = () => {
     // Edit sends all the incident's lookup values, since the backend replaces the set.
     const lookupIds: string[] = [];
     const customLookupFields: Record<string, any> = {};
@@ -1033,9 +1092,68 @@ function NazahaIncidentForm({ incidentId }: { incidentId?: string }) {
       }
     }
 
+    return { lookupIds, customLookupFields };
+  };
+
+  // The create request; also what a draft stores.
+  const buildCreateData = (): IncidentCreateRequest => {
+    const { lookupIds, customLookupFields } = buildLookupPayload();
     const opt = (value: string) => value.trim() || undefined;
+    return {
+      title: generatedTitle,
+      workflow_id: form.workflow_id,
+      source: form.source,
+      caller_number: opt(form.caller_number),
+      call_uuid: opt(form.call_uuid),
+      previous_report_ids: form.previous_report_ids,
+      linked_incident_number: opt(form.linked_incident_number),
+      classification_id: form.classification_id,
+      location_id: form.location_id,
+      concerned_authority_id: opt(form.concerned_authority_id),
+      cooperation_status: form.cooperation_status || undefined,
+      reporter_name: opt(form.reporter_name),
+      reporter_nationality_id: opt(form.reporter_nationality),
+      reporter_national_id: form.reporter_national_id.trim(),
+      reporter_phone: opt(normalizePhoneNumber(form.reporter_phone)),
+      reporter_address: form.reporter_address.trim(),
+      reporter_email: opt(form.reporter_email),
+      reporter_gender: form.reporter_gender,
+      content: form.content.trim(),
+      notes: opt(form.notes),
+      city: cityNode?.name,
+      latitude: form.latitude,
+      longitude: form.longitude,
+      street: opt(form.street),
+      description: opt(form.description),
+      comment: opt(form.comment),
+      caller_identity_text: opt(form.caller_identity_text),
+      assignee_id: opt(form.assignee_id),
+      department_id: opt(form.department_id),
+      due_date: form.due_date
+        ? new Date(form.due_date).toISOString()
+        : undefined,
+      lookup_value_ids: lookupIds.length ? lookupIds : undefined,
+      custom_lookup_fields: Object.keys(customLookupFields).length
+        ? customLookupFields
+        : undefined,
+    };
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!validate()) {
+      const { errors: allErrors, checks } = collectValidation();
+      const { missing } = draftValidation(allErrors, checks).completion;
+      toast.error(
+        draftCtl.isDraft && missing.length
+          ? missingFieldsMessage(t, missing)
+          : t("nazaha.fixErrors"),
+      );
+      return;
+    }
 
     if (isEdit && incident) {
+      const { lookupIds, customLookupFields } = buildLookupPayload();
       // Send only the fields this workflow shows.
       const shown = <T,>(field: string, value: T) =>
         isShown(field) ? value : undefined;
@@ -1120,50 +1238,10 @@ function NazahaIncidentForm({ incidentId }: { incidentId?: string }) {
       return;
     }
 
-    createMutation.mutate({
-      title: generatedTitle,
-      workflow_id: form.workflow_id,
-      source: form.source,
-      caller_number: opt(form.caller_number),
-      call_uuid: opt(form.call_uuid),
-      previous_report_ids: form.previous_report_ids,
-      linked_incident_number: opt(form.linked_incident_number),
-      classification_id: form.classification_id,
-      location_id: form.location_id,
-      concerned_authority_id: opt(form.concerned_authority_id),
-      cooperation_status: form.cooperation_status || undefined,
-      reporter_name: opt(form.reporter_name),
-      reporter_nationality_id: opt(form.reporter_nationality),
-      reporter_national_id: form.reporter_national_id.trim(),
-      reporter_phone: opt(normalizePhoneNumber(form.reporter_phone)),
-      reporter_address: form.reporter_address.trim(),
-      reporter_email: opt(form.reporter_email),
-      reporter_gender: form.reporter_gender,
-      content: form.content.trim(),
-      notes: opt(form.notes),
-      city: cityNode?.name,
-      latitude: form.latitude,
-      longitude: form.longitude,
-      street: opt(form.street),
-      description: opt(form.description),
-      comment: opt(form.comment),
-      caller_identity_text: opt(form.caller_identity_text),
-      assignee_id: opt(form.assignee_id),
-      department_id: opt(form.department_id),
-      due_date: form.due_date
-        ? new Date(form.due_date).toISOString()
-        : undefined,
-      lookup_value_ids: lookupIds.length ? lookupIds : undefined,
-      custom_lookup_fields: Object.keys(customLookupFields).length
-        ? customLookupFields
-        : undefined,
-    });
-  };
-
-  const leavePath = isEdit ? `/incidents/${incidentId}` : "/incidents";
-  const handleCancel = () => {
-    if (isDirty) setShowDiscard(true);
-    else navigate(leavePath);
+    const data = buildCreateData();
+    // Publishing a draft: same create, plus the draft id.
+    if (draftCtl.draft) data.draft_id = draftCtl.draft.id;
+    createMutation.mutate(data);
   };
 
   // ── Options ───────────────────────────────────────────────────────────────
@@ -1481,6 +1559,131 @@ function NazahaIncidentForm({ incidentId }: { incidentId?: string }) {
     }
   };
 
+  // Drafts (create only)
+  const [draftHydrated, setDraftHydrated] = useState(false);
+  const draftCtl = useIncidentDraft({
+    draftId,
+    snapshot: () => {
+      const { errors: allErrors, checks } = collectValidation();
+      return {
+        data: buildCreateData(),
+        ...draftValidation(allErrors, checks),
+      };
+    },
+    pendingFiles: attachments,
+    onFilesUploaded: (uploaded) =>
+      setAttachments((prev) => prev.filter((f) => !uploaded.includes(f))),
+    // Edit never saves drafts; keep the hook idle there.
+    ready:
+      !isEdit &&
+      !!workflowsData &&
+      !!lookupCategoriesData &&
+      (!draftId || draftHydrated),
+    onSaveError: (error) => showSaveError(error),
+    onFormatErrors: (formatErrors) =>
+      setErrors((prev) => ({ ...prev, ...formatErrors })),
+    formRef,
+    paused: createMutation.isPending,
+  });
+
+  draftAttachmentCountRef.current = draftCtl.draftAttachments.length;
+  const [showDeleteDraft, setShowDeleteDraft] = useState(false);
+  const [deletingDraft, setDeletingDraft] = useState(false);
+
+  // Continue: fill the form from the draft once the lookups are known.
+  useEffect(() => {
+    const d = draftCtl.draft;
+    if (!draftId || draftHydrated || !d || !lookupCategoriesData) return;
+    const data = d.data;
+    setForm((prev) => ({
+      ...prev,
+      workflow_id: data.workflow_id || "",
+      source: data.source || "web",
+      call_uuid: data.call_uuid || "",
+      caller_number: data.caller_number || "",
+      previous_report_ids: data.previous_report_ids || [],
+      linked_incident_number: data.linked_incident_number || "",
+      classification_id: data.classification_id || "",
+      // The city split (report location / city) is derived from location_id.
+      report_location_id: "",
+      location_id: data.location_id || "",
+      concerned_authority_id: data.concerned_authority_id || "",
+      cooperation_status: data.cooperation_status || "",
+      reporter_name: data.reporter_name || "",
+      reporter_nationality: data.reporter_nationality_id || "",
+      reporter_national_id: data.reporter_national_id || "",
+      reporter_phone: data.reporter_phone || "",
+      reporter_address: data.reporter_address || "",
+      reporter_email: data.reporter_email || "",
+      reporter_gender: data.reporter_gender || "",
+      content: data.content || "",
+      notes: data.notes || "",
+      street: data.street || "",
+      latitude: data.latitude ?? undefined,
+      longitude: data.longitude ?? undefined,
+      description: data.description || "",
+      comment: data.comment || "",
+      caller_identity_text: data.caller_identity_text || "",
+      assignee_id: data.assignee_id || "",
+      department_id: data.department_id || "",
+      due_date: draftDueDateToInput(data.due_date),
+    }));
+    setDebouncedCaller(data.caller_number || "");
+    // Keep the saved previous reports while the caller's list loads.
+    initialPreviousRef.current = data.previous_report_ids || [];
+    // Don't re-match the location from the saved point.
+    if (data.latitude != null && data.longitude != null) {
+      lastGeoKeyRef.current = `${data.latitude},${data.longitude}`;
+    }
+    selectingLocationRef.current = data.location_id || null;
+    setLookupValues(
+      lookupValuesFromDraft(
+        lookupCategoriesData.data || [],
+        data.lookup_value_ids,
+        data.custom_lookup_fields,
+      ),
+    );
+    setDraftHydrated(true);
+  }, [draftId, draftHydrated, draftCtl.draft, lookupCategoriesData]);
+
+  const handleSaveDraft = async () => {
+    const saved = await draftCtl.saveDraft();
+    if (!saved) return;
+    setIsDirty(false);
+    // On failed uploads the hook already showed a warning; skip the success toast.
+    const ok = !saved.failedUploads.length;
+    if (draftId) {
+      if (ok) toast.success(t("drafts.saved", "Draft saved"));
+    } else {
+      // First save from Create Incident: go to My Drafts.
+      if (ok)
+        toast.success(t("drafts.savedSuccess", "Draft saved successfully"));
+      navigate(MY_DRAFTS_PATH);
+    }
+  };
+
+  const handleDeleteDraft = async () => {
+    setDeletingDraft(true);
+    const ok = await draftCtl.deleteDraft();
+    setDeletingDraft(false);
+    if (ok) {
+      setShowDeleteDraft(false);
+      navigate(MY_DRAFTS_PATH);
+    }
+  };
+
+  const leavePath = isEdit
+    ? `/incidents/${incidentId}`
+    : draftId
+      ? MY_DRAFTS_PATH
+      : "/incidents";
+  const handleCancel = () => {
+    // Create: offer Save as Draft. Edit: discard prompt.
+    if (!isEdit) draftCtl.leaveTo(leavePath);
+    else if (isDirty) setShowDiscard(true);
+    else navigate(leavePath);
+  };
+
   // Label with the required star, for controls without a `required` prop.
   const requiredLabel = (label: string, field: string) => (
     <>
@@ -1506,23 +1709,49 @@ function NazahaIncidentForm({ incidentId }: { incidentId?: string }) {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-4">
-        <Button variant="ghost" size="sm" onClick={handleCancel}>
-          <ArrowLeft className="w-4 h-4 rtl:rotate-180" />
-        </Button>
-        <div>
-          <h1 className="text-2xl font-bold">
-            {isEdit ? t("nazaha.editTitle") : t("nazaha.createTitle")}
-          </h1>
-          <p className="text-gray-600">
-            {isEdit
-              ? t("nazaha.editSubtitle", { number: incident?.incident_number })
-              : t("nazaha.createSubtitle")}
-          </p>
+      {/* A draft shows its banner instead of the page title. */}
+      {!draftId && (
+        <div className="flex items-center gap-4">
+          <Button variant="ghost" size="sm" onClick={handleCancel}>
+            <ArrowLeft className="w-4 h-4 rtl:rotate-180" />
+          </Button>
+          <div>
+            <h1 className="text-2xl font-bold">
+              {isEdit ? t("nazaha.editTitle") : t("nazaha.createTitle")}
+            </h1>
+            <p className="text-gray-600">
+              {isEdit
+                ? t("nazaha.editSubtitle", {
+                    number: incident?.incident_number,
+                  })
+                : t("nazaha.createSubtitle")}
+            </p>
+          </div>
         </div>
-      </div>
+      )}
 
-      <form onSubmit={handleSubmit} noValidate>
+      {draftCtl.notFound && (
+        <div className="p-3 bg-red-50 border border-red-200 rounded-lg flex items-center gap-2 text-red-700">
+          <AlertTriangle className="w-4 h-4" />
+          <span className="text-sm">
+            {t(
+              "drafts.notFound",
+              "This draft no longer exists. It may have been published, deleted or expired.",
+            )}
+          </span>
+        </div>
+      )}
+      {draftCtl.draft && (
+        <DraftBanner
+          isSaving={draftCtl.isSaving}
+          lastSavedAt={draftCtl.lastSavedAt}
+          lastSaveWasAuto={draftCtl.lastSaveWasAuto}
+          autoSaveFailed={draftCtl.autoSaveFailed}
+          daysToExpiry={draftCtl.draft.days_to_expiry}
+        />
+      )}
+
+      <form ref={formRef} onSubmit={handleSubmit} noValidate>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2 space-y-6">
             {/* 1. Report Data */}
@@ -1680,7 +1909,8 @@ function NazahaIncidentForm({ incidentId }: { incidentId?: string }) {
                     onFiles={(files) => void addAttachments(files)}
                     disabled={
                       !attachmentPolicy.enabled ||
-                      attachments.length >= attachmentPolicy.maxFiles ||
+                      attachments.length + draftCtl.draftAttachments.length >=
+                        attachmentPolicy.maxFiles ||
                       imageValidation.isValidating
                     }
                     busyText={
@@ -1695,6 +1925,18 @@ function NazahaIncidentForm({ incidentId }: { incidentId?: string }) {
                       {errors.attachments}
                     </p>
                   )}
+                  {draftCtl.draftAttachments.map((att) => (
+                    <AttachmentFileRow
+                      key={att.id}
+                      name={att.file_name}
+                      size={att.file_size}
+                      status="uploaded"
+                      onNameClick={() => void openDraftAttachment(att)}
+                      onRemove={() =>
+                        void draftCtl.removeDraftAttachment(att.id)
+                      }
+                    />
+                  ))}
                   {existingAttachments.map((att) => (
                     <AttachmentFileRow
                       key={att.id}
@@ -2261,27 +2503,59 @@ function NazahaIncidentForm({ incidentId }: { incidentId?: string }) {
                 </div>
               )}
               <div className="space-y-3">
-                <Button
-                  type="submit"
-                  className="w-full"
-                  leftIcon={<Save className="w-4 h-4" />}
-                  isLoading={
-                    createMutation.isPending || updateMutation.isPending
-                  }
-                  disabled={imageValidation.isValidating}
-                >
-                  {isEdit ? t("nazaha.saveChanges") : t("nazaha.createReport")}
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="w-full"
-                  onClick={handleCancel}
-                >
-                  {t("common.cancel")}
-                </Button>
+                {isEdit ? (
+                  <>
+                    <Button
+                      type="submit"
+                      className="w-full"
+                      leftIcon={<Save className="w-4 h-4" />}
+                      isLoading={updateMutation.isPending}
+                      disabled={imageValidation.isValidating}
+                    >
+                      {t("nazaha.saveChanges")}
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="w-full"
+                      onClick={handleCancel}
+                    >
+                      {t("common.cancel")}
+                    </Button>
+                  </>
+                ) : (
+                  <DraftFormActions
+                    isDraft={draftCtl.isDraft && !!draftId}
+                    createLabel={t("nazaha.createReport")}
+                    isSubmitting={createMutation.isPending}
+                    isSavingDraft={draftCtl.isSaving}
+                    submitDisabled={
+                      imageValidation.isValidating ||
+                      (!!draftId && !draftHydrated)
+                    }
+                    onSaveDraft={() => void handleSaveDraft()}
+                    onCancel={handleCancel}
+                    onBackToDrafts={() => draftCtl.leaveTo(MY_DRAFTS_PATH)}
+                    onDelete={() => setShowDeleteDraft(true)}
+                    summary={
+                      draftCtl.draft
+                        ? {
+                            draftNumber: draftCtl.draft.draft_number,
+                            createdBy:
+                              [user?.first_name, user?.last_name]
+                                .filter(Boolean)
+                                .join(" ") ||
+                              user?.username ||
+                              "",
+                            completion: draftCtl.completion,
+                          }
+                        : undefined
+                    }
+                  />
+                )}
               </div>
             </Card>
+            {draftCtl.isDraft && !!draftId && <DraftWorkflowActions />}
           </div>
         </div>
       </form>
@@ -2309,12 +2583,33 @@ function NazahaIncidentForm({ incidentId }: { incidentId?: string }) {
           onClose={() => setPreviewIndex(null)}
         />
       )}
+
+      <DraftLeaveDialog
+        isOpen={draftCtl.leaveDialog.isOpen}
+        isSaving={draftCtl.isSaving}
+        onSave={() => void draftCtl.leaveDialog.saveAndLeave()}
+        onDiscard={draftCtl.leaveDialog.discard}
+        onStay={draftCtl.leaveDialog.stay}
+      />
+      <DeleteDraftDialog
+        isOpen={showDeleteDraft}
+        isDeleting={deletingDraft}
+        draftNumber={draftCtl.draft?.draft_number}
+        onConfirm={() => void handleDeleteDraft()}
+        onClose={() => setShowDeleteDraft(false)}
+      />
     </div>
   );
 }
 
 export function NazahaIncidentCreatePage() {
   return <NazahaIncidentForm />;
+}
+
+// A saved draft opened from My Drafts, in the same Create form.
+export function NazahaIncidentDraftPage() {
+  const { draftId } = useParams<{ draftId: string }>();
+  return <NazahaIncidentForm key={draftId} draftId={draftId} />;
 }
 
 export function NazahaIncidentEditPage() {

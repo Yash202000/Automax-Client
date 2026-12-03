@@ -1525,6 +1525,8 @@ export interface IncidentCreateRequest {
   content?: string;
   notes?: string;
   street?: string;
+  /** Publishes this draft: the incident is created as usual and the draft removed. */
+  draft_id?: string;
 }
 
 export interface IncidentUpdateRequest {
