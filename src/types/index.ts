@@ -1660,6 +1660,7 @@ export interface IncidentFilter {
   transition_id?: string;
   reporter_phone?: string;
   reporter_phone_search?: string;
+  caller_number_search?: string;
   cooperation_status?: "cooperative" | "uncooperative";
   momra_ref?: string;
   current_state_code?: string | string[];
