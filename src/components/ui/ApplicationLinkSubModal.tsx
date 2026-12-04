@@ -146,7 +146,7 @@ export const ApplicationLinkSubModal: React.FC<Props> = ({
                       shadow-md hover:shadow-lg hover:scale-[1.02]
                       transition-all duration-300 ease-out
                       min-h-[100px] flex flex-col justify-between
-                      text-left w-full cursor-pointer
+                      text-start w-full cursor-pointer
                     `}
                   >
                     {/* Background decoration */}
@@ -166,7 +166,7 @@ export const ApplicationLinkSubModal: React.FC<Props> = ({
                     </div>
 
                     {/* External link corner badge */}
-                    <div className="absolute top-2 right-2 p-1 bg-white/20 rounded-md">
+                    <div className="absolute top-2 end-2 p-1 bg-white/20 rounded-md">
                       <ExternalLink className="w-3 h-3 text-white" />
                     </div>
 
