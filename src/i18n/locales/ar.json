@@ -281,7 +281,8 @@
     "saveAndLeave": "حفظ ومغادرة",
     "unsavedChangesTitle": "لديك تغييرات غير محفوظة",
     "unsavedChangesDesc": "احفظ تغييراتك قبل المغادرة، أو تجاهلها.",
-    "continue": "متابعة"
+    "continue": "متابعة",
+    "areYouSure": "هل أنت متأكد؟"
   },
   "search": {
     "minCharsTitle": "استمر في الكتابة...",
@@ -5250,7 +5251,9 @@
       "approve": "تم اعتماد المستهدف",
       "reject": "تم رفض المستهدف",
       "return": "تمت إعادة المستهدف للمراجعة"
-    }
+    },
+    "removeThresholdOverrideConfirm": "إزالة تجاوز الحد لمؤشر الأداء هذا؟",
+    "removeAssignmentConfirm": "إزالة هذا التعيين؟"
   },
   "navigation": {
     "streamlineYour": "بسط",
