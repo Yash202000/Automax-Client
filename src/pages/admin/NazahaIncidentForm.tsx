@@ -1666,6 +1666,26 @@ function NazahaIncidentForm({ incidentId }: { incidentId?: string }) {
                     error={errors.concerned_authority_id}
                   />
                 )}
+                <Select
+                  label={t("nazaha.reportCity")}
+                  value={cityNode?.id || ""}
+                  onChange={(e) => onCitySelect(e.target.value)}
+                  options={[
+                    {
+                      value: "",
+                      label: form.report_location_id
+                        ? t("nazaha.selectCity")
+                        : t("nazaha.selectReportLocationFirst"),
+                    },
+                    ...cityOptions.map((l) => ({
+                      value: l.id,
+                      label: getLocalizedName(l),
+                    })),
+                  ]}
+                  disabled={cityOptions.length === 0}
+                  required={cityOptions.length > 0}
+                  error={errors.city}
+                />
               </div>
               {isShown("attachments") && (
                 <div className="mt-4 space-y-3">
@@ -1980,10 +2000,8 @@ function NazahaIncidentForm({ incidentId }: { incidentId?: string }) {
                       label: getLocalizedName(l),
                     })),
                   ]}
-                  disabled={cityOptions.length === 0}
-                  required={cityOptions.length > 0}
+                  disabled
                   hint={t("nazaha.cityFromLocation")}
-                  error={errors.city}
                 />
                 {isShown("street") && (
                   <Input

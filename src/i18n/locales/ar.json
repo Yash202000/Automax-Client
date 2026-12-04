@@ -6129,6 +6129,7 @@
     "autoOnSave": "يُحدد تلقائياً عند الحفظ",
     "classification": "التصنيف",
     "reportLocation": "موقع البلاغ",
+    "reportCity": "مدينة البلاغ",
     "selectReportLocation": "اختر فرع المركز...",
     "attachments": "مرفقات",
     "authority": "الجهة",
