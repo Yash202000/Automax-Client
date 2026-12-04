@@ -281,7 +281,8 @@
     "saveAndLeave": "Save & leave",
     "unsavedChangesTitle": "You have unsaved changes",
     "unsavedChangesDesc": "Save your changes before leaving, or discard them.",
-    "continue": "Continue"
+    "continue": "Continue",
+    "areYouSure": "Are you sure?"
   },
   "search": {
     "minCharsTitle": "Keep Typing…",
@@ -5251,7 +5252,9 @@
       "approve": "Target approved",
       "reject": "Target rejected",
       "return": "Target returned for revision"
-    }
+    },
+    "removeThresholdOverrideConfirm": "Remove this KPI's threshold override?",
+    "removeAssignmentConfirm": "Remove this assignment?"
   },
   "categories": {
     "subtitle": "Manage goal category hierarchy",
