@@ -6127,6 +6127,7 @@
     "autoOnSave": "Set automatically when saved",
     "classification": "Classification",
     "reportLocation": "Report Location",
+    "reportCity": "Report City",
     "selectReportLocation": "Select center branch...",
     "attachments": "Attachments",
     "authority": "Authority",

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { AlertCircle, Mic } from "lucide-react";
@@ -44,6 +45,8 @@ export function IncidentCallRecording({
 }: IncidentCallRecordingProps) {
   const { t } = useTranslation();
   const available = !!callLogId && !!hasCallRecording;
+  // Cintrix's call duration until played, then the recording's real length.
+  const [playedDuration, setPlayedDuration] = useState<number>();
 
   const { data: callLogData } = useQuery({
     queryKey: ["call-logs", "detail", callLogId ?? "none"],
@@ -87,7 +90,7 @@ export function IncidentCallRecording({
               {t("incidents.callRecording.duration")}
             </dt>
             <dd className="whitespace-nowrap font-mono text-[hsl(var(--foreground))]">
-              {formatDuration(callDuration)}
+              {formatDuration(playedDuration ?? callDuration)}
             </dd>
           </div>
         </dl>
@@ -98,6 +101,7 @@ export function IncidentCallRecording({
             }
             fileName={`recording-${callUuid}.mp3`}
             initialDuration={callDuration}
+            onDurationChange={(secs) => setPlayedDuration(Math.floor(secs))}
           />
         ) : (
           <p className="flex items-center gap-2 text-xs text-[hsl(var(--muted-foreground))]">
