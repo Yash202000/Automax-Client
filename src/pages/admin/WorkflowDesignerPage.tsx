@@ -826,10 +826,24 @@ export const WorkflowDesignerPage: React.FC = () => {
   });
 
   const { data: usersData } = useQuery({
-    queryKey: ["admin", "users"],
-    queryFn: () => userApi.list(1, 1000), // Get all users
+    queryKey: ["admin", "users", { is_active: true }],
+    // Get all active users (inactive users can't be assigned)
+    queryFn: () =>
+      userApi.list(
+        1,
+        1000,
+        "",
+        [],
+        [],
+        [],
+        [],
+        undefined,
+        undefined,
+        undefined,
+        true,
+      ),
   });
-
+  console.log(JSON.stringify(usersData?.total_items));
   const { data: lookupCategoriesData } = useQuery({
     queryKey: ["admin", "lookups", "categories"],
     queryFn: () => lookupApi.listCategories(),

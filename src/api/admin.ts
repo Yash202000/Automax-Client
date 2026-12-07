@@ -135,8 +135,10 @@ export const userApi = {
     call_status?: string,
     with_incident?: boolean,
     with_ivr?: boolean,
+    is_active?: boolean,
   ): Promise<PaginatedResponse<User>> => {
     const body: Record<string, unknown> = { page, limit };
+    if (is_active !== undefined) body.is_active = is_active;
     if (search) body.search = search;
     if (roleIds.length) body.role_ids = roleIds;
     if (departmentIds.length) body.department_ids = departmentIds;
