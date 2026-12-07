@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo, useEffect, lazy, Suspense } from "react";
 import SingleLocationMap from "../../components/maps/SingleLocationMap";
 import { withCallStatusDot } from "../../utils/callStatus";
 import { isGisEnabled } from "../../api/mapConfig";
@@ -132,10 +132,9 @@ import {
   formatCustomLookupValue,
 } from "../../utils/customFields";
 import { useIncidentWebSocket } from "../../lib/services/incidentWebSocket";
-import ImageEditor from "@/components/common/ImageEditor";
 import { ZoomableImage } from "@/components/common/ZoomableImage";
 import { useFullscreen } from "@/hooks/useFullscreen";
-import { useAppSelector } from "../../hooks/redux";
+import { useAllUsers } from "../../hooks/useAllUsers";
 import { integrationApi } from "../../api/integration";
 import type { IncidentBridge } from "../../api/integration";
 import { useSoftphoneStore } from "../../stores/softphoneStore";
@@ -144,6 +143,8 @@ import RenderWithIncidentMentions from "@/components/common/RenderWithIncidentMe
 import { generateRecordTitle } from "@/utils/generateLocalizedTitle";
 import { resolveSourceLabel } from "@/utils/sourceLabel";
 import { localizeDurationLabel } from "@/utils/localizedDurationOptions";
+
+const ImageEditor = lazy(() => import("@/components/common/ImageEditor"));
 
 const parseAllowMultiple = (validationRules?: string): boolean => {
   if (!validationRules) return false;
@@ -272,7 +273,7 @@ export const IncidentDetailPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const queryClient = useQueryClient();
   const { hasPermission, isSuperAdmin, canViewAllIncidents } = usePermissions();
-  const { users } = useAppSelector((state) => state.users);
+  const { users } = useAllUsers();
 
   const isEPM940 =
     window.APP_CONFIG?.CLIENT === "EPM940" ||
@@ -7053,16 +7054,20 @@ export const IncidentDetailPage: React.FC = () => {
         </Modal>
       )}
 
-      {/* Image Editor Modal */}
-      <ImageEditor
-        isOpen={openImageEditor}
-        onClose={() => setOpenImageEditor(false)}
-        imageUrl={getAttachmentUrl(selectedImage?.id ?? "")}
-        showReplaceButton={evaluateReplaceButton()}
-        showSaveAsCopyButton={evaluateSaveAsCopyButton()}
-        onSave={replaceImage}
-        onSaveAsCopy={saveAsCopy}
-      />
+      {/* Image Editor Modal — mounted only while open so fabric loads on demand. */}
+      {openImageEditor ? (
+        <Suspense fallback={null}>
+          <ImageEditor
+            isOpen
+            onClose={() => setOpenImageEditor(false)}
+            imageUrl={getAttachmentUrl(selectedImage?.id ?? "")}
+            showReplaceButton={evaluateReplaceButton()}
+            showSaveAsCopyButton={evaluateSaveAsCopyButton()}
+            onSave={replaceImage}
+            onSaveAsCopy={saveAsCopy}
+          />
+        </Suspense>
+      ) : null}
     </div>
   );
 };
