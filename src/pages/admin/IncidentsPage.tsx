@@ -422,6 +422,8 @@ export const IncidentsPage: React.FC = () => {
       reporter_phone_search:
         searchParams.get("reporter_phone_search") ||
         stored.reporter_phone_search,
+      caller_number_search:
+        searchParams.get("caller_number_search") || stored.caller_number_search,
       cooperation_status:
         (searchParams.get("cooperation_status") as
           | "cooperative"
@@ -595,6 +597,7 @@ export const IncidentsPage: React.FC = () => {
     filter.cooperation_status !== undefined ||
     !!filter.reporter_phone ||
     !!filter.reporter_phone_search ||
+    !!filter.caller_number_search ||
     !!filter.momra_ref
   );
 

@@ -1273,6 +1273,7 @@ export interface Incident {
   reporter_phone: string;
   caller_identity_text?: string;
   cooperation_status?: "cooperative" | "uncooperative" | "";
+  call_uuid?: string;
   // Nazaha fields (empty for other clients)
   caller_number?: string;
   content?: string;
@@ -1322,6 +1323,9 @@ export interface Incident {
 }
 
 export interface IncidentDetail extends Incident {
+  call_log_id?: string;
+  has_call_recording?: boolean;
+  call_duration?: number;
   comments?: IncidentComment[];
   attachments?: IncidentAttachment[];
   feedback?: IncidentFeedback[];
@@ -1656,6 +1660,7 @@ export interface IncidentFilter {
   transition_id?: string;
   reporter_phone?: string;
   reporter_phone_search?: string;
+  caller_number_search?: string;
   cooperation_status?: "cooperative" | "uncooperative";
   momra_ref?: string;
   current_state_code?: string | string[];

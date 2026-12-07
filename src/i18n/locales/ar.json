@@ -542,6 +542,13 @@
     "setGoalsTrackMetrics": "تحديد الأهداف، وتتبع المؤشرات، وإدارة الموافقات"
   },
   "incidents": {
+    "callRecording": {
+      "title": "التسجيلات الصوتية",
+      "callId": "معرف المكالمة",
+      "callDate": "تاريخ المكالمة",
+      "duration": "المدة",
+      "notAvailable": "التسجيل غير متوفر"
+    },
     "nearby": {
       "button": "البلاغات القريبة",
       "title": "البلاغات القريبة (نفس التصنيف)",
@@ -6123,6 +6130,7 @@
     "autoOnSave": "يُحدد تلقائياً عند الحفظ",
     "classification": "التصنيف",
     "reportLocation": "موقع البلاغ",
+    "reportCity": "مدينة البلاغ",
     "selectReportLocation": "اختر فرع المركز...",
     "attachments": "مرفقات",
     "authority": "الجهة",
