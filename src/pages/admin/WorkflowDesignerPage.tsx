@@ -843,7 +843,7 @@ export const WorkflowDesignerPage: React.FC = () => {
         true,
       ),
   });
-  console.log(JSON.stringify(usersData?.total_items));
+
   const { data: lookupCategoriesData } = useQuery({
     queryKey: ["admin", "lookups", "categories"],
     queryFn: () => lookupApi.listCategories(),
