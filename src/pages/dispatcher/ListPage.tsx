@@ -221,9 +221,11 @@ export function DispatcherListPage() {
       serviceId: string;
       incidentId: string;
       via: "drop" | "alert";
-    }) => {
+    }): Promise<ZetronAlarmReport | undefined> => {
       if (v.via !== "drop") {
-        return dispatcherApi.alertFireStations([v.serviceId]);
+        // With the incident, the Zetron alarm carries its payload and is
+        // written to the incident history.
+        return dispatcherApi.alertFireStations([v.serviceId], v.incidentId);
       }
       // Reject (409) before notifying if it is already assigned to the station.
       const departmentId = (
@@ -235,7 +237,8 @@ export function DispatcherListPage() {
         departmentId,
         v.serviceId,
       );
-      return dispatcherApi.pushToFireStation(v.serviceId, v.incidentId);
+      await dispatcherApi.pushToFireStation(v.serviceId, v.incidentId);
+      return undefined; // a push is not a Zetron alarm
     },
   });
 
