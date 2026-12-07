@@ -472,7 +472,8 @@ export const MOMRAIntegrationPage: React.FC = () => {
                           if (
                             await confirm(
                               t(
-                                "admin.momraIntegration.deleteStatusMappingConfirm",
+                                "admin.momraDeleteStatusMappingConfirm",
+                                "Delete this status mapping?",
                               ),
                             )
                           )

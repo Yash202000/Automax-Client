@@ -1431,7 +1431,8 @@
     "integrationScripts": "Scripts",
     "integrationVariables": "Secret Variables",
     "webhookConfigs": "Webhook Callbacks",
-    "momraIntegration": "MOMRA CRM Integration"
+    "momraIntegration": "MOMRA CRM Integration",
+    "momraDeleteStatusMappingConfirm": "Delete this status mapping?"
   },
   "users": {
     "title": "Users",
