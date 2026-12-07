@@ -222,6 +222,7 @@ export const PERMISSIONS = {
   COMMUNICATION_TRACK_VIEW: "communication-tracking:view",
   COMMUNICATION_TRACK_UPDATE: "communication-tracking:update",
 
+  CALL_LOGS_VIEW: "call-logs:view",
   VIEW_ALL_CALL_LOGS: "call-logs:view_all",
   CALL_RECORDING_HISTORY: "call-recordings:history",
 } as const;

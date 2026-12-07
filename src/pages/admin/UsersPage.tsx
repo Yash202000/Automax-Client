@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useCallback, useRef } from "react";
+import { USER_PHONE_REQUIRED } from "@/utils/fieldConfig";
 import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
@@ -349,10 +350,6 @@ export const UsersPage: React.FC = () => {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-
-  const isEPM940 =
-    window.APP_CONFIG?.CLIENT === "EPM940" ||
-    import.meta.env.VITE_CLIENT === "EPM940";
 
   const passwordRequirementLabels = useMemo(
     () => ({
@@ -1086,7 +1083,7 @@ export const UsersPage: React.FC = () => {
       errors.password = t("users.passwordPolicy");
     }
 
-    if (isEPM940 && !createFormData.phone.trim()) {
+    if (USER_PHONE_REQUIRED && !createFormData.phone.trim()) {
       errors.phone = t("validation.fieldRequired", {
         field: t("users.phone"),
       });
@@ -1221,7 +1218,7 @@ export const UsersPage: React.FC = () => {
         field: t("users.username"),
       });
     }
-    if (isEPM940 && !formData.phone.trim()) {
+    if (USER_PHONE_REQUIRED && !formData.phone.trim()) {
       errors.phone = t("validation.fieldRequired", {
         field: t("users.phone"),
       });
@@ -1443,7 +1440,7 @@ export const UsersPage: React.FC = () => {
       { header: "first_name (Optional)", key: "first_name", width: 20 },
       { header: "last_name (Optional)", key: "last_name", width: 20 },
       {
-        header: isEPM940 ? "phone (Required)" : "phone (Optional)",
+        header: USER_PHONE_REQUIRED ? "phone (Required)" : "phone (Optional)",
         key: "phone",
         width: 20,
       },
@@ -1524,7 +1521,7 @@ export const UsersPage: React.FC = () => {
         );
       }
 
-      if (isEPM940 && !row.phone?.trim()) {
+      if (USER_PHONE_REQUIRED && !row.phone?.trim()) {
         errors.push(
           `${rowLabel}: ${t("users.importPhoneRequired", { defaultValue: "Phone is required" })}`,
         );
@@ -1682,7 +1679,7 @@ export const UsersPage: React.FC = () => {
             `Row ${rowNum}: "${row.username || ""}" - Invalid username`,
           );
         }
-        if (isEPM940 && !row.phone?.trim()) {
+        if (USER_PHONE_REQUIRED && !row.phone?.trim()) {
           rowErrors.push(`Row ${rowNum}: Phone number is required`);
         } else if (row.phone?.trim() && !PHONE_REGEX.test(row.phone.trim())) {
           rowErrors.push(
@@ -3519,7 +3516,7 @@ export const UsersPage: React.FC = () => {
                 <div>
                   <label className="block text-sm font-medium text-[hsl(var(--foreground))] mb-2">
                     {t("users.phone")}{" "}
-                    {isEPM940 ? (
+                    {USER_PHONE_REQUIRED ? (
                       <span className="text-destructive">*</span>
                     ) : null}
                   </label>

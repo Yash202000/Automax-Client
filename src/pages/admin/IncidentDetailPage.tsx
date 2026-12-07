@@ -114,10 +114,16 @@ import type {
   ValidationRules,
   IncidentRevision,
 } from "../../types";
-import { cn, getLocalizedField, getLocalizedName } from "@/lib/utils";
+import {
+  cn,
+  getChangeSummary,
+  getLocalizedField,
+  getLocalizedName,
+} from "@/lib/utils";
 import { usePermissions } from "../../hooks/usePermissions";
 import { NazahaIncidentDetails } from "../../components/incidents/NazahaIncidentDetails";
 import { isNazahaClient } from "../../utils/nazaha";
+import { IncidentCallRecording } from "../../components/incidents/IncidentCallRecording";
 import { PERMISSIONS } from "../../constants/permissions";
 import { useAuthStore } from "../../stores/authStore";
 import "leaflet/dist/leaflet.css";
@@ -3215,6 +3221,18 @@ export const IncidentDetailPage: React.FC = () => {
                       uploadAttachmentMutation.mutateAsync(file)
                     }
                   />
+
+                  {/* Voice Recordings */}
+                  {isNazahaClient &&
+                    hasPermission(PERMISSIONS.CALL_LOGS_VIEW) && (
+                      <IncidentCallRecording
+                        key={incident.call_log_id ?? incident.id}
+                        callUuid={incident.call_uuid}
+                        callLogId={incident.call_log_id}
+                        hasCallRecording={incident.has_call_recording}
+                        callDuration={incident.call_duration}
+                      />
+                    )}
 
                   {/* Attachments List */}
                   <div className="space-y-3">
@@ -7055,7 +7073,7 @@ export const IncidentDetailPage: React.FC = () => {
 function AIQualityReport({ feedback }: { feedback: AIQualityFeedback }) {
   const { t } = useTranslation();
   const isResolved = feedback.resolution_status?.toLowerCase() === "resolved";
-  const changeSummary = getLocalizedField(feedback, "changed_summary");
+  const changeSummary = getChangeSummary(feedback);
   const resolutionStatus = getLocalizedField(feedback, "resolution_status");
 
   console.log("[AIQuality] Rendering AIQualityReport with feedback:", feedback);

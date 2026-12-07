@@ -469,7 +469,26 @@
     "alertFireStation": "تنبيه محطة الإطفاء",
     "withoutAlerting": "بدون تنبيه",
     "alertSent": "تم تنبيه محطات الإطفاء بنجاح",
-    "alertFailed": "فشل تنبيه محطات الإطفاء"
+    "alertFailed": "فشل تنبيه محطات الإطفاء",
+    "createIncidentHere": "إنشاء بلاغ هنا",
+    "incidentAssignedWarning": "هذا البلاغ مُسند بالفعل إلى: {{stations}}",
+    "alreadyAssignedToStation": "البلاغ مُسند بالفعل إلى محطة الإطفاء هذه",
+    "dispatchLogs": "سجلات الإرسال",
+    "noDispatchLogs": "لا توجد سجلات إرسال لهذا البلاغ",
+    "sirenDetails": "تفاصيل الإنذار المفعّل",
+    "sirenDetailsFailed": "فشل تحميل تفاصيل الإنذار المفعّل",
+    "noSirenDetails": "لم يتم تفعيل أي إنذار لهذا البلاغ",
+    "radioId": "معرّف الراديو",
+    "alertedAt": "وقت التفعيل",
+    "dispatchDetails": "تفاصيل إرسال البلاغ",
+    "logUnit": "الوحدة",
+    "dispatchLogsFailed": "فشل تحميل سجلات الإرسال",
+    "logTime": "الوقت",
+    "logAction": "الإجراء",
+    "logStatus": "تغيّر الحالة",
+    "logRole": "الدور",
+    "logFireStation": "محطة الإطفاء",
+    "logAcceptedBy": "تم القبول بواسطة"
   },
   "dashboard": {
     "title": "لوحة المعلومات",
@@ -523,6 +542,13 @@
     "setGoalsTrackMetrics": "تحديد الأهداف، وتتبع المؤشرات، وإدارة الموافقات"
   },
   "incidents": {
+    "callRecording": {
+      "title": "التسجيلات الصوتية",
+      "callId": "معرف المكالمة",
+      "callDate": "تاريخ المكالمة",
+      "duration": "المدة",
+      "notAvailable": "التسجيل غير متوفر"
+    },
     "nearby": {
       "button": "البلاغات القريبة",
       "title": "البلاغات القريبة (نفس التصنيف)",
@@ -2311,6 +2337,10 @@
     "forceDeleteMessage": "ما زالت هناك وحدات معينة لمحطة الإطفاء هذه. هل تريد فصلها جميعاً وحذف المحطة؟",
     "detachAndDelete": "فصل وحذف",
     "fireStation": "محطة الإطفاء",
+    "timeoutMin": "يجب ألا يقل مهلة القبول عن ثانية واحدة",
+    "fireStationNameExists": "توجد محطة إطفاء بهذا الاسم بالفعل",
+    "fireStationDuplicate": "توجد محطة إطفاء بهذه البيانات بالفعل",
+    "noUnitsToAssign": "جميع الوحدات مُسندة بالفعل إلى محطات الإطفاء",
     "selectFireStation": "اختر محطة الإطفاء",
     "unitStatus": "حالة الوحدة",
     "resStatus": {
@@ -3537,12 +3567,12 @@
     },
     "emailTemplate": "نموذج إشعار عبر البريد الإلكتروني",
     "smsTemplate": "نموذج إشعارات الرسائل القصيرة",
-    "defaultTemplate": "استخدم الرسالة المدمجة",
+    "defaultTemplate": "بدون نموذج (لن يتم الإرسال)",
     "language": "لغة التقرير والقالب",
     "languageEn": "الإنجليزية",
     "languageAr": "العربية",
     "languagePlaceholder": "اختر اللغة...",
-    "languageHelp": "تتحكم في لغة تقرير البلاغات المرفق، وفي لغة نموذج الإشعار أعلاه عند اختيار نموذج مخصص (الرسالة الافتراضية المدمجة تكون دائماً باللغة الإنجليزية)."
+    "languageHelp": "تتحكم في لغة تقرير البلاغات المرفق، وفي لغة نموذج الإشعار أعلاه عند اختيار نموذج."
   },
   "goals": {
     "title": "الأهداف",
@@ -5916,6 +5946,7 @@
       "status_change": "تغيير الحالة",
       "ready_to_close": "جاهز للإغلاق",
       "new_incident": "بلاغ جديد",
+      "otp": "رمز التحقق (OTP)",
       "convert_to_request": "تحويل إلى طلب",
       "missing_info": "معلومات ناقصة",
       "reminder": "تذكير",
@@ -6098,6 +6129,7 @@
     "autoOnSave": "يُحدد تلقائياً عند الحفظ",
     "classification": "التصنيف",
     "reportLocation": "موقع البلاغ",
+    "reportCity": "مدينة البلاغ",
     "selectReportLocation": "اختر فرع المركز...",
     "attachments": "مرفقات",
     "authority": "الجهة",
