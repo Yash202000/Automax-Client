@@ -71,7 +71,6 @@ import { Avatar, AvatarBadge, AvatarFallback } from "@/ui/avatar";
 import { getAvatarName } from "@/lib/utils";
 import { VirtualizedList } from "@/components/ui/virtualized-list";
 import { generateRecordTitle } from "@/utils/generateLocalizedTitle";
-import { errorLogApi } from "../../api/errorLogs";
 import { useImageValidation } from "@/hooks/useImageValidation";
 import { useAttachmentPolicy } from "@/hooks/useAttachmentPolicy";
 import { useIncidentDraft, MY_DRAFTS_PATH } from "@/hooks/useIncidentDraft";
@@ -332,8 +331,7 @@ export function IncidentCreatePage() {
   const attachmentLimitReached =
     !attachmentPolicy.enabled || attachments.length >= MAX_ATTACHMENTS;
 
-  // report=false checks without writing to the Error Log (used for draft snapshots).
-  const validateAttachments = (files: File[], report = true): string => {
+  const validateAttachments = (files: File[]): string => {
     // The limit covers files already saved on the draft too.
     if (files.length + draftAttachmentCountRef.current > MAX_ATTACHMENTS) {
       return t("incidents.attachmentLimitExceeded", {
@@ -343,16 +341,6 @@ export function IncidentCreatePage() {
     }
     const oversized = files.find(isAttachmentOversized);
     if (oversized) {
-      if (report)
-        void errorLogApi.Report({
-          module: "attachment",
-          action: "Upload attachment",
-          error_type: "file_too_large",
-          severity: "low",
-          message: "Attachment exceeds the maximum allowed size",
-          details: `size=${oversized.size} bytes, limit=${MAX_ATTACHMENT_SIZE_MB}MB, type=${oversized.type}`,
-          related_label: oversized.name,
-        });
       return t("incidents.attachmentTooLarge", {
         name: oversized.name,
         max: MAX_ATTACHMENT_SIZE_MB,
@@ -367,6 +355,7 @@ export function IncidentCreatePage() {
       newFiles,
       attachments.length + draftAttachmentCountRef.current,
     );
+    attachmentPolicy.logRejectedAttachments(newFiles, accepted);
     const { valid } = await imageValidation.validate(accepted);
     const next = [...attachments, ...valid];
     setAttachments(next);
@@ -1404,7 +1393,7 @@ export function IncidentCreatePage() {
 
   // Runs every check; `checks` lets a draft separate missing values (allowed)
   // from format errors (not allowed) and count "x of y".
-  const collectValidation = (report = true) => {
+  const collectValidation = () => {
     const newErrors: Record<string, string> = {};
     const checks: RequiredCheck[] = [];
     const need = (
@@ -1643,7 +1632,7 @@ export function IncidentCreatePage() {
     }
 
     if (attachments.length > 0) {
-      const attachmentError = validateAttachments(attachments, report);
+      const attachmentError = validateAttachments(attachments);
       if (attachmentError) newErrors.attachments = attachmentError;
     }
 
@@ -1755,7 +1744,7 @@ export function IncidentCreatePage() {
     console.log("Form submitted, validating...");
     if (!validate()) {
       console.log("Validation failed");
-      const { errors: allErrors, checks } = collectValidation(false);
+      const { errors: allErrors, checks } = collectValidation();
       const { missing } = draftValidation(allErrors, checks).completion;
       toast.error(
         draftCtl.isDraft && missing.length
@@ -1778,7 +1767,7 @@ export function IncidentCreatePage() {
   const draftCtl = useIncidentDraft({
     draftId,
     snapshot: () => {
-      const { errors: allErrors, checks } = collectValidation(false);
+      const { errors: allErrors, checks } = collectValidation();
       return { data: buildSubmitData(), ...draftValidation(allErrors, checks) };
     },
     pendingFiles: attachments,

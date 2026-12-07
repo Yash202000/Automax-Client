@@ -787,6 +787,7 @@ function NazahaIncidentForm({
       files,
       attachments.length + draftAttachmentCountRef.current,
     );
+    attachmentPolicy.logRejectedAttachments(files, accepted, incidentId);
     const { valid } = await imageValidation.validate(accepted);
     setAttachments((prev) => [...prev, ...valid]);
     setIsDirty(true);
