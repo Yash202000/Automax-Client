@@ -24,6 +24,7 @@ import { useFireStations } from "./useDispatchData";
 import { DispatcherMapPanel } from "./DispatcherMapPanel";
 import { IncidentDetailModal } from "./IncidentDetailModal";
 import { FireStationAlertModal } from "../../components/dispatcher/FireStationAlertModal";
+import { showZetronAlarmResult } from "../../components/dispatcher/zetronAlarmToast";
 import { STATUS_COLORS, type DummyIncident } from "./dummyIncidents";
 import {
   DISPATCHED_TAB_STATE_CODES,
@@ -276,7 +277,10 @@ export function DispatcherListPage() {
     pushMutation.mutate(
       { serviceId: target.id, incidentId, via },
       {
-        onSuccess: apply,
+        onSuccess: (report) => {
+          apply();
+          showZetronAlarmResult(report, t);
+        },
         onError: (error) => {
           if (isAxiosError(error) && error.response?.status === 409) {
             toast.error(

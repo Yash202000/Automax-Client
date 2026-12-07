@@ -488,7 +488,9 @@
     "logStatus": "تغيّر الحالة",
     "logRole": "الدور",
     "logFireStation": "محطة الإطفاء",
-    "logAcceptedBy": "تم القبول بواسطة"
+    "logAcceptedBy": "تم القبول بواسطة",
+    "zetronAlarmSent": "تم إرسال إنذار زيترون إلى {{count}} محطة إطفاء",
+    "zetronAlarmFailed": "فشل إنذار زيترون لـ {{failed}} من أصل {{total}} محطة إطفاء"
   },
   "dashboard": {
     "title": "لوحة المعلومات",

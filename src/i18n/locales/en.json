@@ -488,7 +488,9 @@
     "logStatus": "Status change",
     "logRole": "Role",
     "logFireStation": "Fire station",
-    "logAcceptedBy": "Accepted by"
+    "logAcceptedBy": "Accepted by",
+    "zetronAlarmSent": "Zetron alarm sent to {{count}} fire station(s)",
+    "zetronAlarmFailed": "Zetron alarm failed for {{failed}} of {{total}} fire station(s)"
   },
   "dashboard": {
     "title": "Dashboard",
