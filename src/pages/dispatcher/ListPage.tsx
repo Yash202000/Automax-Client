@@ -19,7 +19,11 @@ import {
   INCIDENT_DRAG_TYPE,
   type IncidentMapMarker,
 } from "../../components/dispatcher/incidentMap.types";
-import { dispatcherApi, servicePointApi } from "../../api/dispatcher";
+import {
+  dispatcherApi,
+  servicePointApi,
+  type ZetronAlarmReport,
+} from "../../api/dispatcher";
 import { useFireStations } from "./useDispatchData";
 import { DispatcherMapPanel } from "./DispatcherMapPanel";
 import { IncidentDetailModal } from "./IncidentDetailModal";
@@ -281,8 +285,10 @@ export function DispatcherListPage() {
       { serviceId: target.id, incidentId, via },
       {
         onSuccess: (report) => {
-          apply();
-          showZetronAlarmResult(report, t);
+          // A failed Zetron alarm must not look like a successful
+          // assignment: show the failure (with the reason) and keep the
+          // incident unassigned. No report = Zetron disabled or a drop push.
+          if (showZetronAlarmResult(report, t)) apply();
         },
         onError: (error) => {
           if (isAxiosError(error) && error.response?.status === 409) {
