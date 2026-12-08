@@ -946,13 +946,14 @@ export function IncidentCreatePage() {
       if (response.data) {
         toast.success(t("incidents.createdSuccess"));
       }
-      if (returnToDispatcher) {
-        navigate("/dispatcher");
-      } else if (response.data) {
-        navigate(`/incidents/${response.data.id}`);
-      } else {
-        draftCtl.afterCreate("/incidents");
-      }
+      // Always leave through afterCreate: it clears the draft state
+      draftCtl.afterCreate(
+        returnToDispatcher
+          ? "/dispatcher"
+          : response.data
+            ? `/incidents/${response.data.id}`
+            : "/incidents",
+      );
     },
     onError: (error: any) => {
       console.error("Mutation error:", error);
