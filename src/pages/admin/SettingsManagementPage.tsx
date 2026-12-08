@@ -41,6 +41,7 @@ import {
   MapConfigCard,
   type MapCenterDraft,
 } from "@/components/settings/MapConfigCard";
+import { IncidentDraftConfigCard } from "@/components/settings/IncidentDraftConfigCard";
 
 const SETTINGS_QUERY_KEY = ["settings"];
 const MAP_CONFIG_ADMIN_QUERY_KEY = [...MAP_CONFIG_QUERY_KEY, "admin"];
@@ -849,6 +850,9 @@ export const SettingsManagementPage: React.FC = () => {
             onSearchEnabledChange={setMapSearchDraft}
           />
         )}
+
+        {/* Incident drafts (incidents/draft_settings), saved separately */}
+        <IncidentDraftConfigCard />
 
         {/* Auth Configuration Section */}
         <div className="bg-[hsl(var(--card))] rounded-xl p-6 shadow-sm border border-[hsl(var(--border))]">

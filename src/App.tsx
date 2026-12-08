@@ -151,6 +151,16 @@ const NazahaIncidentEditPage = lazy(() =>
     default: m.NazahaIncidentEditPage,
   })),
 );
+const NazahaIncidentDraftPage = lazy(() =>
+  import("./pages/admin/NazahaIncidentForm").then((m) => ({
+    default: m.NazahaIncidentDraftPage,
+  })),
+);
+const MyDraftsPage = lazy(() =>
+  import("./pages/incidents/MyDraftsPage").then((m) => ({
+    default: m.MyDraftsPage,
+  })),
+);
 const IncidentEditPage = lazy(() =>
   import("./pages/admin/IncidentEditPage").then((m) => ({
     default: m.IncidentEditPage,
@@ -174,6 +184,16 @@ const IncidentsListPage = lazy(() =>
 const isEPM940Client =
   window.APP_CONFIG?.CLIENT === "EPM940" ||
   import.meta.env.VITE_CLIENT === "EPM940";
+
+// Keyed by draft id so switching drafts remounts a clean form.
+function IncidentDraftRoute() {
+  const { draftId } = useParams();
+  return isNazahaClient ? (
+    <NazahaIncidentDraftPage key={draftId} />
+  ) : (
+    <IncidentCreatePage key={draftId} />
+  );
+}
 
 function IncidentDetailsRoute() {
   const { id } = useParams();
@@ -1110,6 +1130,14 @@ function App() {
                         <Route
                           path="/incidents/:id/clone"
                           element={<IncidentCreatePage />}
+                        />
+                        <Route
+                          path="/incidents/drafts"
+                          element={<MyDraftsPage />}
+                        />
+                        <Route
+                          path="/incidents/drafts/:draftId"
+                          element={<IncidentDraftRoute />}
                         />
                       </Route>
                     </Route>
