@@ -19,11 +19,16 @@ import {
   INCIDENT_DRAG_TYPE,
   type IncidentMapMarker,
 } from "../../components/dispatcher/incidentMap.types";
-import { dispatcherApi, servicePointApi } from "../../api/dispatcher";
+import {
+  dispatcherApi,
+  servicePointApi,
+  type ZetronAlarmReport,
+} from "../../api/dispatcher";
 import { useFireStations } from "./useDispatchData";
 import { DispatcherMapPanel } from "./DispatcherMapPanel";
 import { IncidentDetailModal } from "./IncidentDetailModal";
 import { FireStationAlertModal } from "../../components/dispatcher/FireStationAlertModal";
+import { showZetronAlarmResult } from "../../components/dispatcher/zetronAlarmToast";
 import { STATUS_COLORS, type DummyIncident } from "./dummyIncidents";
 import {
   DISPATCHED_TAB_STATE_CODES,
@@ -220,9 +225,11 @@ export function DispatcherListPage() {
       serviceId: string;
       incidentId: string;
       via: "drop" | "alert";
-    }) => {
+    }): Promise<ZetronAlarmReport | undefined> => {
       if (v.via !== "drop") {
-        return dispatcherApi.alertFireStations([v.serviceId]);
+        // With the incident, the Zetron alarm carries its payload and is
+        // written to the incident history.
+        return dispatcherApi.alertFireStations([v.serviceId], v.incidentId);
       }
       // Reject (409) before notifying if it is already assigned to the station.
       const departmentId = (
@@ -234,7 +241,8 @@ export function DispatcherListPage() {
         departmentId,
         v.serviceId,
       );
-      return dispatcherApi.pushToFireStation(v.serviceId, v.incidentId);
+      await dispatcherApi.pushToFireStation(v.serviceId, v.incidentId);
+      return undefined; // a push is not a Zetron alarm
     },
   });
 
@@ -276,7 +284,12 @@ export function DispatcherListPage() {
     pushMutation.mutate(
       { serviceId: target.id, incidentId, via },
       {
-        onSuccess: apply,
+        onSuccess: (report) => {
+          // A failed Zetron alarm must not look like a successful
+          // assignment: show the failure (with the reason) and keep the
+          // incident unassigned. No report = Zetron disabled or a drop push.
+          if (showZetronAlarmResult(report, t)) apply();
+        },
         onError: (error) => {
           if (isAxiosError(error) && error.response?.status === 409) {
             toast.error(

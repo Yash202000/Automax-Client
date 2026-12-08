@@ -2,7 +2,6 @@ import React, { useState, useMemo, useEffect, lazy, Suspense } from "react";
 import SingleLocationMap from "../../components/maps/SingleLocationMap";
 import { withCallStatusDot } from "../../utils/callStatus";
 import { isGisEnabled } from "../../api/mapConfig";
-import { errorLogApi } from "../../api/errorLogs";
 import { useImageValidation } from "../../hooks/useImageValidation";
 import { useAttachmentPolicy } from "../../hooks/useAttachmentPolicy";
 import { AttachmentUploadPanel } from "../../components/attachments/AttachmentUpload";
@@ -554,17 +553,6 @@ export const IncidentDetailPage: React.FC = () => {
     }
     const oversized = files.find(isTransitionAttachmentOversized);
     if (oversized) {
-      void errorLogApi.Report({
-        module: "attachment",
-        action: "Upload attachment",
-        error_type: "file_too_large",
-        severity: "low",
-        message: "Attachment exceeds the maximum allowed size",
-        details: `size=${oversized.size} bytes, limit=${MAX_TRANSITION_ATTACHMENT_SIZE_MB}MB, type=${oversized.type}`,
-        related_type: "incident",
-        related_id: id,
-        related_label: oversized.name,
-      });
       return t("incidents.attachmentTooLarge", {
         name: oversized.name,
         max: MAX_TRANSITION_ATTACHMENT_SIZE_MB,
@@ -581,10 +569,9 @@ export const IncidentDetailPage: React.FC = () => {
     replace = false,
   ) => {
     const base = replace ? [] : transitionAttachment;
-    const accepted = await attachmentPolicy.filterFiles(
-      replace ? newFiles.slice(0, 1) : newFiles,
-      base.length,
-    );
+    const picked = replace ? newFiles.slice(0, 1) : newFiles;
+    const accepted = await attachmentPolicy.filterFiles(picked, base.length);
+    attachmentPolicy.logRejectedAttachments(picked, accepted, id);
     const { valid } = await transitionImageValidation.validate(accepted);
     const next = [...base, ...valid];
     setTransitionAttachment(next);
@@ -3218,6 +3205,7 @@ export const IncidentDetailPage: React.FC = () => {
                   {/* Upload */}
                   <AttachmentUploadPanel
                     audience="internal"
+                    incidentId={id}
                     uploadFile={(file) =>
                       uploadAttachmentMutation.mutateAsync(file)
                     }

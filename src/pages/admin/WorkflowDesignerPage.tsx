@@ -161,6 +161,8 @@ interface TransitionFormData {
   assignment_role_ids: string[];
   auto_match_user: boolean;
   manual_select_user: boolean;
+  // UI-only: "Assign specific user" mode is selected (user must be chosen)
+  assign_specific_user: boolean;
   view_assigne_user_list: boolean;
   is_rejection: boolean;
   is_not_belong: boolean;
@@ -170,7 +172,7 @@ interface TransitionFormData {
   require_assignee: boolean;
 }
 type TransitionFormErrors = Partial<
-  Record<"name" | "code" | "fromState" | "toState", string>
+  Record<"name" | "code" | "fromState" | "toState" | "assignUser", string>
 >;
 
 // Parses a stored label like "2 Week" / "2 Weeks" back into {value, unit} for editing.
@@ -233,6 +235,7 @@ const initialTransitionFormData: TransitionFormData = {
   assignment_role_ids: [],
   auto_match_user: false,
   manual_select_user: false,
+  assign_specific_user: false,
   is_rejection: false,
   is_not_belong: false,
   is_missing_info: false,
@@ -823,8 +826,22 @@ export const WorkflowDesignerPage: React.FC = () => {
   });
 
   const { data: usersData } = useQuery({
-    queryKey: ["admin", "users"],
-    queryFn: () => userApi.list(1, 1000), // Get all users
+    queryKey: ["admin", "users", { is_active: true }],
+    // Get all active users (inactive users can't be assigned)
+    queryFn: () =>
+      userApi.list(
+        1,
+        1000,
+        "",
+        [],
+        [],
+        [],
+        [],
+        undefined,
+        undefined,
+        undefined,
+        true,
+      ),
   });
 
   const { data: lookupCategoriesData } = useQuery({
@@ -1376,6 +1393,10 @@ export const WorkflowDesignerPage: React.FC = () => {
       assignment_role_ids: transition.assignment_roles?.map((r) => r.id) || [],
       auto_match_user: transition.auto_match_user || false,
       manual_select_user: transition.manual_select_user || false,
+      assign_specific_user:
+        !transition.auto_match_user &&
+        !transition.manual_select_user &&
+        !!transition.assign_user_id,
       is_rejection: transition.is_rejection || false,
       is_not_belong: transition.is_not_belong || false,
       is_missing_info: transition.is_missing_info || false,
@@ -1641,6 +1662,16 @@ export const WorkflowDesignerPage: React.FC = () => {
       validationErrors.toState = t("validation.fromStateRequired", {
         field: t("workflows.transitions"),
       });
+    }
+
+    if (
+      transitionFormData.assign_specific_user &&
+      !transitionFormData.assign_user_id
+    ) {
+      validationErrors.assignUser = t(
+        "workflows.userRequiredForSpecificAssignment",
+        "Please select a user to assign",
+      );
     }
 
     if (Object.keys(validationErrors).length > 0) {
@@ -4808,16 +4839,21 @@ export const WorkflowDesignerPage: React.FC = () => {
                         checked={
                           !transitionFormData.auto_match_user &&
                           !transitionFormData.manual_select_user &&
-                          !transitionFormData.assign_user_id
+                          !transitionFormData.assign_specific_user
                         }
                         onChange={() => {
                           setTransitionFormData({
                             ...transitionFormData,
                             auto_match_user: false,
                             manual_select_user: false,
+                            assign_specific_user: false,
                             assign_user_id: "",
                             assignment_role_ids: [],
                           });
+                          setTransitionErrors((prev) => ({
+                            ...prev,
+                            assignUser: undefined,
+                          }));
                         }}
                         className="w-4 h-4 text-[hsl(var(--primary))] border-[hsl(var(--border))]"
                       />
@@ -4846,8 +4882,13 @@ export const WorkflowDesignerPage: React.FC = () => {
                               ...transitionFormData,
                               auto_match_user: true,
                               manual_select_user: false,
+                              assign_specific_user: false,
                               assign_user_id: "",
                             });
+                            setTransitionErrors((prev) => ({
+                              ...prev,
+                              assignUser: undefined,
+                            }));
                           }}
                           className="w-4 h-4 text-[hsl(var(--primary))] border-[hsl(var(--border))]"
                         />
@@ -4893,8 +4934,13 @@ export const WorkflowDesignerPage: React.FC = () => {
                             ...transitionFormData,
                             auto_match_user: false,
                             manual_select_user: true,
+                            assign_specific_user: false,
                             assign_user_id: "",
                           });
+                          setTransitionErrors((prev) => ({
+                            ...prev,
+                            assignUser: undefined,
+                          }));
                         }}
                         className="w-4 h-4 text-[hsl(var(--primary))] border-[hsl(var(--border))]"
                       />
@@ -4915,16 +4961,13 @@ export const WorkflowDesignerPage: React.FC = () => {
                       <input
                         type="radio"
                         name="user_assignment_mode"
-                        checked={
-                          !transitionFormData.auto_match_user &&
-                          !transitionFormData.manual_select_user &&
-                          !!transitionFormData.assign_user_id
-                        }
+                        checked={transitionFormData.assign_specific_user}
                         onChange={() => {
                           setTransitionFormData({
                             ...transitionFormData,
                             auto_match_user: false,
                             manual_select_user: false,
+                            assign_specific_user: true,
                             assignment_role_ids: [],
                           });
                         }}
@@ -4998,34 +5041,44 @@ export const WorkflowDesignerPage: React.FC = () => {
                     )}
 
                     {/* User selector for specific user assignment */}
-                    {!transitionFormData.auto_match_user &&
-                      !transitionFormData.manual_select_user && (
-                        <div className="ml-7">
-                          <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
-                            {t("workflows.selectUser")}
-                          </label>
-                          <select
-                            value={transitionFormData.assign_user_id}
-                            onChange={(e) =>
-                              setTransitionFormData({
-                                ...transitionFormData,
-                                assign_user_id: e.target.value,
-                              })
+                    {transitionFormData.assign_specific_user && (
+                      <div className="ml-7">
+                        <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
+                          {t("workflows.selectUser")}
+                          <span className="text-red-500 ml-0.5">*</span>
+                        </label>
+                        <select
+                          value={transitionFormData.assign_user_id}
+                          onChange={(e) => {
+                            setTransitionFormData({
+                              ...transitionFormData,
+                              assign_user_id: e.target.value,
+                            });
+                            if (transitionErrors.assignUser) {
+                              setTransitionErrors((prev) => ({
+                                ...prev,
+                                assignUser: undefined,
+                              }));
                             }
-                            className="w-full px-4 py-2.5 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))]"
-                          >
-                            <option value="">
-                              {t("common.noUserAssignment")}
+                          }}
+                          className={`w-full px-4 py-2.5 bg-[hsl(var(--background))] rounded-xl text-sm focus:outline-none ${
+                            transitionErrors.assignUser
+                              ? "border border-red-500 focus:border-red-500 focus:ring-2 focus:ring-red-200"
+                              : "border border-[hsl(var(--border))] focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))]"
+                          }`}
+                        >
+                          <option value="" disabled>
+                            {t("workflows.selectUser")}
+                          </option>
+                          {users.map((user) => (
+                            <option key={user.id} value={user.id}>
+                              {user.first_name} {user.last_name} ({user.email})
                             </option>
-                            {users.map((user) => (
-                              <option key={user.id} value={user.id}>
-                                {user.first_name} {user.last_name} ({user.email}
-                                )
-                              </option>
-                            ))}
-                          </select>
-                        </div>
-                      )}
+                          ))}
+                        </select>
+                        {renderFieldError(transitionErrors.assignUser)}
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>

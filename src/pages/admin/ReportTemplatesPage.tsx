@@ -25,6 +25,7 @@ import { usePermissions } from "../../hooks/usePermissions";
 import { PERMISSIONS } from "../../constants/permissions";
 import { useAuthStore } from "@/stores/authStore";
 import i18n from "@/i18n";
+import { useConfirm } from "@/components/common/ConfirmProvider";
 
 const dataSourceInfo: Record<
   ReportDataSource,
@@ -85,6 +86,7 @@ interface DynamicReportOption {
 
 export const ReportTemplatesPage: React.FC = () => {
   const { t } = useTranslation();
+  const confirm = useConfirm();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { hasPermission, isSuperAdmin } = usePermissions();
@@ -186,8 +188,8 @@ export const ReportTemplatesPage: React.FC = () => {
     },
   });
 
-  const handleDelete = (template: ReportTemplate) => {
-    if (confirm(`${t("reports.deleteConfirm")} "${template.name}"?`)) {
+  const handleDelete = async (template: ReportTemplate) => {
+    if (await confirm(`${t("reports.deleteConfirm")} "${template.name}"?`)) {
       deleteMutation.mutate(template.id);
     }
   };

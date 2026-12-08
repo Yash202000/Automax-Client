@@ -96,14 +96,44 @@ export const dispatcherApi = {
     });
   },
 
-  /** Alert the selected fire stations (service points). */
-  alertFireStations: async (servicePointIds: string[]): Promise<void> => {
-    await apiClient.post("/dispatch/fire-station-alerts", {
-      service_point_ids: servicePointIds,
-      all: false,
-    });
+  /**
+   * Alert the selected fire stations (service points). With `incidentId`
+   * the Zetron alarm carries the incident and is written to its history.
+   * Returns the Zetron report when the backend has the Zetron alarm enabled.
+   */
+  alertFireStations: async (
+    servicePointIds: string[],
+    incidentId?: string,
+  ): Promise<ZetronAlarmReport | undefined> => {
+    const { data } = await apiClient.post<{ zetron?: ZetronAlarmReport }>(
+      "/dispatch/fire-station-alerts",
+      {
+        service_point_ids: servicePointIds,
+        all: false,
+        ...(incidentId ? { incident_id: incidentId } : {}),
+      },
+    );
+    return data?.zetron;
   },
 };
+
+/** Zetron result for one fire station. */
+export interface ZetronStationResult {
+  station_id: string;
+  station_name?: string;
+  channel_id?: string;
+  status: "sent" | "failed";
+  error?: string;
+  sent_at?: string;
+}
+
+/** Zetron part of the fire-station-alerts response. */
+export interface ZetronAlarmReport {
+  all_sent: boolean;
+  sent: number;
+  failed: number;
+  results: ZetronStationResult[];
+}
 
 // ───────────────────────────── shared ─────────────────────────────
 
