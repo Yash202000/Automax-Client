@@ -391,7 +391,7 @@
     "passwordPlaceholder": "********",
     "ssoLogin": "الدخول عبر نفاذ​",
     "ssoRegister": "تسجيل SSO",
-    "regularLogin": "دخول عادي",
+    "regularLogin": "مصادقة النظام",
     "regularRegister": "تسجيل عادي",
     "nationalId": "الهوية الوطنية",
     "nationalIdPlaceholder": "أدخل هويتك الوطنية",
