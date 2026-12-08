@@ -2796,6 +2796,7 @@
     "manualSelectionDuringTransition": "اختيار يدوي أثناء الانتقال",
     "assignSpecificUser": "تعيين مستخدم محدد",
     "alwaysAssignToASpecificUser": "تعيين دائم لمستخدم محدد",
+    "userRequiredForSpecificAssignment": "يرجى اختيار مستخدم للتعيين",
     "appliedWhenIncidentIsCreated": "يُطبَّق عند وضع البلاغ في هذه الحالة عند الإنشاء",
     "markAsRejectionTransition": "تحديد كانتقال رفض",
     "markAsNotBelongTransition": "تحديد كانتقال غير تابع",
