@@ -99,6 +99,7 @@ import type {
   KpiSegmentationDimensionRequest,
   KpiOrganizationRequest,
 } from "../../../types/kpi";
+import { useConfirm } from "@/components/common/ConfirmProvider";
 
 type EntityType =
   | "pillar"
@@ -1250,6 +1251,7 @@ function MasterTable<T extends { id: string }>({
   error?: string;
 }) {
   const { t } = useTranslation();
+  const confirm = useConfirm();
 
   const getValue = (item: T, col: Column<T>) => {
     if (typeof col.accessor === "function") return String(col.accessor(item));
@@ -1395,8 +1397,8 @@ function MasterTable<T extends { id: string }>({
                       )}
                       {canManage && onDelete && (
                         <button
-                          onClick={() => {
-                            if (window.confirm(t("common.confirmDelete")))
+                          onClick={async () => {
+                            if (await confirm(t("common.confirmDelete")))
                               onDelete(item.id);
                           }}
                           className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:text-red-400 dark:hover:bg-red-900/20 transition-colors"

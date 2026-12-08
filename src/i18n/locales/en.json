@@ -281,7 +281,8 @@
     "saveAndLeave": "Save & leave",
     "unsavedChangesTitle": "You have unsaved changes",
     "unsavedChangesDesc": "Save your changes before leaving, or discard them.",
-    "continue": "Continue"
+    "continue": "Continue",
+    "areYouSure": "Are you sure?"
   },
   "search": {
     "minCharsTitle": "Keep Typing…",
@@ -1446,7 +1447,8 @@
     "integrationScripts": "Scripts",
     "integrationVariables": "Secret Variables",
     "webhookConfigs": "Webhook Callbacks",
-    "momraIntegration": "MOMRA CRM Integration"
+    "momraIntegration": "MOMRA CRM Integration",
+    "momraDeleteStatusMappingConfirm": "Delete this status mapping?"
   },
   "users": {
     "title": "Users",
@@ -5268,7 +5270,9 @@
       "approve": "Target approved",
       "reject": "Target rejected",
       "return": "Target returned for revision"
-    }
+    },
+    "removeThresholdOverrideConfirm": "Remove this KPI's threshold override?",
+    "removeAssignmentConfirm": "Remove this assignment?"
   },
   "categories": {
     "subtitle": "Manage goal category hierarchy",

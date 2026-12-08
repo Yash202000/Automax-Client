@@ -281,7 +281,8 @@
     "saveAndLeave": "حفظ ومغادرة",
     "unsavedChangesTitle": "لديك تغييرات غير محفوظة",
     "unsavedChangesDesc": "احفظ تغييراتك قبل المغادرة، أو تجاهلها.",
-    "continue": "متابعة"
+    "continue": "متابعة",
+    "areYouSure": "هل أنت متأكد؟"
   },
   "search": {
     "minCharsTitle": "استمر في الكتابة...",
@@ -1446,7 +1447,8 @@
     "integrationScripts": "السكريبتات",
     "integrationVariables": "المتغيرات السرية",
     "webhookConfigs": "ردود الويب هوك",
-    "momraIntegration": "تكامل نظام مورا"
+    "momraIntegration": "تكامل نظام مورا",
+    "momraDeleteStatusMappingConfirm": "هل تريد حذف ربط الحالة هذا؟"
   },
   "users": {
     "title": "المستخدمون",
@@ -5267,7 +5269,9 @@
       "approve": "تم اعتماد المستهدف",
       "reject": "تم رفض المستهدف",
       "return": "تمت إعادة المستهدف للمراجعة"
-    }
+    },
+    "removeThresholdOverrideConfirm": "إزالة تجاوز الحد لمؤشر الأداء هذا؟",
+    "removeAssignmentConfirm": "إزالة هذا التعيين؟"
   },
   "navigation": {
     "streamlineYour": "بسط",

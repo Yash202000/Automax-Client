@@ -100,6 +100,7 @@ import type {
 } from "../../../types/kpi";
 import { formatBaselinePeriod } from "../../../types/kpi";
 import type { KpiAction } from "../../../types/kpi";
+import { useConfirm } from "@/components/common/ConfirmProvider";
 
 const statusColorMap: Record<string, string> = {
   draft: "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400",
@@ -400,6 +401,7 @@ const DUPLICATE_METRIC_NAME_MSG =
 
 export const KpiDictionaryDetailPage: React.FC = () => {
   const { t, i18n } = useTranslation();
+  const confirm = useConfirm();
   const { type, id } = useParams<{ type: string; id: string }>();
   const navigate = useNavigate();
   const { canCreateKpi } = usePermissions();
@@ -2920,8 +2922,12 @@ export const KpiDictionaryDetailPage: React.FC = () => {
                     </div>
                     {canContribute() && (
                       <button
-                        onClick={() => {
-                          if (window.confirm("Delete this check-in?")) {
+                        onClick={async () => {
+                          if (
+                            await confirm(
+                              t("goals.detail.deleteCheckInConfirm"),
+                            )
+                          ) {
                             deleteCheckIn.mutate(ci.id);
                           }
                         }}
@@ -3031,8 +3037,12 @@ export const KpiDictionaryDetailPage: React.FC = () => {
                           </div>
                           {isOwn && (
                             <button
-                              onClick={() => {
-                                if (window.confirm("Delete this comment?")) {
+                              onClick={async () => {
+                                if (
+                                  await confirm(
+                                    t("goals.detail.deleteCommentConfirm"),
+                                  )
+                                ) {
                                   deleteComment.mutate(c.id);
                                 }
                               }}
