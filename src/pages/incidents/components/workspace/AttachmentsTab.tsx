@@ -362,6 +362,7 @@ export function AttachmentsTab({
       <div className="space-y-4">
         <AttachmentUploadPanel
           audience="internal"
+          incidentId={incidentId}
           uploadFile={(file) => incidentApi.uploadAttachment(incidentId, file)}
           onUploaded={refreshAttachments}
         />
