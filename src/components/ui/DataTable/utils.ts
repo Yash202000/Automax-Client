@@ -1,4 +1,5 @@
 import { saveAs } from "file-saver";
+import { loadExcelJS } from "@/utils/loadExcelJS";
 import type {
   ColumnVisibilityState,
   DataTableColumn,
@@ -156,7 +157,7 @@ export async function exportRows<T>(
   }
 
   // exceljs is large; load it only when someone actually exports to Excel.
-  const { default: ExcelJS } = await import("exceljs");
+  const ExcelJS = await loadExcelJS();
   const workbook = new ExcelJS.Workbook();
   const sheet = workbook.addWorksheet(fileName.slice(0, 31) || "Sheet1");
   sheet.addRow(headers).font = { bold: true };

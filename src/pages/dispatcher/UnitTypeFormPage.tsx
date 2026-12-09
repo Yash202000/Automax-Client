@@ -244,18 +244,18 @@ const UnitTypeFormPageInner: React.FC<{ id?: string; existing?: UnitType }> = ({
     },
     onError: (e) => {
       const { status, message, fields } = parseApiError(e);
-      setServerErrors(fields);
       if (status === 409) {
-        setServerErrors({
-          code: [
-            message ||
-              t(
-                "unitManagement.codeExists",
-                "A unit type with this code already exists in the department",
-              ),
-          ],
-        });
+        // Duplicate: toast only, no inline field error.
+        setServerErrors({});
+        toast.error(
+          message ||
+            t(
+              "unitManagement.codeExists",
+              "A unit type with this code already exists in the department",
+            ),
+        );
       } else {
+        setServerErrors(fields);
         toast.error(
           message ||
             t("unitManagement.saveFailed", "Could not save the unit type"),

@@ -385,11 +385,18 @@ export function useIncidentDraft({
   const afterCreate = useCallback(
     (path: string) => {
       markClean();
-      if (draft) invalidateLists(); // the backend removed the draft
+      if (draft) {
+        // The backend removed the draft; drop the cached copy of its form data
+        // too, so going Back can't refill the form with what was submitted.
+        queryClient.removeQueries({
+          queryKey: [...INCIDENT_DRAFTS_QUERY_KEY, "detail", draft.id],
+        });
+        invalidateLists();
+      }
       // Replace the leave prompt's extra entry so Back works as before.
       navigate(path, { replace: isGuardEntry() });
     },
-    [draft, markClean, invalidateLists, navigate],
+    [draft, markClean, invalidateLists, navigate, queryClient],
   );
 
   // Leave prompt: Save as Draft / Discard / Stay

@@ -97,6 +97,9 @@ import {
   getPhoneNumberCountryIssue,
   normalizePhoneNumber,
 } from "@/utils/phoneCountries";
+import { isZkffClient } from "@/utils/zkff";
+import { usePermissions } from "@/hooks/usePermissions";
+import { PERMISSIONS } from "@/constants/permissions";
 
 const statusBadgeColor: any = {
   online: "bg-green-500",
@@ -898,6 +901,11 @@ export function IncidentCreatePage() {
     formData.address,
   ]);
 
+  // ZKFF returns to Dispatch and Registry after creating, if the user can open it
+  const { hasPermission } = usePermissions();
+  const returnToDispatcher =
+    isZkffClient && hasPermission(PERMISSIONS.DISPATCHER_VIEW);
+
   const createMutation = useMutation({
     mutationFn: async ({
       data,
@@ -926,10 +934,15 @@ export function IncidentCreatePage() {
       queryClient.invalidateQueries({ queryKey: ["incidents"] });
       if (response.data) {
         toast.success(t("incidents.createdSuccess"));
-        draftCtl.afterCreate(`/incidents/${response.data.id}`);
-      } else {
-        draftCtl.afterCreate("/incidents");
       }
+      // Always leave through afterCreate: it clears the draft state
+      draftCtl.afterCreate(
+        returnToDispatcher
+          ? "/dispatcher"
+          : response.data
+            ? `/incidents/${response.data.id}`
+            : "/incidents",
+      );
     },
     onError: (error: any) => {
       console.error("Mutation error:", error);
