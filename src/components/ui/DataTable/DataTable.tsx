@@ -253,6 +253,22 @@ export function DataTable<T, F = unknown>({
   // Clamp so a shrinking dataset never leaves the user on an empty page.
   const page = Math.min(Math.max(1, requestedPage), totalPages);
 
+  // The clamp above only fixes what is displayed. With server pagination the
+  // rows still belong to `requestedPage`, so an out-of-range page (e.g. the
+  // last row of the last page was deleted) must be pushed back to its owner to
+  // fetch the right rows. Wait for a settled response: callers report
+  // `totalItems: 0` while loading, which would otherwise bounce users to page 1.
+  const onPageChange = controlledPagination?.onPageChange;
+  React.useEffect(() => {
+    if (!paginationEnabled || isLoading || isFetching) return;
+    if (requestedPage === page) return;
+    if (onPageChange) onPageChange(page);
+    else setLocalPage(page);
+    // onPageChange is usually an inline closure; re-running only when the page
+    // values change is intended.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [paginationEnabled, isLoading, isFetching, requestedPage, page]);
+
   const pageRows = useMemo(() => {
     if (!paginationEnabled || isServerPaginated) return sortedRows;
     const start = (page - 1) * pageSize;
