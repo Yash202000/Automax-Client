@@ -257,11 +257,22 @@ export const CallRecordingHistoryPage: React.FC = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [viewFilterSignature]);
 
-  const applyViewFilters = (f: HistoryViewFilters | undefined) => {
+  // Filters and page size go into ONE URL update: setSearchParams(prev => …)
+  // reads the last rendered URL, so two calls in a row would drop the first.
+  const applyView = ({
+    filters: f,
+    pageSize: viewPageSize,
+  }: {
+    filters: HistoryViewFilters | undefined;
+    pageSize?: number;
+  }) => {
     const changes: Record<string, string | null> = {};
     VIEW_FILTER_KEYS.forEach((k) => {
       changes[k] = f?.[k] || null;
     });
+    if (viewPageSize && PAGE_SIZE_OPTIONS.includes(viewPageSize)) {
+      changes.limit = viewPageSize === PAGE_SIZE ? null : String(viewPageSize);
+    }
     updateParams(changes);
   };
 
@@ -559,7 +570,7 @@ export const CallRecordingHistoryPage: React.FC = () => {
           savedViews={{
             storageKey: "callRecordingHistory.savedViews",
             filters: savedFilters,
-            onApplyFilters: applyViewFilters,
+            onApplyView: applyView,
           }}
           emptyState={{
             icon: <History className="w-6 h-6" />,

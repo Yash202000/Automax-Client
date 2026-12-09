@@ -416,6 +416,14 @@ export function DataTable<T, F = unknown>({
     // Merge so columns added after the view was saved keep their defaults.
     setVisibility({ ...defaultVisibility, ...state.columnVisibility });
     setSorting(state.sorting ?? null);
+    if (savedViews?.onApplyView) {
+      // The owner applies filters and page size together (one URL update).
+      savedViews.onApplyView({
+        filters: state.filters,
+        pageSize: paginationEnabled ? state.pageSize : undefined,
+      });
+      return;
+    }
     if (
       paginationEnabled &&
       state.pageSize &&

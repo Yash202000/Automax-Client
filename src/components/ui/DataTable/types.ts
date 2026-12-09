@@ -114,6 +114,15 @@ export interface DataTableSavedViewsOptions<F = unknown> {
   filters?: F;
   /** Called with the stored filters when a view is applied. */
   onApplyFilters?: (filters: F | undefined) => void;
+  /**
+   * Apply a view's filters and page size in a single update. Use it when both
+   * live in one store that can't take two back-to-back updates, e.g. URL search
+   * params (React Router's `setSearchParams(prev => …)` does not queue, so a
+   * second call overwrites the first). When set, the table does not call
+   * `onApplyFilters` or `pagination.onPageSizeChange` for the view; `pageSize`
+   * is the saved page size, or undefined when the view has none.
+   */
+  onApplyView?: (view: { filters: F | undefined; pageSize?: number }) => void;
 }
 
 export interface DataTableEmptyState {

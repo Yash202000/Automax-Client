@@ -181,7 +181,15 @@ export default function TemplatesPage() {
     ) as SavedTemplateFilters;
   }, [filters]);
 
-  const applySavedFilters = (saved: SavedTemplateFilters | undefined) => {
+  // Filters and page size go into ONE URL update: setSearchParams(prev => …)
+  // reads the last rendered URL, so two calls in a row would drop the first.
+  const applySavedView = ({
+    filters: saved,
+    pageSize: viewPageSize,
+  }: {
+    filters: SavedTemplateFilters | undefined;
+    pageSize?: number;
+  }) => {
     setSearchParams((prev) => {
       const params = new URLSearchParams();
       Object.entries(saved ?? {}).forEach(([key, value]) => {
@@ -189,7 +197,7 @@ export default function TemplatesPage() {
           params.set(key, String(value));
         }
       });
-      const limit = prev.get("limit");
+      const limit = viewPageSize ? String(viewPageSize) : prev.get("limit");
       if (limit) params.set("limit", limit);
       params.set("page", "1");
       return params;
@@ -538,7 +546,7 @@ export default function TemplatesPage() {
         savedViews={{
           storageKey: "notificationTemplates.savedViews",
           filters: savedFilters,
-          onApplyFilters: applySavedFilters,
+          onApplyView: applySavedView,
         }}
         emptyState={{
           title: t("notificationTemplates.emptyState"),
