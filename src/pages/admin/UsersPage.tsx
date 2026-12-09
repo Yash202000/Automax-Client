@@ -56,7 +56,7 @@ import { ldapApi } from "../../api/ldap";
 import { toast } from "sonner";
 import type { User, Role, UpdateProfileRequest, Department } from "../../types";
 import type { LDAPUserListItem } from "../../api/ldap";
-import ExcelJs from "exceljs";
+import { loadExcelJS } from "@/utils/loadExcelJS";
 import { saveAs } from "file-saver";
 import { cn, getLocalizedName } from "@/lib/utils";
 import { FolderTree } from "lucide-react";
@@ -1304,7 +1304,7 @@ export const UsersPage: React.FC = () => {
               .filter(Boolean)
               .join(", ")
           : "";
-      const workbook = new ExcelJs.Workbook();
+      const workbook = new (await loadExcelJS()).Workbook();
       const worksheet = workbook.addWorksheet("Users");
 
       worksheet.columns = [
@@ -1430,7 +1430,7 @@ export const UsersPage: React.FC = () => {
   };
 
   const handleDownloadTemplate = async () => {
-    const workbook = new ExcelJs.Workbook();
+    const workbook = new (await loadExcelJS()).Workbook();
 
     const worksheet = workbook.addWorksheet("Users");
 
@@ -1581,7 +1581,7 @@ export const UsersPage: React.FC = () => {
       }>;
       if (importFile.name.toLowerCase().endsWith(".xlsx")) {
         const arrayBuffer = await importFile.arrayBuffer();
-        const workbook = new ExcelJs.Workbook();
+        const workbook = new (await loadExcelJS()).Workbook();
         await workbook.xlsx.load(arrayBuffer);
         const worksheet = workbook.getWorksheet(1);
         if (!worksheet) {

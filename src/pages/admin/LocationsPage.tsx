@@ -27,7 +27,7 @@ import {
   MoreHorizontal,
 } from "lucide-react";
 import { locationApi, userApi, departmentApi } from "../../api/admin";
-import ExcelJs from "exceljs";
+import { loadExcelJS } from "@/utils/loadExcelJS";
 import { saveAs } from "file-saver";
 import type {
   Location,
@@ -600,7 +600,7 @@ export const LocationsPage: React.FC = () => {
               selectedIds.includes(location.id),
             );
 
-      const workbook = new ExcelJs.Workbook();
+      const workbook = new (await loadExcelJS()).Workbook();
       const worksheet = workbook.addWorksheet("Locations");
 
       worksheet.columns = [
@@ -657,7 +657,7 @@ export const LocationsPage: React.FC = () => {
   };
 
   const handleDownloadTemplate = async () => {
-    const workbook = new ExcelJs.Workbook();
+    const workbook = new (await loadExcelJS()).Workbook();
     const worksheet = workbook.addWorksheet("Locations");
 
     worksheet.columns = [
@@ -725,7 +725,7 @@ export const LocationsPage: React.FC = () => {
       }
 
       const arrayBuffer = await importFile.arrayBuffer();
-      const workbook = new ExcelJs.Workbook();
+      const workbook = new (await loadExcelJS()).Workbook();
       await workbook.xlsx.load(arrayBuffer);
       const worksheet = workbook.getWorksheet(1);
       if (!worksheet) {

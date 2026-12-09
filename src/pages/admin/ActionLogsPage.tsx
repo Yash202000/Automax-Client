@@ -28,7 +28,7 @@ import { usePermissions } from "../../hooks/usePermissions";
 import { PERMISSIONS } from "../../constants/permissions";
 import type { ActionLog, ActionLogFilter, Role } from "../../types";
 import { cn } from "@/lib/utils";
-import ExcelJS from "exceljs";
+import { loadExcelJS } from "@/utils/loadExcelJS";
 
 const actionColors: Record<string, string> = {
   create: "bg-[hsl(var(--success)/0.1)] text-[hsl(var(--success))]",
@@ -168,7 +168,7 @@ const exportToExcel = async (logs: ActionLog[], t: (key: string) => string) => {
     // [t("actionLogs.ipAddress")]: log?.ip_address,
   }));
 
-  const workbook = await new ExcelJS.Workbook();
+  const workbook = new (await loadExcelJS()).Workbook();
   const worksheet = workbook.addWorksheet(t("reports.dataSources.actionLogs"));
 
   const headers = Object.keys(formattedData[0] ?? {});

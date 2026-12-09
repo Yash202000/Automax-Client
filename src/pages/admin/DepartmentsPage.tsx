@@ -28,7 +28,7 @@ import {
   Power,
   MoreHorizontal,
 } from "lucide-react";
-import ExcelJs from "exceljs";
+import { loadExcelJS } from "@/utils/loadExcelJS";
 import { saveAs } from "file-saver";
 import {
   departmentApi,
@@ -788,7 +788,7 @@ export const DepartmentsPage: React.FC = () => {
               selectedIds.includes(dept.id),
             );
 
-      const workbook = new ExcelJs.Workbook();
+      const workbook = new (await loadExcelJS()).Workbook();
       const worksheet = workbook.addWorksheet("Departments");
 
       worksheet.columns = [
@@ -850,7 +850,7 @@ export const DepartmentsPage: React.FC = () => {
   };
 
   const handleDownloadTemplate = async () => {
-    const workbook = new ExcelJs.Workbook();
+    const workbook = new (await loadExcelJS()).Workbook();
     const worksheet = workbook.addWorksheet("Departments");
 
     worksheet.columns = [
@@ -924,7 +924,7 @@ export const DepartmentsPage: React.FC = () => {
       }
 
       const arrayBuffer = await importFile.arrayBuffer();
-      const workbook = new ExcelJs.Workbook();
+      const workbook = new (await loadExcelJS()).Workbook();
       await workbook.xlsx.load(arrayBuffer);
       const worksheet = workbook.getWorksheet(1);
       if (!worksheet) {
