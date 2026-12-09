@@ -6315,6 +6315,7 @@
     "selectRow": "تحديد الصف",
     "emptyTitle": "لا توجد سجلات",
     "showingRange": "عرض {{from}}–{{to}} من {{total}}",
-    "rowsPerPage": "عدد الصفوف في الصفحة"
+    "rowsPerPage": "عدد الصفوف في الصفحة",
+    "expandRow": "عرض التفاصيل"
   }
 }

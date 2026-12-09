@@ -1,7 +1,13 @@
 import React, { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { ArrowDown, ArrowUp, ChevronsUpDown, Inbox } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  ChevronDown,
+  ChevronsUpDown,
+  Inbox,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AppPagination } from "../AppPagination";
 import {
@@ -95,6 +101,18 @@ export interface DataTableProps<T, F = unknown> {
   // --- Rows / layout -------------------------------------------------------
   onRowClick?: (row: T) => void;
   rowClassName?: (row: T) => string | undefined;
+
+  // --- Expandable rows -----------------------------------------------------
+  /**
+   * Content of a full-width detail row shown under an expanded row. Adds a
+   * chevron column at the end; clicking the row toggles it unless `onRowClick` is set.
+   */
+  renderExpandedRow?: (row: T) => React.ReactNode;
+  /** Limit which rows can expand. Default: every row. */
+  getRowCanExpand?: (row: T) => boolean;
+  /** Controlled expanded row ids. Omit to let the table manage it. */
+  expandedRowIds?: string[];
+  onExpandedRowIdsChange?: (ids: string[]) => void;
   /** Left side of the toolbar, e.g. a search box or filter buttons. */
   toolbar?: React.ReactNode;
   /** Accessible table caption (visually hidden). */
@@ -158,6 +176,10 @@ export function DataTable<T, F = unknown>({
   export: exportOptions,
   onRowClick,
   rowClassName,
+  renderExpandedRow,
+  getRowCanExpand,
+  expandedRowIds: expandedProp,
+  onExpandedRowIdsChange,
   toolbar,
   caption,
   className,
@@ -311,6 +333,23 @@ export function DataTable<T, F = unknown>({
 
   const clearSelection = () => updateSelection([]);
 
+  // --- Expandable rows -----------------------------------------------------
+  const expansionEnabled = !!renderExpandedRow;
+  const [expandedIds, setExpandedIds] = useControllable<string[]>(
+    expandedProp,
+    [],
+    onExpandedRowIdsChange,
+  );
+  const expandedSet = useMemo(() => new Set(expandedIds), [expandedIds]);
+  const canExpand = (row: T) =>
+    expansionEnabled && (getRowCanExpand ? getRowCanExpand(row) : true);
+  const toggleExpanded = (id: string) =>
+    setExpandedIds(
+      expandedSet.has(id)
+        ? expandedIds.filter((x) => x !== id)
+        : [...expandedIds, id],
+    );
+
   // --- Saved views ---------------------------------------------------------
   const { views, saveView, deleteView } = useDataTableViews<F>(
     savedViews?.storageKey ?? "dataTable.views.__unused__",
@@ -428,7 +467,10 @@ export function DataTable<T, F = unknown>({
     (enableColumnVisibility && columns.some((c) => c.hideable !== false)) ||
     (selectionEnabled && selectedIds.length > 0);
 
-  const colSpan = visibleColumns.length + (selectionEnabled ? 1 : 0);
+  const colSpan =
+    visibleColumns.length +
+    (selectionEnabled ? 1 : 0) +
+    (expansionEnabled ? 1 : 0);
   const skeletonCount = skeletonRows ?? Math.min(pageSize || 10, 10);
   const isEmpty = !isLoading && pageRows.length === 0;
 
@@ -444,7 +486,11 @@ export function DataTable<T, F = unknown>({
   return (
     <div
       className={cn(
-        "bg-[hsl(var(--card))] rounded-xl border border-[hsl(var(--border))] overflow-hidden shadow-sm",
+        // `relative` keeps absolutely-positioned descendants (e.g. the sr-only
+        // caption) inside the card. Without it they are positioned against the
+        // viewport and, when the table starts below the fold, stretch the
+        // document and add a second, page-level scrollbar.
+        "relative bg-[hsl(var(--card))] rounded-xl border border-[hsl(var(--border))] overflow-hidden shadow-sm",
         className,
       )}
     >
@@ -578,6 +624,13 @@ export function DataTable<T, F = unknown>({
                   </th>
                 );
               })}
+              {expansionEnabled && (
+                <th className="w-10 px-4 py-3">
+                  <span className="sr-only">
+                    {t("dataTable.expandRow", "Show details")}
+                  </span>
+                </th>
+              )}
             </tr>
           </thead>
 
@@ -604,6 +657,7 @@ export function DataTable<T, F = unknown>({
                       />
                     </td>
                   ))}
+                  {expansionEnabled && <td className="w-10 px-4 py-4" />}
                 </tr>
               ))
             ) : isEmpty ? (
@@ -633,61 +687,104 @@ export function DataTable<T, F = unknown>({
                 const id = rowIds[r];
                 const selected = selectedSet.has(id);
                 const selectable = selectionEnabled && canSelect(row);
+                const expandable = canExpand(row);
+                const expanded = expandable && expandedSet.has(id);
+                // Row click navigates when onRowClick is set, otherwise it toggles the detail row.
+                const activate = onRowClick
+                  ? () => onRowClick(row)
+                  : expandable
+                    ? () => toggleExpanded(id)
+                    : undefined;
                 return (
-                  <tr
-                    key={id}
-                    aria-selected={selectionEnabled ? selected : undefined}
-                    tabIndex={onRowClick ? 0 : undefined}
-                    onClick={onRowClick ? () => onRowClick(row) : undefined}
-                    onKeyDown={
-                      onRowClick
-                        ? (e) => {
-                            if (
-                              e.key === "Enter" &&
-                              e.target === e.currentTarget
-                            )
-                              onRowClick(row);
-                          }
-                        : undefined
-                    }
-                    className={cn(
-                      "transition-colors hover:bg-[hsl(var(--muted)/0.5)]",
-                      onRowClick &&
-                        "cursor-pointer focus-visible:outline-none focus-visible:bg-[hsl(var(--muted)/0.5)]",
-                      selected && "bg-[hsl(var(--primary)/0.06)]",
-                      rowClassName?.(row),
+                  <React.Fragment key={id}>
+                    <tr
+                      aria-selected={selectionEnabled ? selected : undefined}
+                      aria-expanded={expandable ? expanded : undefined}
+                      tabIndex={activate ? 0 : undefined}
+                      onClick={activate}
+                      onKeyDown={
+                        activate
+                          ? (e) => {
+                              if (
+                                e.key === "Enter" &&
+                                e.target === e.currentTarget
+                              )
+                                activate();
+                            }
+                          : undefined
+                      }
+                      className={cn(
+                        "transition-colors hover:bg-[hsl(var(--muted)/0.5)]",
+                        activate &&
+                          "cursor-pointer focus-visible:outline-none focus-visible:bg-[hsl(var(--muted)/0.5)]",
+                        selected && "bg-[hsl(var(--primary)/0.06)]",
+                        rowClassName?.(row),
+                      )}
+                    >
+                      {selectionEnabled && (
+                        <td
+                          className="w-10 px-4 py-4"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <input
+                            type="checkbox"
+                            className="w-4 h-4 align-middle cursor-pointer accent-[hsl(var(--primary))] disabled:cursor-not-allowed"
+                            aria-label={t("dataTable.selectRow", "Select row")}
+                            checked={selected}
+                            disabled={!selectable}
+                            onChange={() => toggleRow(id, row)}
+                          />
+                        </td>
+                      )}
+                      {visibleColumns.map((column) => (
+                        <td
+                          key={column.id}
+                          className={cn(
+                            "px-4 py-4 text-sm text-[hsl(var(--foreground))]",
+                            alignClass[column.align ?? "start"],
+                            column.className,
+                          )}
+                        >
+                          {column.cell
+                            ? column.cell(row, (page - 1) * pageSize + r)
+                            : formatCell(column.accessor?.(row))}
+                        </td>
+                      ))}
+                      {expansionEnabled && (
+                        <td
+                          className="w-10 px-4 py-4 text-center"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          {expandable && (
+                            <button
+                              type="button"
+                              aria-expanded={expanded}
+                              aria-label={t(
+                                "dataTable.expandRow",
+                                "Show details",
+                              )}
+                              onClick={() => toggleExpanded(id)}
+                              className="p-1 rounded-md text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--muted))] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--primary)/0.4)]"
+                            >
+                              <ChevronDown
+                                className={cn(
+                                  "w-4 h-4 transition-transform",
+                                  expanded && "rotate-180",
+                                )}
+                              />
+                            </button>
+                          )}
+                        </td>
+                      )}
+                    </tr>
+                    {expanded && (
+                      <tr className="bg-[hsl(var(--muted)/0.2)]">
+                        <td colSpan={colSpan} className="px-4 pb-4 pt-2">
+                          {renderExpandedRow!(row)}
+                        </td>
+                      </tr>
                     )}
-                  >
-                    {selectionEnabled && (
-                      <td
-                        className="w-10 px-4 py-4"
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        <input
-                          type="checkbox"
-                          className="w-4 h-4 align-middle cursor-pointer accent-[hsl(var(--primary))] disabled:cursor-not-allowed"
-                          aria-label={t("dataTable.selectRow", "Select row")}
-                          checked={selected}
-                          disabled={!selectable}
-                          onChange={() => toggleRow(id, row)}
-                        />
-                      </td>
-                    )}
-                    {visibleColumns.map((column) => (
-                      <td
-                        key={column.id}
-                        className={cn(
-                          "px-4 py-4 text-sm text-[hsl(var(--foreground))]",
-                          alignClass[column.align ?? "start"],
-                          column.className,
-                        )}
-                      >
-                        {column.cell
-                          ? column.cell(row, (page - 1) * pageSize + r)
-                          : formatCell(column.accessor?.(row))}
-                      </td>
-                    ))}
-                  </tr>
+                  </React.Fragment>
                 );
               })
             )}

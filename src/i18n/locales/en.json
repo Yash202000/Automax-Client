@@ -6294,6 +6294,7 @@
     "selectRow": "Select row",
     "emptyTitle": "No records found",
     "showingRange": "Showing {{from}}–{{to}} of {{total}}",
-    "rowsPerPage": "Rows per page"
+    "rowsPerPage": "Rows per page",
+    "expandRow": "Show details"
   }
 }
