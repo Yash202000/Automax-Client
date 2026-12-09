@@ -33,19 +33,24 @@ import {
 import { PERMISSIONS } from "./constants/permissions";
 import { SettingsProvider } from "./contexts/SettingsContext";
 // Eager: shell + auth + first-paint pages (load on every visit)
-import {
-  LoginPage,
-  RegisterPage,
-  DashboardPage,
-  ProfilePage,
-  SettingsPage,
-  SSOCompletePage,
-} from "./pages";
+// Import each page directly: the "./pages" barrel re-exports every admin page
+// and would pull them (and their heavy deps) into the initial bundle.
+import { LoginPage } from "./pages/LoginPage";
+import { RegisterPage } from "./pages/RegisterPage";
+import { DashboardPage } from "./pages/DashboardPage";
+import { ProfilePage } from "./pages/ProfilePage";
+import { SettingsPage } from "./pages/SettingsPage";
+import SSOCompletePage from "./pages/SSOCompletePage";
 import { CitizenAuthLayout } from "./components/layout/CitizenAuthLayout";
 import { CitizenLayout } from "./components/layout/CitizenLayout";
 import { CitizenVerifyPage } from "./pages/CitizenverifyPage";
 import { CitizenReportVerifyPage } from "./pages/CitizenReportVerifyPage";
-import { CitizenIncidentUpdatePage } from "./pages/CitizenIncidentUpdatePage";
+
+const CitizenIncidentUpdatePage = lazy(() =>
+  import("./pages/CitizenIncidentUpdatePage").then((m) => ({
+    default: m.CitizenIncidentUpdatePage,
+  })),
+);
 import { UserBootstrap } from "./components/common/UserBootstrap";
 import { ForgotPasswordPage } from "./pages/ForgetPasswordPage";
 import IncidentLister from "./components/incidents/IncidentLister";
