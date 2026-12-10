@@ -251,6 +251,7 @@ interface FormState {
   content: string;
   notes: string;
   street: string;
+  additional_location_details: string;
   latitude?: number;
   longitude?: number;
   description: string;
@@ -318,6 +319,7 @@ function NazahaIncidentForm({
     content: "",
     notes: "",
     street: "",
+    additional_location_details: "",
     description: "",
     comment: "",
     caller_identity_text: "",
@@ -876,6 +878,7 @@ function NazahaIncidentForm({
       ["content", t("nazaha.content")],
       ["notes", t("nazaha.notes")],
       ["street", t("nazaha.street")],
+      ["additional_location_details", t("nazaha.additionalLocationDetails")],
     ];
     for (const [field, label, workflowField = field] of nazahaRequired) {
       if (reporterLocked && field.startsWith("reporter_")) continue;
@@ -1125,6 +1128,7 @@ function NazahaIncidentForm({
       latitude: form.latitude,
       longitude: form.longitude,
       street: opt(form.street),
+      additional_location_details: opt(form.additional_location_details),
       description: opt(form.description),
       comment: opt(form.comment),
       caller_identity_text: opt(form.caller_identity_text),
@@ -1199,6 +1203,10 @@ function NazahaIncidentForm({
         content: shown("content", form.content.trim()),
         notes: shown("notes", form.notes.trim()),
         street: shown("street", form.street.trim()),
+        additional_location_details: shown(
+          "additional_location_details",
+          form.additional_location_details.trim(),
+        ),
       };
       const previousChanged =
         [...form.previous_report_ids].sort().join() !==
@@ -1504,6 +1512,7 @@ function NazahaIncidentForm({
       content: incident.content || "",
       notes: incident.notes || "",
       street: incident.street || "",
+      additional_location_details: incident.additional_location_details || "",
       latitude: incident.latitude ?? undefined,
       longitude: incident.longitude ?? undefined,
       description: incident.description || "",
@@ -1620,6 +1629,7 @@ function NazahaIncidentForm({
       content: data.content || "",
       notes: data.notes || "",
       street: data.street || "",
+      additional_location_details: data.additional_location_details || "",
       latitude: data.latitude ?? undefined,
       longitude: data.longitude ?? undefined,
       description: data.description || "",
@@ -2255,6 +2265,24 @@ function NazahaIncidentForm({
                     placeholder={t("nazaha.streetPlaceholder")}
                     error={errors.street}
                   />
+                )}
+                {isShown("additional_location_details") && (
+                  <div className="md:col-span-2">
+                    <Textarea
+                      label={t("nazaha.additionalLocationDetails")}
+                      required={isRequired("additional_location_details")}
+                      value={form.additional_location_details}
+                      onChange={(e) =>
+                        setField("additional_location_details", e.target.value)
+                      }
+                      placeholder={t(
+                        "nazaha.additionalLocationDetailsPlaceholder",
+                      )}
+                      rows={3}
+                      maxLength={2000}
+                      error={errors.additional_location_details}
+                    />
+                  </div>
                 )}
                 {isShown("geolocation") && (
                   <div className="md:col-span-2">

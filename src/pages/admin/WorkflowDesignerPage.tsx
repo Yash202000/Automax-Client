@@ -358,6 +358,7 @@ const nazahaFormFields: BaseFormFieldType[] = (
     ["content", "nazaha.content"],
     ["notes", "nazaha.notes"],
     ["street", "nazaha.street"],
+    ["additional_location_details", "nazaha.additionalLocationDetails"],
   ] as [IncidentFormField, string][]
 ).map(([field, labelKey]) => ({
   field,

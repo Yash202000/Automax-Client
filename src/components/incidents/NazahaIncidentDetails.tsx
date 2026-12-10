@@ -101,7 +101,8 @@ export const NazahaIncidentDetails: React.FC<{ incident: Incident }> = ({
     incident.concerned_authority ||
     incident.linked_incident ||
     incident.previous_reports?.length ||
-    incident.street,
+    incident.street ||
+    incident.additional_location_details,
   );
   // Name, phone and email are already shown elsewhere on the page.
   const hasReporterInfo = Boolean(
@@ -148,6 +149,11 @@ export const NazahaIncidentDetails: React.FC<{ incident: Incident }> = ({
             />
             <Field label={t("nazaha.city")} value={incident.city} />
             <Field label={t("nazaha.street")} value={incident.street} />
+            <Field
+              label={t("nazaha.additionalLocationDetails")}
+              value={incident.additional_location_details}
+              wide
+            />
           </div>
         </div>
       )}

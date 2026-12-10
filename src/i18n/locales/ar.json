@@ -6126,7 +6126,8 @@
       "reporter_gender": "جنس المبلغ",
       "content": "الوصف الكامل للبلاغ",
       "notes": "ملاحظات إضافية",
-      "street": "شارع موقع المبلغ"
+      "street": "منطقة موقع المبلغ",
+      "additional_location_details": "موقع المبلغ الذي يدخله الموظف عند تعذر تحديده تلقائياً"
     },
     "createTitle": "إنشاء بلاغ",
     "createSubtitle": "أدخل بيانات البلاغ. يُنشأ رقم البلاغ تلقائياً عند الحفظ.",
@@ -6195,8 +6196,10 @@
     "cityFromLocation": "المواقع التابعة لموقع البلاغ",
     "selectCity": "اختر المدينة...",
     "selectReportLocationFirst": "اختر موقع البلاغ أولاً",
-    "street": "الشارع",
-    "streetPlaceholder": "اكتب الشارع",
+    "street": "المنطقة",
+    "streetPlaceholder": "اكتب المنطقة",
+    "additionalLocationDetails": "تفاصيل إضافية عن الموقع",
+    "additionalLocationDetailsPlaceholder": "اكتب تفاصيل إضافية عن الموقع",
     "map": "الخريطة التفاعلية",
     "createReport": "إنشاء بلاغ",
     "discardTitle": "تجاهل التغييرات؟",
