@@ -82,9 +82,9 @@ export function ActivityTab({
                   <ChevronRight className="h-3 w-3 rtl:-rotate-180" />
                 )}
               </div>
-              <div className="bg-[hsl(var(--muted)/0.6)] border border-[hsl(var(--border))] rounded-xl p-4 transition-all hover:border-[hsl(var(--border))]">
+              <div className="min-w-0 bg-[hsl(var(--muted)/0.6)] border border-[hsl(var(--border))] rounded-xl p-4 transition-all hover:border-[hsl(var(--border))]">
                 <div className="flex flex-wrap items-baseline justify-between gap-2 mb-2.5">
-                  <div className="min-w-0 flex-1 wrap-break-word">
+                  <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                     <bdi className="text-sm font-bold text-[hsl(var(--foreground))]">
                       {transitionName}
                     </bdi>{" "}
@@ -149,7 +149,7 @@ export function ActivityTab({
                             </div>
                           ) : null}
                         </div>
-                        <p className="text-xs italic text-[hsl(var(--muted-foreground))]">
+                        <p className="text-xs italic text-[hsl(var(--muted-foreground))] [overflow-wrap:anywhere]">
                           &quot;
                           <RenderWithIncidentMentions
                             text={h.feedbacks.comment}
@@ -159,7 +159,7 @@ export function ActivityTab({
                       </>
                     ) : null}
                     {h.comment ? (
-                      <p className="text-xs text-[hsl(var(--muted-foreground))] leading-relaxed font-mono">
+                      <p className="text-xs text-[hsl(var(--muted-foreground))] leading-relaxed font-mono [overflow-wrap:anywhere]">
                         <RenderWithIncidentMentions text={h.comment} />
                       </p>
                     ) : null}
