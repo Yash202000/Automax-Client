@@ -35,9 +35,9 @@ import { useAuthStore } from "../../stores/authStore";
 import MultiSelect from "../ui/MultiSelect";
 import Select from "../ui/SelectInput";
 import { toast } from "sonner";
-import TargetPicker from "../escalation/TargetPicker";
-import type { TargetEntry } from "../escalation/TargetPicker";
-import { toTargetRequests, fromBackendTarget } from "../escalation/targetUtils";
+import TargetPicker from "./TargetPicker";
+import type { TargetEntry } from "./TargetPicker";
+import { toTargetRequests, fromBackendTarget } from "./targetUtils";
 
 interface CreateEscalationProps {
   isOpen: boolean;
