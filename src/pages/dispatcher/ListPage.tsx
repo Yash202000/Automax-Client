@@ -17,6 +17,8 @@ import { cn } from "@/lib/utils";
 import { isAxiosError } from "axios";
 import {
   INCIDENT_DRAG_TYPE,
+  pinHtml,
+  pinSize,
   type IncidentMapMarker,
 } from "../../components/dispatcher/incidentMap.types";
 import {
@@ -59,6 +61,36 @@ const PRIORITY_BADGE: Record<number, string> = {
 };
 
 type Tab = "waiting" | "dispatched";
+
+/**
+ * When dragging a ticket onto the map, the browser's default drag ghost is a
+ * full-width snapshot of the ticket card. That ghost is too wide to aim
+ * precisely at a fire-station pin, so a click sometimes lands on the wrong
+ * station. We replace it with a small yellow pin (same shape as an incident
+ * marker on the map) so the user can see which station they're over.
+ *
+ * The pin DOM has to be in the live document for `setDragImage` to render
+ * it, so we position it off-screen and reuse the same element for every
+ * drag. The anchor is at the pin's tip (bottom-center) so the hotspot
+ * matches what the eye expects.
+ */
+const DRAG_PIN_COLOR = "#f59e0b"; // amber-500, matches the "waiting" pin colour
+const DRAG_PIN_KIND = "incident" as const;
+
+let dragGhostEl: HTMLDivElement | null = null;
+function getDragGhost(): HTMLDivElement {
+  if (dragGhostEl) return dragGhostEl;
+  const el = document.createElement("div");
+  el.innerHTML = pinHtml(DRAG_PIN_KIND, DRAG_PIN_COLOR, false);
+  // Off-screen but still laid out, so the browser can rasterise it.
+  el.style.position = "fixed";
+  el.style.top = "-1000px";
+  el.style.left = "-1000px";
+  el.style.pointerEvents = "none";
+  document.body.appendChild(el);
+  dragGhostEl = el;
+  return el;
+}
 
 /**
  * Dispatcher view: status tabs, a searchable incident list and a clustered
@@ -427,6 +459,12 @@ export function DispatcherListPage() {
                   e.dataTransfer.setData(INCIDENT_DRAG_TYPE, i.id);
                   e.dataTransfer.setData("text/plain", i.number);
                   e.dataTransfer.effectAllowed = "move";
+                  // Replace the browser's default card-sized drag ghost with
+                  // a small yellow pin, so the hotspot is a precise tip and
+                  // the user can tell which fire station they're over.
+                  const ghost = getDragGhost();
+                  const { w, h } = pinSize(DRAG_PIN_KIND, false);
+                  e.dataTransfer.setDragImage(ghost, w / 2, h);
                 }}
                 className="cursor-grab active:cursor-grabbing"
               >

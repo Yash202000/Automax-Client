@@ -1315,7 +1315,20 @@ export const IncidentsPage: React.FC = () => {
                         )}
                         {isColumnVisible("assignee") && (
                           <td className="px-6 py-4">
-                            {incident.assignee ? (
+                            {(
+                              searchParams.get("status") || ""
+                            ).toLowerCase() === "dispatched" ? (
+                              incident.driver_name ? (
+                                <span className="text-sm text-[hsl(var(--foreground))]">
+                                  {incident.driver_name}
+                                </span>
+                              ) : (
+                                <span className="text-sm text-[hsl(var(--muted-foreground))] flex items-center gap-1">
+                                  <User className="w-4 h-4" />
+                                  {t("common.unassigned")}
+                                </span>
+                              )
+                            ) : incident.assignee ? (
                               <div className="flex items-center gap-2">
                                 {incident.assignee.avatar ? (
                                   <img
