@@ -550,7 +550,8 @@
       "callId": "Call ID",
       "callDate": "Call date",
       "duration": "Duration",
-      "notAvailable": "Recording not available"
+      "notAvailable": "Recording not available",
+      "processing": "Recording is being processed…"
     },
     "nearby": {
       "button": "Nearby Incidents",
