@@ -6302,5 +6302,25 @@
     "retentionNote_many": "تُحذف المسودات غير المحدثة منذ {{count}} يوماً تلقائياً.",
     "retentionNote_other": "تُحذف المسودات غير المحدثة منذ {{count}} يوم تلقائياً.",
     "draftsLower": "مسودة"
+  },
+  "dataTable": {
+    "views": "طرق العرض",
+    "savedViews": "طرق العرض المحفوظة",
+    "noSavedViews": "لا توجد طرق عرض محفوظة بعد",
+    "viewNamePlaceholder": "اسم طريقة العرض",
+    "viewSaved": "تم حفظ طريقة العرض",
+    "deleteViewConfirm": "حذف طريقة العرض \"{{name}}\"؟",
+    "exportCsv": "CSV (.csv)",
+    "exportXlsx": "Excel (.xlsx)",
+    "exportSelected": "تصدير ({{count}})",
+    "exportFailed": "فشل التصدير",
+    "selectedCount": "{{count}} محدد",
+    "clearSelection": "إلغاء التحديد",
+    "selectPage": "تحديد كل الصفوف في هذه الصفحة",
+    "selectRow": "تحديد الصف",
+    "emptyTitle": "لا توجد سجلات",
+    "showingRange": "عرض {{from}}–{{to}} من {{total}}",
+    "rowsPerPage": "عدد الصفوف في الصفحة",
+    "expandRow": "عرض التفاصيل"
   }
 }

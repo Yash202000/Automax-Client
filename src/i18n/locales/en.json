@@ -6281,5 +6281,25 @@
     "retentionNote_one": "Drafts not updated for {{count}} day are removed automatically.",
     "retentionNote_other": "Drafts not updated for {{count}} days are removed automatically.",
     "draftsLower": "drafts"
+  },
+  "dataTable": {
+    "views": "Views",
+    "savedViews": "Saved views",
+    "noSavedViews": "No saved views yet",
+    "viewNamePlaceholder": "Name this view",
+    "viewSaved": "View saved",
+    "deleteViewConfirm": "Delete the view \"{{name}}\"?",
+    "exportCsv": "CSV (.csv)",
+    "exportXlsx": "Excel (.xlsx)",
+    "exportSelected": "Export ({{count}})",
+    "exportFailed": "Export failed",
+    "selectedCount": "{{count}} selected",
+    "clearSelection": "Clear selection",
+    "selectPage": "Select all rows on this page",
+    "selectRow": "Select row",
+    "emptyTitle": "No records found",
+    "showingRange": "Showing {{from}}–{{to}} of {{total}}",
+    "rowsPerPage": "Rows per page",
+    "expandRow": "Show details"
   }
 }
