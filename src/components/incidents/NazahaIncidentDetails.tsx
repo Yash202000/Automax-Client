@@ -151,7 +151,6 @@ export const NazahaIncidentDetails: React.FC<{ incident: Incident }> = ({
                   : undefined
               }
             />
-            <Field label={t("nazaha.city")} value={incident.city} />
             <Field label={t("nazaha.street")} value={incident.street} />
             <Field
               label={t("nazaha.additionalLocationDetails")}

@@ -4348,7 +4348,9 @@ export const IncidentDetailPage: React.FC = () => {
                 {incident.location && (
                   <div>
                     <label className="text-xs font-medium text-[hsl(var(--muted-foreground))] uppercase tracking-wider">
-                      {t("incidents.location")}
+                      {isNazahaClient
+                        ? t("nazaha.processingBranch")
+                        : t("incidents.location")}
                     </label>
                     <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-sm text-[hsl(var(--foreground))]">
                       <MapPin className="w-3.5 h-3.5 text-[hsl(var(--muted-foreground))] shrink-0" />
