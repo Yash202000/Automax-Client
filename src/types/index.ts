@@ -19,6 +19,8 @@ export interface User {
   nationality?: LookupValue;
   gender?: string;
   address?: string;
+  work_address?: string;
+  home_phone?: string;
   email: string;
   username: string;
   first_name: string;
@@ -822,10 +824,13 @@ export type IncidentFormField =
   | "reporter_nationality"
   | "reporter_national_id"
   | "reporter_address"
+  | "reporter_work_address"
+  | "reporter_home_phone"
   | "reporter_gender"
   | "content"
   | "notes"
   | "street"
+  | "additional_location_details"
   | `lookup:${string}`; // Dynamic lookup category required fields
 
 // Workflow types
@@ -1279,6 +1284,7 @@ export interface Incident {
   content?: string;
   notes?: string;
   street?: string;
+  additional_location_details?: string;
   concerned_authority?: LookupValue;
   linked_incident?: { id: string; incident_number: string };
   previous_reports?: { id: string; incident_number: string }[];
@@ -1522,9 +1528,12 @@ export interface IncidentCreateRequest {
   reporter_national_id?: string;
   reporter_gender?: string;
   reporter_address?: string;
+  reporter_work_address?: string;
+  reporter_home_phone?: string;
   content?: string;
   notes?: string;
   street?: string;
+  additional_location_details?: string;
   /** Publishes this draft: the incident is created as usual and the draft removed. */
   draft_id?: string;
 }
@@ -1561,10 +1570,13 @@ export interface IncidentUpdateRequest {
   content?: string;
   notes?: string;
   street?: string;
+  additional_location_details?: string;
   reporter_national_id?: string;
   reporter_nationality_id?: string;
   reporter_gender?: string;
   reporter_address?: string;
+  reporter_work_address?: string;
+  reporter_home_phone?: string;
 }
 
 export interface IncidentTransitionRequest {

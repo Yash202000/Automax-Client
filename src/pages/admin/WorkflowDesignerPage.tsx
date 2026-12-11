@@ -354,10 +354,13 @@ const nazahaFormFields: BaseFormFieldType[] = (
     ["reporter_national_id", "nazaha.nationalId"],
     ["reporter_mobile", "nazaha.mobile"],
     ["reporter_address", "nazaha.reporterAddress"],
+    ["reporter_work_address", "nazaha.workAddress"],
+    ["reporter_home_phone", "nazaha.homePhone"],
     ["reporter_gender", "nazaha.gender"],
     ["content", "nazaha.content"],
     ["notes", "nazaha.notes"],
     ["street", "nazaha.street"],
+    ["additional_location_details", "nazaha.additionalLocationDetails"],
   ] as [IncidentFormField, string][]
 ).map(([field, labelKey]) => ({
   field,
