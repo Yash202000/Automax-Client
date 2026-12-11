@@ -99,8 +99,10 @@ const toSettingsForm = (data?: Settings) => ({
   time_format: data?.time_format || "",
   default_language: data?.default_language || "",
   show_evaluate_button: data?.show_evaluate_button ?? false,
-  error_log_retention_value: 12,
-  error_log_retention_unit: "months" as "days" | "months",
+  error_log_retention_value: data?.error_log_retention_value ?? 12,
+  error_log_retention_unit: (data?.error_log_retention_unit ?? "months") as
+    | "days"
+    | "months",
   auth_setting: {
     totp_enabled: data?.auth_setting?.totp_enabled ?? false,
     show_forgot_password: data?.auth_setting?.show_forgot_password ?? true,
