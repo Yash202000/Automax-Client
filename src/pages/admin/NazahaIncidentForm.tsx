@@ -92,7 +92,6 @@ import {
 } from "@/components/incidents/drafts";
 import { useImageValidation } from "@/hooks/useImageValidation";
 import { generateRecordTitle } from "@/utils/generateLocalizedTitle";
-import { getLocalizedName } from "@/lib/utils";
 import { cn } from "@/lib/utils";
 import {
   getPhoneCountryName,
@@ -136,8 +135,7 @@ function findPath<T extends TreeNode>(nodes: T[], id: string): T[] {
   return [];
 }
 
-// Report Location lists parent locations (and top-level ones); their children
-// are the City options.
+// The processing branch list: top-level locations and locations with children.
 function parentLocations(nodes: Location[], isRoot = true): Location[] {
   return nodes
     .filter((n) => isRoot || (n.children?.length ?? 0) > 0)
@@ -239,8 +237,7 @@ interface FormState {
   previous_report_ids: string[];
   linked_incident_number: string;
   classification_id: string;
-  // location_id is what gets saved: the city if chosen, else the report location.
-  report_location_id: string;
+  // The branch, or the city of an older report.
   location_id: string;
   concerned_authority_id: string;
   cooperation_status: "" | "cooperative" | "uncooperative";
@@ -257,6 +254,9 @@ interface FormState {
   notes: string;
   street: string;
   additional_location_details: string;
+  report_region: string;
+  report_city: string;
+  report_address: string;
   latitude?: number;
   longitude?: number;
   description: string;
@@ -310,7 +310,6 @@ function NazahaIncidentForm({
     previous_report_ids: [],
     linked_incident_number: "",
     classification_id: "",
-    report_location_id: "",
     location_id: "",
     concerned_authority_id: "",
     cooperation_status: "",
@@ -327,6 +326,9 @@ function NazahaIncidentForm({
     notes: "",
     street: "",
     additional_location_details: "",
+    report_region: "",
+    report_city: "",
+    report_address: "",
     description: "",
     comment: "",
     caller_identity_text: "",
@@ -496,6 +498,11 @@ function NazahaIncidentForm({
       ),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [lookupCategoriesData?.data, selectedWorkflow],
+  );
+  // Priority is shown in the Processing section, the other lookups at the bottom.
+  const priorityLookup = lookupCategories.find((c) => c.code === "PRIORITY");
+  const otherLookupCategories = lookupCategories.filter(
+    (c) => c.code !== "PRIORITY",
   );
 
   // Workflows that fit the selected classification and location (all when none fit).
@@ -755,21 +762,18 @@ function NazahaIncidentForm({
     [locations, form.location_id],
   );
   const selectedLocation = locationPath[locationPath.length - 1];
-  const reportLocationOptions = useMemo(
-    () => parentLocations(locations),
-    [locations],
-  );
-  const reportLocationNode = useMemo(
-    () =>
-      form.report_location_id
-        ? findPath<Location>(locations, form.report_location_id).pop()
-        : undefined,
-    [locations, form.report_location_id],
-  );
-  // City options: the children of the report location.
-  const cityOptions = reportLocationNode?.children ?? [];
+  const branchOptions = useMemo(() => parentLocations(locations), [locations]);
+  // The branch a location belongs to: itself when it is listed, else its parent.
+  const branchOf = (id: string) => {
+    const path = findPath<Location>(locations, id);
+    const node = path[path.length - 1];
+    if (!node || path.length === 1 || node.children?.length) return id;
+    return path[path.length - 2].id;
+  };
+  const branchId = form.location_id ? branchOf(form.location_id) : "";
+  // Older reports may be saved on a city under the branch.
   const cityNode =
-    form.location_id && form.location_id !== form.report_location_id
+    form.location_id && form.location_id !== branchId
       ? selectedLocation
       : undefined;
 
@@ -871,9 +875,7 @@ function NazahaIncidentForm({
 
     // Always required
     need("classification_id", t("nazaha.classification"));
-    need("location_id", t("nazaha.reportLocation"));
-    if (form.report_location_id && cityOptions.length > 0)
-      requireField("city", t("nazaha.city"), !!cityNode);
+    need("location_id", t("nazaha.processingBranch"));
     // Nazaha fields the workflow can require: [form field, label, workflow field]
     const nazahaRequired: [keyof FormState, string, string?][] = [
       ["caller_number", t("nazaha.callerNumber"), "reporter_phone"],
@@ -890,6 +892,9 @@ function NazahaIncidentForm({
       ["notes", t("nazaha.notes")],
       ["street", t("nazaha.street")],
       ["additional_location_details", t("nazaha.additionalLocationDetails")],
+      ["report_region", t("nazaha.reportRegion")],
+      ["report_city", t("nazaha.reportCity")],
+      ["report_address", t("nazaha.reportAddress")],
     ];
     for (const [field, label, workflowField = field] of nazahaRequired) {
       if (reporterLocked && field.startsWith("reporter_")) continue;
@@ -1147,6 +1152,9 @@ function NazahaIncidentForm({
       longitude: form.longitude,
       street: opt(form.street),
       additional_location_details: opt(form.additional_location_details),
+      report_region: opt(form.report_region),
+      report_city: opt(form.report_city),
+      report_address: opt(form.report_address),
       description: opt(form.description),
       comment: opt(form.comment),
       caller_identity_text: opt(form.caller_identity_text),
@@ -1225,6 +1233,9 @@ function NazahaIncidentForm({
           "additional_location_details",
           form.additional_location_details.trim(),
         ),
+        report_region: shown("report_region", form.report_region.trim()),
+        report_city: shown("report_city", form.report_city.trim()),
+        report_address: shown("report_address", form.report_address.trim()),
       };
       const previousChanged =
         [...form.previous_report_ids].sort().join() !==
@@ -1340,35 +1351,12 @@ function NazahaIncidentForm({
     (window.APP_CONFIG?.DISABLE_AUTO_LOCATION_RETRIEVAL ??
       import.meta.env.VITE_DISABLE_AUTO_LOCATION_RETRIEVAL) !== "true";
 
-  // Edit: split the saved location into report location and city.
-  useEffect(() => {
-    if (form.report_location_id || !form.location_id || !locations.length)
-      return;
-    setForm((prev) => ({ ...prev, ...splitLocation(prev.location_id) }));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [locations, form.location_id, form.report_location_id]);
-
-  // Picking a report location clears the city.
-  const onReportLocationSelect = (id: string) => {
-    setForm((prev) => ({ ...prev, report_location_id: id, location_id: id }));
+  // Picking a branch replaces any city of an older report.
+  const onBranchSelect = (id: string) => {
+    setForm((prev) => ({ ...prev, location_id: id }));
     setIsDirty(true);
     if (errors.location_id) setErrors((prev) => ({ ...prev, location_id: "" }));
     void moveMapToLocation(id);
-  };
-
-  const onCitySelect = (id: string) => {
-    const locationId = id || form.report_location_id;
-    setForm((prev) => ({ ...prev, location_id: locationId }));
-    setIsDirty(true);
-    if (errors.city) setErrors((prev) => ({ ...prev, city: "" }));
-    void moveMapToLocation(locationId);
-  };
-
-  // A location → report location (its parent) and city (itself).
-  const splitLocation = (id: string) => {
-    const path = findPath<Location>(locations, id);
-    const report = path.length >= 2 ? path[path.length - 2] : path[0];
-    return { report_location_id: report?.id || id, location_id: id };
   };
 
   const moveMapToLocation = async (id: string) => {
@@ -1485,8 +1473,8 @@ function NazahaIncidentForm({
       const id = await matchLocation(location);
       if (id) {
         selectingLocationRef.current = id;
-        setForm((prev) => ({ ...prev, ...splitLocation(id) }));
-        setErrors((prev) => ({ ...prev, location_id: "", city: "" }));
+        setForm((prev) => ({ ...prev, location_id: branchOf(id) }));
+        setErrors((prev) => ({ ...prev, location_id: "" }));
       }
     } catch {
       toast.error(
@@ -1533,6 +1521,9 @@ function NazahaIncidentForm({
       notes: incident.notes || "",
       street: incident.street || "",
       additional_location_details: incident.additional_location_details || "",
+      report_region: incident.report_region || "",
+      report_city: incident.report_city || "",
+      report_address: incident.report_address || "",
       latitude: incident.latitude ?? undefined,
       longitude: incident.longitude ?? undefined,
       description: incident.description || "",
@@ -1636,8 +1627,6 @@ function NazahaIncidentForm({
       previous_report_ids: data.previous_report_ids || [],
       linked_incident_number: data.linked_incident_number || "",
       classification_id: data.classification_id || "",
-      // The city split (report location / city) is derived from location_id.
-      report_location_id: "",
       location_id: data.location_id || "",
       concerned_authority_id: data.concerned_authority_id || "",
       cooperation_status: data.cooperation_status || "",
@@ -1654,6 +1643,9 @@ function NazahaIncidentForm({
       notes: data.notes || "",
       street: data.street || "",
       additional_location_details: data.additional_location_details || "",
+      report_region: data.report_region || "",
+      report_city: data.report_city || "",
+      report_address: data.report_address || "",
       latitude: data.latitude ?? undefined,
       longitude: data.longitude ?? undefined,
       description: data.description || "",
@@ -1885,14 +1877,14 @@ function NazahaIncidentForm({
                   emptyMessage={t("incidents.noClassifications")}
                 />
                 <TreeSelect
-                  label={t("nazaha.reportLocation")}
-                  data={reportLocationOptions as unknown as TreeSelectNode[]}
-                  value={form.report_location_id}
-                  onChange={onReportLocationSelect}
+                  label={t("nazaha.processingBranch")}
+                  data={branchOptions as unknown as TreeSelectNode[]}
+                  value={branchId}
+                  onChange={onBranchSelect}
                   placeholder={
                     isMatchingLocation
                       ? t("incidents.matchingLocation", "Matching location...")
-                      : t("nazaha.selectReportLocation")
+                      : t("nazaha.selectProcessingBranch")
                   }
                   required
                   error={errors.location_id}
@@ -1930,26 +1922,21 @@ function NazahaIncidentForm({
                     error={errors.concerned_authority_id}
                   />
                 )}
-                <Select
-                  label={t("nazaha.reportCity")}
-                  value={cityNode?.id || ""}
-                  onChange={(e) => onCitySelect(e.target.value)}
-                  options={[
-                    {
-                      value: "",
-                      label: form.report_location_id
-                        ? t("nazaha.selectCity")
-                        : t("nazaha.selectReportLocationFirst"),
-                    },
-                    ...cityOptions.map((l) => ({
-                      value: l.id,
-                      label: getLocalizedName(l),
-                    })),
-                  ]}
-                  disabled={cityOptions.length === 0}
-                  required={cityOptions.length > 0}
-                  error={errors.city}
-                />
+                {priorityLookup && (
+                  <DynamicLookupField
+                    category={priorityLookup}
+                    value={lookupValues[priorityLookup.id]}
+                    onChange={(categoryId, value) => {
+                      setLookupValues((prev) => ({
+                        ...prev,
+                        [categoryId]: value,
+                      }));
+                      setIsDirty(true);
+                    }}
+                    required={isRequired(`lookup:${priorityLookup.code}`)}
+                    error={errors[`lookup:${priorityLookup.code}`]}
+                  />
+                )}
               </div>
               {isShown("attachments") && (
                 <div className="mt-4 space-y-3">
@@ -2292,25 +2279,7 @@ function NazahaIncidentForm({
             <Card className="p-6">
               {sectionTitle(6, "reporterLocation")}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <Select
-                  label={t("nazaha.city")}
-                  value={cityNode?.id || ""}
-                  onChange={(e) => onCitySelect(e.target.value)}
-                  options={[
-                    {
-                      value: "",
-                      label: form.report_location_id
-                        ? t("nazaha.selectCity")
-                        : t("nazaha.selectReportLocationFirst"),
-                    },
-                    ...cityOptions.map((l) => ({
-                      value: l.id,
-                      label: getLocalizedName(l),
-                    })),
-                  ]}
-                  disabled
-                  hint={t("nazaha.cityFromLocation")}
-                />
+                <Input label={t("nazaha.city")} value="" disabled />
                 {isShown("street") && (
                   <Input
                     label={t("nazaha.street")}
@@ -2363,8 +2332,58 @@ function NazahaIncidentForm({
               </div>
             </Card>
 
+            {(isShown("report_region") ||
+              isShown("report_city") ||
+              isShown("report_address")) && (
+              <Card className="p-6">
+                {sectionTitle(7, "reportLocation")}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {isShown("report_region") && (
+                    <Input
+                      label={t("nazaha.reportRegion")}
+                      required={isRequired("report_region")}
+                      value={form.report_region}
+                      onChange={(e) =>
+                        setField("report_region", e.target.value)
+                      }
+                      placeholder={t("nazaha.reportRegionPlaceholder")}
+                      maxLength={255}
+                      error={errors.report_region}
+                    />
+                  )}
+                  {isShown("report_city") && (
+                    <Input
+                      label={t("nazaha.reportCity")}
+                      required={isRequired("report_city")}
+                      value={form.report_city}
+                      onChange={(e) => setField("report_city", e.target.value)}
+                      placeholder={t("nazaha.reportCityPlaceholder")}
+                      maxLength={100}
+                      error={errors.report_city}
+                    />
+                  )}
+                  {isShown("report_address") && (
+                    <div className="md:col-span-2">
+                      <Textarea
+                        label={t("nazaha.reportAddress")}
+                        required={isRequired("report_address")}
+                        value={form.report_address}
+                        onChange={(e) =>
+                          setField("report_address", e.target.value)
+                        }
+                        placeholder={t("nazaha.reportAddressPlaceholder")}
+                        rows={3}
+                        maxLength={500}
+                        error={errors.report_address}
+                      />
+                    </div>
+                  )}
+                </div>
+              </Card>
+            )}
+
             {/* Other fields the workflow lists */}
-            {(lookupCategories.length > 0 ||
+            {(otherLookupCategories.length > 0 ||
               isShown("description") ||
               isShown("caller_identity_text") ||
               (!isEdit && isShown("comment"))) && (
@@ -2373,7 +2392,7 @@ function NazahaIncidentForm({
                   {t("incidents.additionalDetails")}
                 </h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {lookupCategories.map((category) => (
+                  {otherLookupCategories.map((category) => (
                     <DynamicLookupField
                       key={category.id}
                       category={category}

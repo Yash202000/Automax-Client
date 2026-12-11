@@ -432,11 +432,14 @@ export const IncidentFilters: React.FC<IncidentFiltersProps> = ({
     });
   }
   if (filter.location_ids && filter.location_ids.length > 0) {
+    const locationLabel = isNazahaClient
+      ? t("nazaha.processingBranch")
+      : t("common.location", "Location");
     const label =
       filter.location_ids.length === 1
         ? findTreeNodeName(locationsData?.data || [], filter.location_ids[0]) ||
-          t("common.location", "Location")
-        : `${t("common.location", "Location")} (${filter.location_ids.length})`;
+          locationLabel
+        : `${locationLabel} (${filter.location_ids.length})`;
     filterBadges.push({
       key: "location_ids",
       label,
@@ -867,8 +870,16 @@ export const IncidentFilters: React.FC<IncidentFiltersProps> = ({
             onSelectionChange={(ids) =>
               onFilterChange("location_ids", ids.length ? ids : undefined)
             }
-            label={t("common.location")}
-            placeholder={t("common.allLocations")}
+            label={
+              isNazahaClient
+                ? t("nazaha.processingBranch")
+                : t("common.location")
+            }
+            placeholder={
+              isNazahaClient
+                ? t("nazaha.allProcessingBranches")
+                : t("common.allLocations")
+            }
             leafOnly={false}
           />
           <div>
