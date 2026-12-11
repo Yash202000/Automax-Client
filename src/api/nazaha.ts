@@ -21,6 +21,8 @@ export interface ReporterDetails {
   reporter_nationality?: LookupValue;
   reporter_gender: string;
   reporter_address: string;
+  reporter_work_address: string;
+  reporter_home_phone: string;
 }
 
 export const nazahaApi = {

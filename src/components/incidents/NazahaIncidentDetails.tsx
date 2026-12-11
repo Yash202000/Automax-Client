@@ -87,6 +87,8 @@ export const NazahaIncidentDetails: React.FC<{ incident: Incident }> = ({
         reporter_nationality: contact?.nationality,
         reporter_gender: contact?.gender,
         reporter_address: contact?.address,
+        reporter_work_address: contact?.work_address,
+        reporter_home_phone: contact?.home_phone,
       };
   // Skip placeholder national IDs.
   const nationalId = /^[12]\d{9}$/.test(reporter.reporter_national_id || "")
@@ -110,7 +112,9 @@ export const NazahaIncidentDetails: React.FC<{ incident: Incident }> = ({
     nationalId ||
     contact?.nationality_id ||
     contact?.gender ||
-    contact?.address,
+    contact?.address ||
+    contact?.work_address ||
+    contact?.home_phone,
   );
   if (!hasReportInfo && !hasReporterInfo) return null;
 
@@ -230,8 +234,21 @@ export const NazahaIncidentDetails: React.FC<{ incident: Incident }> = ({
                 }
               />
               <Field
+                label={t("nazaha.homePhone")}
+                value={
+                  reporter.reporter_home_phone && (
+                    <span dir="ltr">{reporter.reporter_home_phone}</span>
+                  )
+                }
+              />
+              <Field
                 label={t("nazaha.reporterAddress")}
                 value={reporter.reporter_address}
+                wide
+              />
+              <Field
+                label={t("nazaha.workAddress")}
+                value={reporter.reporter_work_address}
                 wide
               />
             </div>

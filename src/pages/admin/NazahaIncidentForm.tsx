@@ -212,6 +212,8 @@ function reporterFromContact(contact?: User) {
     reporter_nationality: contact?.nationality_id || "",
     reporter_gender: contact?.gender || "",
     reporter_address: contact?.address || "",
+    reporter_work_address: contact?.work_address || "",
+    reporter_home_phone: contact?.home_phone || "",
   };
 }
 
@@ -226,6 +228,7 @@ function toLocalInput(iso: string): string {
 const NATIONAL_ID_PATTERN = /^[12]\d{9}$/;
 // Caller number: digits only, with an optional leading "+".
 const CALLER_NUMBER_PATTERN = /^\+?\d{3,20}$/;
+const HOME_PHONE_PATTERN = /^\+?\d{7,15}$/;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 interface FormState {
@@ -246,6 +249,8 @@ interface FormState {
   reporter_national_id: string;
   reporter_phone: string;
   reporter_address: string;
+  reporter_work_address: string;
+  reporter_home_phone: string;
   reporter_email: string;
   reporter_gender: string;
   content: string;
@@ -314,6 +319,8 @@ function NazahaIncidentForm({
     reporter_national_id: "",
     reporter_phone: "",
     reporter_address: "",
+    reporter_work_address: "",
+    reporter_home_phone: "",
     reporter_email: "",
     reporter_gender: "",
     content: "",
@@ -473,6 +480,8 @@ function NazahaIncidentForm({
     "reporter_national_id",
     "reporter_mobile",
     "reporter_address",
+    "reporter_work_address",
+    "reporter_home_phone",
     "reporter_email",
     "reporter_gender",
   ];
@@ -874,6 +883,8 @@ function NazahaIncidentForm({
       ["reporter_nationality", t("nazaha.nationality")],
       ["reporter_national_id", t("nazaha.nationalId")],
       ["reporter_address", t("nazaha.reporterAddress")],
+      ["reporter_work_address", t("nazaha.workAddress")],
+      ["reporter_home_phone", t("nazaha.homePhone")],
       ["reporter_gender", t("nazaha.gender")],
       ["content", t("nazaha.content")],
       ["notes", t("nazaha.notes")],
@@ -946,6 +957,11 @@ function NazahaIncidentForm({
     // Formats
     if (form.caller_number && !CALLER_NUMBER_PATTERN.test(form.caller_number))
       e.caller_number = t("nazaha.callerNumberInvalid");
+    if (
+      form.reporter_home_phone &&
+      !HOME_PHONE_PATTERN.test(form.reporter_home_phone)
+    )
+      e.reporter_home_phone = t("nazaha.homePhoneInvalid");
     if (
       form.reporter_national_id &&
       !NATIONAL_ID_PATTERN.test(form.reporter_national_id)
@@ -1120,6 +1136,8 @@ function NazahaIncidentForm({
       reporter_national_id: form.reporter_national_id.trim(),
       reporter_phone: opt(normalizePhoneNumber(form.reporter_phone)),
       reporter_address: form.reporter_address.trim(),
+      reporter_work_address: opt(form.reporter_work_address),
+      reporter_home_phone: opt(form.reporter_home_phone),
       reporter_email: opt(form.reporter_email),
       reporter_gender: form.reporter_gender,
       content: form.content.trim(),
@@ -1224,6 +1242,8 @@ function NazahaIncidentForm({
           reporter_nationality: form.reporter_nationality,
           reporter_gender: form.reporter_gender,
           reporter_address: form.reporter_address.trim(),
+          reporter_work_address: form.reporter_work_address.trim(),
+          reporter_home_phone: form.reporter_home_phone.trim(),
         };
         for (const [field, value] of Object.entries(reporterValues)) {
           // The mobile's workflow field is "reporter_mobile".
@@ -1557,6 +1577,8 @@ function NazahaIncidentForm({
           reporter_nationality: d.reporter_nationality?.id || "",
           reporter_gender: d.reporter_gender || "",
           reporter_address: d.reporter_address || "",
+          reporter_work_address: d.reporter_work_address || "",
+          reporter_home_phone: d.reporter_home_phone || "",
         };
         initialReporterRef.current = reporter;
         setForm((prev) => ({ ...prev, ...reporter }));
@@ -1624,6 +1646,8 @@ function NazahaIncidentForm({
       reporter_national_id: data.reporter_national_id || "",
       reporter_phone: data.reporter_phone || "",
       reporter_address: data.reporter_address || "",
+      reporter_work_address: data.reporter_work_address || "",
+      reporter_home_phone: data.reporter_home_phone || "",
       reporter_email: data.reporter_email || "",
       reporter_gender: data.reporter_gender || "",
       content: data.content || "",
@@ -2148,6 +2172,37 @@ function NazahaIncidentForm({
                         placeholder={t("nazaha.reporterAddressPlaceholder")}
                         required={isRequired("reporter_address")}
                         error={errors.reporter_address}
+                      />
+                    )}
+                    {isShown("reporter_work_address") && (
+                      <Input
+                        label={t("nazaha.workAddress")}
+                        value={form.reporter_work_address}
+                        onChange={(e) =>
+                          setField("reporter_work_address", e.target.value)
+                        }
+                        placeholder={t("nazaha.workAddressPlaceholder")}
+                        maxLength={500}
+                        required={isRequired("reporter_work_address")}
+                        error={errors.reporter_work_address}
+                      />
+                    )}
+                    {isShown("reporter_home_phone") && (
+                      <Input
+                        label={t("nazaha.homePhone")}
+                        value={form.reporter_home_phone}
+                        onChange={(e) =>
+                          setField(
+                            "reporter_home_phone",
+                            e.target.value.replace(/[^\d+]/g, ""),
+                          )
+                        }
+                        placeholder={t("nazaha.homePhonePlaceholder")}
+                        inputMode="tel"
+                        dir="ltr"
+                        maxLength={16}
+                        required={isRequired("reporter_home_phone")}
+                        error={errors.reporter_home_phone}
                       />
                     )}
                     {isShown("reporter_email") && (

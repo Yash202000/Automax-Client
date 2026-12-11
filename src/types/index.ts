@@ -19,6 +19,8 @@ export interface User {
   nationality?: LookupValue;
   gender?: string;
   address?: string;
+  work_address?: string;
+  home_phone?: string;
   email: string;
   username: string;
   first_name: string;
@@ -822,6 +824,8 @@ export type IncidentFormField =
   | "reporter_nationality"
   | "reporter_national_id"
   | "reporter_address"
+  | "reporter_work_address"
+  | "reporter_home_phone"
   | "reporter_gender"
   | "content"
   | "notes"
@@ -1524,6 +1528,8 @@ export interface IncidentCreateRequest {
   reporter_national_id?: string;
   reporter_gender?: string;
   reporter_address?: string;
+  reporter_work_address?: string;
+  reporter_home_phone?: string;
   content?: string;
   notes?: string;
   street?: string;
@@ -1569,6 +1575,8 @@ export interface IncidentUpdateRequest {
   reporter_nationality_id?: string;
   reporter_gender?: string;
   reporter_address?: string;
+  reporter_work_address?: string;
+  reporter_home_phone?: string;
 }
 
 export interface IncidentTransitionRequest {
