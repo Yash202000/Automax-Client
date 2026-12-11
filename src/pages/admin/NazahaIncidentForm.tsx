@@ -254,6 +254,9 @@ interface FormState {
   notes: string;
   street: string;
   additional_location_details: string;
+  report_region: string;
+  report_city: string;
+  report_address: string;
   latitude?: number;
   longitude?: number;
   description: string;
@@ -323,6 +326,9 @@ function NazahaIncidentForm({
     notes: "",
     street: "",
     additional_location_details: "",
+    report_region: "",
+    report_city: "",
+    report_address: "",
     description: "",
     comment: "",
     caller_identity_text: "",
@@ -886,6 +892,9 @@ function NazahaIncidentForm({
       ["notes", t("nazaha.notes")],
       ["street", t("nazaha.street")],
       ["additional_location_details", t("nazaha.additionalLocationDetails")],
+      ["report_region", t("nazaha.reportRegion")],
+      ["report_city", t("nazaha.reportCity")],
+      ["report_address", t("nazaha.reportAddress")],
     ];
     for (const [field, label, workflowField = field] of nazahaRequired) {
       if (reporterLocked && field.startsWith("reporter_")) continue;
@@ -1143,6 +1152,9 @@ function NazahaIncidentForm({
       longitude: form.longitude,
       street: opt(form.street),
       additional_location_details: opt(form.additional_location_details),
+      report_region: opt(form.report_region),
+      report_city: opt(form.report_city),
+      report_address: opt(form.report_address),
       description: opt(form.description),
       comment: opt(form.comment),
       caller_identity_text: opt(form.caller_identity_text),
@@ -1221,6 +1233,9 @@ function NazahaIncidentForm({
           "additional_location_details",
           form.additional_location_details.trim(),
         ),
+        report_region: shown("report_region", form.report_region.trim()),
+        report_city: shown("report_city", form.report_city.trim()),
+        report_address: shown("report_address", form.report_address.trim()),
       };
       const previousChanged =
         [...form.previous_report_ids].sort().join() !==
@@ -1506,6 +1521,9 @@ function NazahaIncidentForm({
       notes: incident.notes || "",
       street: incident.street || "",
       additional_location_details: incident.additional_location_details || "",
+      report_region: incident.report_region || "",
+      report_city: incident.report_city || "",
+      report_address: incident.report_address || "",
       latitude: incident.latitude ?? undefined,
       longitude: incident.longitude ?? undefined,
       description: incident.description || "",
@@ -1625,6 +1643,9 @@ function NazahaIncidentForm({
       notes: data.notes || "",
       street: data.street || "",
       additional_location_details: data.additional_location_details || "",
+      report_region: data.report_region || "",
+      report_city: data.report_city || "",
+      report_address: data.report_address || "",
       latitude: data.latitude ?? undefined,
       longitude: data.longitude ?? undefined,
       description: data.description || "",
@@ -2310,6 +2331,56 @@ function NazahaIncidentForm({
                 )}
               </div>
             </Card>
+
+            {(isShown("report_region") ||
+              isShown("report_city") ||
+              isShown("report_address")) && (
+              <Card className="p-6">
+                {sectionTitle(7, "reportLocation")}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {isShown("report_region") && (
+                    <Input
+                      label={t("nazaha.reportRegion")}
+                      required={isRequired("report_region")}
+                      value={form.report_region}
+                      onChange={(e) =>
+                        setField("report_region", e.target.value)
+                      }
+                      placeholder={t("nazaha.reportRegionPlaceholder")}
+                      maxLength={255}
+                      error={errors.report_region}
+                    />
+                  )}
+                  {isShown("report_city") && (
+                    <Input
+                      label={t("nazaha.reportCity")}
+                      required={isRequired("report_city")}
+                      value={form.report_city}
+                      onChange={(e) => setField("report_city", e.target.value)}
+                      placeholder={t("nazaha.reportCityPlaceholder")}
+                      maxLength={100}
+                      error={errors.report_city}
+                    />
+                  )}
+                  {isShown("report_address") && (
+                    <div className="md:col-span-2">
+                      <Textarea
+                        label={t("nazaha.reportAddress")}
+                        required={isRequired("report_address")}
+                        value={form.report_address}
+                        onChange={(e) =>
+                          setField("report_address", e.target.value)
+                        }
+                        placeholder={t("nazaha.reportAddressPlaceholder")}
+                        rows={3}
+                        maxLength={500}
+                        error={errors.report_address}
+                      />
+                    </div>
+                  )}
+                </div>
+              </Card>
+            )}
 
             {/* Other fields the workflow lists */}
             {(otherLookupCategories.length > 0 ||

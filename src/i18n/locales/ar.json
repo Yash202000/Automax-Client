@@ -6129,7 +6129,10 @@
       "content": "الوصف الكامل للبلاغ",
       "notes": "ملاحظات إضافية",
       "street": "منطقة موقع المبلغ",
-      "additional_location_details": "موقع المبلغ الذي يدخله الموظف عند تعذر تحديده تلقائياً"
+      "additional_location_details": "موقع المبلغ الذي يدخله الموظف عند تعذر تحديده تلقائياً",
+      "report_region": "منطقة موقع البلاغ، يدخلها الموظف",
+      "report_city": "مدينة موقع البلاغ، يدخلها الموظف",
+      "report_address": "عنوان موقع البلاغ، يدخله الموظف"
     },
     "createTitle": "إنشاء بلاغ",
     "createSubtitle": "أدخل بيانات البلاغ. يُنشأ رقم البلاغ تلقائياً عند الحفظ.",
@@ -6139,7 +6142,8 @@
       "cooperation": "تعاون المبلغ",
       "reporterData": "بيانات المبلغ",
       "reportDetails": "تفاصيل البلاغ",
-      "reporterLocation": "موقع المبلغ"
+      "reporterLocation": "موقع المبلغ",
+      "reportLocation": "موقع البلاغ"
     },
     "callerNumber": "رقم المتصل",
     "callerNumberPlaceholder": "أدخل رقم المتصل",
@@ -6204,6 +6208,15 @@
     "streetPlaceholder": "اكتب المنطقة",
     "additionalLocationDetails": "تفاصيل إضافية عن الموقع",
     "additionalLocationDetailsPlaceholder": "اكتب تفاصيل إضافية عن الموقع",
+    "reportRegion": "المنطقة",
+    "reportRegionPlaceholder": "اكتب المنطقة",
+    "reportCity": "المدينة",
+    "reportCityPlaceholder": "اكتب المدينة",
+    "reportAddress": "العنوان",
+    "reportAddressPlaceholder": "اكتب العنوان",
+    "reportLocationRegion": "موقع البلاغ – المنطقة",
+    "reportLocationCity": "موقع البلاغ – المدينة",
+    "reportLocationAddress": "موقع البلاغ – العنوان",
     "map": "الخريطة التفاعلية",
     "createReport": "إنشاء بلاغ",
     "discardTitle": "تجاهل التغييرات؟",

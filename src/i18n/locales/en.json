@@ -6124,7 +6124,10 @@
       "content": "Full description of the report",
       "notes": "Additional notes",
       "street": "Region of the reporter's location",
-      "additional_location_details": "The reporter's location typed by the agent when it was not captured automatically"
+      "additional_location_details": "The reporter's location typed by the agent when it was not captured automatically",
+      "report_region": "Region where the reported incident took place, entered by the agent",
+      "report_city": "City where the reported incident took place, entered by the agent",
+      "report_address": "Address where the reported incident took place, entered by the agent"
     },
     "createTitle": "Create Report",
     "createSubtitle": "Fill in the report details. The report number is generated when you save.",
@@ -6134,7 +6137,8 @@
       "cooperation": "Reporter Cooperation",
       "reporterData": "Reporter Data",
       "reportDetails": "Report Details",
-      "reporterLocation": "Reporter Location"
+      "reporterLocation": "Reporter Location",
+      "reportLocation": "Report Location"
     },
     "callerNumber": "Caller Number",
     "callerNumberPlaceholder": "Enter caller number",
@@ -6199,6 +6203,15 @@
     "streetPlaceholder": "Enter region",
     "additionalLocationDetails": "Additional Location Details",
     "additionalLocationDetailsPlaceholder": "Enter additional location details",
+    "reportRegion": "Region",
+    "reportRegionPlaceholder": "Enter region",
+    "reportCity": "City",
+    "reportCityPlaceholder": "Enter city",
+    "reportAddress": "Address",
+    "reportAddressPlaceholder": "Enter address",
+    "reportLocationRegion": "Report Location – Region",
+    "reportLocationCity": "Report Location – City",
+    "reportLocationAddress": "Report Location – Address",
     "map": "Interactive Map",
     "createReport": "Create Report",
     "discardTitle": "Discard changes?",

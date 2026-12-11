@@ -116,7 +116,10 @@ export const NazahaIncidentDetails: React.FC<{ incident: Incident }> = ({
     contact?.work_address ||
     contact?.home_phone,
   );
-  if (!hasReportInfo && !hasReporterInfo) return null;
+  const hasReportLocation = Boolean(
+    incident.report_region || incident.report_city || incident.report_address,
+  );
+  if (!hasReportInfo && !hasReporterInfo && !hasReportLocation) return null;
 
   return (
     <>
@@ -252,6 +255,29 @@ export const NazahaIncidentDetails: React.FC<{ incident: Incident }> = ({
               />
             </div>
           )}
+        </div>
+      )}
+
+      {hasReportLocation && (
+        <div className={cardClass}>
+          <h3 className="text-lg font-semibold text-[hsl(var(--foreground))] mb-4">
+            {t("nazaha.sections.reportLocation")}
+          </h3>
+          <div className="grid grid-cols-2 gap-4">
+            <Field
+              label={t("nazaha.reportRegion")}
+              value={incident.report_region}
+            />
+            <Field
+              label={t("nazaha.reportCity")}
+              value={incident.report_city}
+            />
+            <Field
+              label={t("nazaha.reportAddress")}
+              value={incident.report_address}
+              wide
+            />
+          </div>
         </div>
       )}
     </>
