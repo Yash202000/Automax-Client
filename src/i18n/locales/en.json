@@ -6124,10 +6124,10 @@
       "content": "Full description of the report",
       "notes": "Additional notes",
       "street": "Region of the reporter's location",
-      "additional_location_details": "The reporter's location typed by the agent when it was not captured automatically",
-      "report_region": "Region where the reported incident took place, entered by the agent",
-      "report_city": "City where the reported incident took place, entered by the agent",
-      "report_address": "Address where the reported incident took place, entered by the agent"
+      "additional_location_details": "Additional details of the reporter's location",
+      "report_region": "Region of the report location",
+      "report_city": "City of the report location",
+      "report_address": "Address of the report location"
     },
     "createTitle": "Create Report",
     "createSubtitle": "Fill in the report details. The report number is generated when you save.",
