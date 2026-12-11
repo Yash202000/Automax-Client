@@ -25,6 +25,8 @@ export interface IncidentsMapProps {
   focusPoint?: FocusPoint | null;
   /** Road route to draw (e.g. incident to the chosen responder); the map fits it. */
   routePath?: { latitude: number; longitude: number }[] | null;
+  /** Distance + duration of the drawn route; shown as a label at its midpoint. */
+  routeInfo?: { distanceM: number; durationS: number } | null;
   /** Unit → assigned-incident lines (live tracking). */
   links?: MapLink[];
   /** Right-click on the map: coordinates plus the click's viewport position. */

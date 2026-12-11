@@ -1242,6 +1242,8 @@ export interface Incident {
   source?: string;
   assignee?: User;
   assignees?: User[];
+  /** Driver of the unit that accepted the incident. Null until that accept. */
+  driver_name?: string | null;
   department?: Department;
   /** MOMRA external entity currently responsible for this incident, if assigned.
    * Distinct from `department` — see docs/MOMRA_Outbound_Integration_Spec_v1.0.md §7.

@@ -36,6 +36,8 @@ export interface DispatchLog {
   fire_station_name?: string | null;
   accepted_by_id?: string | null;
   accepted_by_name?: string | null;
+  user_name?: string | null;
+  source?: string | null;
   created_at: string;
 }
 

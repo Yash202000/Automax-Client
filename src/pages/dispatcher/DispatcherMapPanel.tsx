@@ -286,6 +286,10 @@ export function DispatcherMapPanel({
   const [routePath, setRoutePath] = useState<
     { latitude: number; longitude: number }[] | null
   >(null);
+  const [routeInfo, setRouteInfo] = useState<{
+    distanceM: number;
+    durationS: number;
+  } | null>(null);
   const selectedIncident = selectedId
     ? incidents.find((i) => i.id === selectedId)
     : undefined;
@@ -630,6 +634,7 @@ export function DispatcherMapPanel({
           onDropIncident={onDropIncident}
           focusPoint={focus}
           routePath={routePath}
+          routeInfo={routeInfo}
           links={links}
           onContextPoint={canCreateIncident ? handleContext : undefined}
         />
@@ -661,6 +666,7 @@ export function DispatcherMapPanel({
             key={selectedIncident.id}
             incident={selectedIncident}
             onRoute={setRoutePath}
+            onRouteInfo={setRouteInfo}
             onAlert={onAlertIncident ?? onDropIncident}
           />
         ) : null}

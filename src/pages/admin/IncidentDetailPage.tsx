@@ -56,6 +56,7 @@ import {
   Mail,
   Globe2,
   Share2,
+  ScrollText,
 } from "lucide-react";
 import {
   Button,
@@ -122,6 +123,7 @@ import {
 import { usePermissions } from "../../hooks/usePermissions";
 import { NazahaIncidentDetails } from "../../components/incidents/NazahaIncidentDetails";
 import { isNazahaClient } from "../../utils/nazaha";
+import { IncidentDispatchLogTab } from "../incidents/components/workspace/IncidentDispatchLogTab";
 import { IncidentCallRecording } from "../../components/incidents/IncidentCallRecording";
 import { PERMISSIONS } from "../../constants/permissions";
 import { useAuthStore } from "../../stores/authStore";
@@ -309,6 +311,7 @@ export const IncidentDetailPage: React.FC = () => {
     | "revisions"
     | "communications"
     | "escalation-log"
+    | "dispatch-log"
     | "rejections"
     | "ai-quality"
     | "linked-systems"
@@ -2687,6 +2690,20 @@ export const IncidentDetailPage: React.FC = () => {
                 </button>
               )}
               <button
+                onClick={() => setActiveTab("dispatch-log")}
+                className={cn(
+                  "flex-1 min-w-fit px-4 py-3 text-sm font-medium transition-colors whitespace-nowrap",
+                  activeTab === "dispatch-log"
+                    ? "text-[hsl(var(--primary))] border-b-2 border-[hsl(var(--primary))] bg-[hsl(var(--primary)/0.05)]"
+                    : "text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]",
+                )}
+              >
+                <span className="flex items-center justify-center gap-2">
+                  <ScrollText className="w-4 h-4" />
+                  {t("dispatcher.incidentDispatchLog", "Incident Dispatch Log")}
+                </span>
+              </button>
+              <button
                 onClick={() => setActiveTab("rejections")}
                 className={cn(
                   "flex-1 min-w-fit px-4 py-3 text-sm font-medium transition-colors whitespace-nowrap",
@@ -3994,6 +4011,10 @@ export const IncidentDetailPage: React.FC = () => {
                 )}
 
               {/* Escalation Log Tab */}
+              {activeTab === "dispatch-log" && (
+                <IncidentDispatchLogTab incidentId={incident.id} />
+              )}
+
               {activeTab === "escalation-log" &&
                 hasPermission(PERMISSIONS.ESCALATION_LOGS_VIEW) && (
                   <EscalationLogView incidentId={id!} />
