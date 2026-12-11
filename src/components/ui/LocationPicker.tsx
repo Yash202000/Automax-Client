@@ -83,7 +83,7 @@ export interface LocationData {
   };
 }
 
-interface LocationPickerProps {
+export interface LocationPickerProps {
   value?: LocationData;
   // eslint-disable-next-line no-unused-vars
   onChange: (_location: LocationData | undefined) => void;

@@ -1,8 +1,8 @@
 import React, { useEffect } from "react";
 import { X, ExternalLink, ArrowRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import * as LucideIcons from "lucide-react";
 import type { ApplicationLink } from "../../types";
+import { getApplicationLinkIcon as getIconComponent } from "../../constants/applicationLinkIcons";
 
 interface Props {
   parent: ApplicationLink | null;
@@ -14,11 +14,6 @@ const resolveImageUrl = (url: string) => {
   if (!url) return "";
   if (url.startsWith("http") || url.startsWith("/")) return url;
   return `/${url}`;
-};
-
-const getIconComponent = (iconName: string): React.ElementType => {
-  const Icons = LucideIcons as unknown as Record<string, React.ElementType>;
-  return Icons[iconName] || ExternalLink;
 };
 
 const getGradientClasses = (color: string) => {

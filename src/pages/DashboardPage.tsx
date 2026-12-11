@@ -27,7 +27,7 @@ import {
   Target,
   Radio,
 } from "lucide-react";
-import * as LucideIcons from "lucide-react";
+import { getApplicationLinkIcon as getIconComponent } from "../constants/applicationLinkIcons";
 
 interface NavigationCard {
   title: string;
@@ -49,12 +49,6 @@ const resolveImageUrl = (url: string) => {
   if (!url) return "";
   if (url.startsWith("http") || url.startsWith("/")) return url;
   return `/${url}`;
-};
-
-// Helper to get Lucide icon component by name
-const getIconComponent = (iconName: string): React.ElementType => {
-  const Icons = LucideIcons as unknown as Record<string, React.ElementType>;
-  return Icons[iconName] || ExternalLink;
 };
 
 // Helper to get gradient classes by color name

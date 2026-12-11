@@ -20,34 +20,13 @@ import {
 import { toast } from "sonner";
 import { usePermissions } from "../../hooks/usePermissions";
 import { PERMISSIONS } from "../../constants/permissions";
+import { AVAILABLE_ICONS } from "../../constants/applicationLinkIcons";
 
 const resolveImageUrl = (url: string) => {
   if (!url) return "";
   if (url.startsWith("http") || url.startsWith("/")) return url;
   return `/${url}`;
 };
-
-const AVAILABLE_ICONS = [
-  "ExternalLink",
-  "Link",
-  "Globe",
-  "Mail",
-  "Phone",
-  "Calendar",
-  "FileText",
-  "Settings",
-  "Users",
-  "Briefcase",
-  "Database",
-  "Server",
-  "Cloud",
-  "Code",
-  "BookOpen",
-  "MessageSquare",
-  "Video",
-  "Headphones",
-  "ShoppingCart",
-];
 
 const AVAILABLE_COLORS = [
   {

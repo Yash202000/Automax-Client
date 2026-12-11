@@ -20,14 +20,14 @@ import {
   Select,
   Textarea,
   TreeSelect,
-  LocationPicker,
-  LocationPickerModal,
   ModalHeader,
   ModalTitle,
   ModalDescription,
   ModalBody,
   ModalFooter,
 } from "../../components/ui";
+import { LocationPicker } from "../../components/ui/LocationPicker";
+import { LocationPickerModal } from "../../components/ui/LocationPickerModal";
 import type { TreeSelectNode, LocationData } from "../../components/ui";
 import {
   workflowApi,

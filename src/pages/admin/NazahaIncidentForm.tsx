@@ -20,8 +20,6 @@ import {
   Button,
   Card,
   Input,
-  LocationPicker,
-  LocationPickerModal,
   Modal,
   ModalBody,
   ModalDescription,
@@ -34,6 +32,8 @@ import {
   Textarea,
   TreeSelect,
 } from "../../components/ui";
+import { LocationPicker } from "../../components/ui/LocationPicker";
+import { LocationPickerModal } from "../../components/ui/LocationPickerModal";
 import type { LocationData, TreeSelectNode } from "../../components/ui";
 import { DynamicLookupField } from "../../components/common/DynamicLookupField";
 import { AttachmentPreview } from "@/components/common/AttachmentPreview";
