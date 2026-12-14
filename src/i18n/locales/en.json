@@ -6122,6 +6122,8 @@
       "state": "State",
       "priority": "Priority",
       "dueDate": "Due date",
+      "progress": "Progress",
+      "taskName": "Task",
       "late_one": "Late · {{count}} day",
       "late_other": "Late · {{count}} days",
       "lateTitle": "Past its due date ({{date}})",
@@ -6445,15 +6447,24 @@
         "planRejected": "This plan was rejected and is kept read-only. Add a new plan version from the decision instead."
       }
     },
+    "taskProgress": {
+      "done": "Completed",
+      "notStarted": "Not started",
+      "behind": "Behind plan by {{n}}",
+      "onTrack": "On track",
+      "stage": "Stage: {{name}}",
+      "days_one": "{{count}} day",
+      "days_other": "{{count}} days"
+    },
     "progress": {
       "overall": "Overall %",
       "assignment": "Assignment %",
       "plan": "Plan %",
+      "stages": "Stage %",
+      "rolledUpHint": "Calculated by the system from the tasks' Actual %; it cannot be typed.",
       "planned": "Planned %",
       "actual": "Actual %",
-      "stages": "Stage %",
-      "taskHint": "Actual % is typed on the task; every level above it is updated automatically.",
-      "rolledUpHint": "Calculated by the system from the tasks' Actual %; it cannot be typed."
+      "taskHint": "Actual % is typed on the task; every level above it is updated automatically."
     },
     "transition": {
       "title": "Move record",

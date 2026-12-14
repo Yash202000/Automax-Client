@@ -536,7 +536,9 @@ export const EoRecordDetailPage: React.FC = () => {
       <EoProgressSummary
         typeKey={recordType?.key}
         values={values}
-        fields={fields}
+        fields={fields.filter(
+          (f) => !(taskPlanOnly.has(f.key) && !values.parent_plan),
+        )}
       />
 
       {archived && (
@@ -783,6 +785,17 @@ export const EoRecordDetailPage: React.FC = () => {
           </div>
         ) : activeChild ? (
           <EoChildTypePanel
+            taskScope={
+              recordType?.key === "eo_directive"
+                ? { decisionId: record.id }
+                : recordType?.key === "eo_execution_plan" &&
+                    record.parent_record_id
+                  ? {
+                      decisionId: record.parent_record_id,
+                      planId: record.id,
+                    }
+                  : undefined
+            }
             key={`${record.id}:${activeChild.childType.id}`}
             recordId={record.id}
             childType={activeChild.childType}

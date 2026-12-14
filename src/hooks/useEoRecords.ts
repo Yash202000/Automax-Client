@@ -17,6 +17,7 @@ import {
 import {
   eoDocumentaDisabledMessage,
   eoErrorMessage,
+  flattenRecordValues,
   resolveEffectiveFields,
 } from "../lib/eoFields";
 import { eoTrackerKeys } from "./useEoTracker";
@@ -851,4 +852,56 @@ export function useEoTaskPlanState(task: EoRecord | undefined): {
       ? states?.find((st) => st.id === plan.state_id)?.code
       : undefined;
   return { planId, code };
+}
+
+export function useEoTasksAcross(
+  decisionId: string | undefined,
+  assignmentTypeId: string | undefined,
+  taskTypeId: string | undefined,
+  planId?: string,
+): { tasks: EoRecord[]; isLoading: boolean } {
+  const enabled = !!decisionId && !!assignmentTypeId && !!taskTypeId;
+  const assignmentsQuery = useQuery({
+    queryKey: [...eoKeys.lists(), "tasksAcross", decisionId, assignmentTypeId],
+    queryFn: () =>
+      eoRecordApi.getChildren(decisionId as string, {
+        limit: 100,
+        record_type_id: [assignmentTypeId as string],
+      }),
+    enabled,
+  });
+  const assignments = assignmentsQuery.data?.data ?? [];
+  const taskQueries = useQueries({
+    queries: assignments.map((a) => ({
+      queryKey: [...eoKeys.lists(), "tasksAcross", a.id, taskTypeId],
+      queryFn: () =>
+        eoRecordApi.getChildren(a.id, {
+          limit: 100,
+          record_type_id: [taskTypeId as string],
+        }),
+      enabled,
+    })),
+  });
+  const tasks = useMemo(() => {
+    const all = taskQueries.flatMap((q) => q.data?.data ?? []);
+    const scoped = planId
+      ? all.filter((task) => {
+          const ref = flattenRecordValues(task).parent_plan;
+          const id =
+            ref && typeof ref === "object" ? (ref as { id?: unknown }).id : ref;
+          return id === planId;
+        })
+      : all;
+    return [...scoped].sort((a, b) =>
+      String(a.reference).localeCompare(String(b.reference), undefined, {
+        numeric: true,
+      }),
+    );
+  }, [taskQueries, planId]);
+  return {
+    tasks,
+    isLoading:
+      enabled &&
+      (assignmentsQuery.isLoading || taskQueries.some((q) => q.isLoading)),
+  };
 }
