@@ -743,3 +743,51 @@ export function eoFieldDestructiveChanges(
   }
   return out;
 }
+
+const eoRuleText = (v: unknown): string =>
+  v === null || v === undefined
+    ? ""
+    : typeof v === "object" && "id" in (v as Record<string, unknown>)
+      ? String((v as Record<string, unknown>).id)
+      : String(v);
+
+export function eoRuleHolds(
+  rule: string | undefined,
+  values: Record<string, unknown>,
+): boolean {
+  const text = (rule ?? "").trim();
+  if (text === "true") return true;
+  let m = text.match(/^(\w+)\s*(==|!=)\s*"([^"]*)"$/);
+  if (m) {
+    const same = eoRuleText(values[m[1]]) === m[3];
+    return m[2] === "==" ? same : !same;
+  }
+  m = text.match(/^(\w+)\s+in\s+\[(.*)\]$/);
+  if (m) {
+    const options = [...m[2].matchAll(/"([^"]*)"/g)].map((x) => x[1]);
+    return options.includes(eoRuleText(values[m[1]]));
+  }
+  m = text.match(/^(\w+)\s+matches\s+"\\\\S"$/);
+  if (m) return /\S/.test(eoRuleText(values[m[1]]));
+  return false;
+}
+
+export function eoFieldRequiredNow(
+  field: Pick<
+    EoFieldDefinition,
+    "required_mode" | "required_rule" | "required_at_state_ids"
+  >,
+  values: Record<string, unknown>,
+  stateId?: string | null,
+): boolean {
+  switch (field.required_mode) {
+    case "always":
+      return true;
+    case "at_state":
+      return !!stateId && (field.required_at_state_ids ?? []).includes(stateId);
+    case "conditional":
+      return eoRuleHolds(field.required_rule, values);
+    default:
+      return false;
+  }
+}

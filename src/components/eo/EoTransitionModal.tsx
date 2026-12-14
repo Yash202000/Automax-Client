@@ -5,13 +5,19 @@ import type { UseQueryResult } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { X, ArrowRight, AlertCircle, Loader2, RotateCw } from "lucide-react";
 import { toast } from "sonner";
-import { eoKeys, useExecuteEoTransition } from "../../hooks/useEoRecords";
+import {
+  eoKeys,
+  useEoRecord,
+  useExecuteEoTransition,
+} from "../../hooks/useEoRecords";
 import { useLocalizedField } from "../../hooks/useLocalizedField";
 import {
   eoErrorMessage,
   eoFieldErrorMap,
   eoRefusalMessage,
   isStampedField,
+  eoFieldRequiredNow,
+  flattenRecordValues,
 } from "../../lib/eoFields";
 import {
   eoBlockedRefusal,
@@ -216,6 +222,22 @@ export const EoTransitionModal: React.FC<EoTransitionModalProps> = ({
       );
   }, [selectedTransition, fieldByKey]);
 
+  const storedRecord = useEoRecord(recordId).data?.data;
+  const storedValues = useMemo(
+    () => (storedRecord ? flattenRecordValues(storedRecord) : {}),
+    [storedRecord],
+  );
+  const isChangeRequired = (
+    change: TransitionFieldChange,
+    field: EoFieldDefinition,
+  ): boolean =>
+    !!change.is_required ||
+    eoFieldRequiredNow(
+      field,
+      { ...storedValues, ...values },
+      selectedTransition?.to_state_id,
+    );
+
   const commentMin = selectedTransition?.comment_min_length ?? 0;
   const commentFieldKey = selectedTransition?.comment_field_key ?? "";
   const commentField = commentFieldKey
@@ -322,7 +344,11 @@ export const EoTransitionModal: React.FC<EoTransitionModalProps> = ({
     // reader's own language rather than in the server's English.
     const missing: Record<string, string> = {};
     for (const { change, field } of changeFields) {
-      if (change.is_required && isBlank(values[field.key])) {
+      if (
+        isChangeRequired(change, field) &&
+        isBlank(values[field.key]) &&
+        (change.is_required || isBlank(storedValues[field.key]))
+      ) {
         missing[field.key] = t(
           "eo.transition.fieldRequired",
           "This value is required for this transition.",
@@ -789,9 +815,9 @@ export const EoTransitionModal: React.FC<EoTransitionModalProps> = ({
                         ...field,
                         label: change.label || field.label,
                         label_ar: change.label_ar || field.label_ar,
-                        required_mode: change.is_required
+                        required_mode: isChangeRequired(change, field)
                           ? "always"
-                          : field.required_mode,
+                          : "never",
                       }}
                       value={values[field.key]}
                       onChange={handleValueChange}

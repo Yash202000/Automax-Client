@@ -34,6 +34,7 @@ import {
   eoFieldErrorMap,
   flattenRecordValues,
   inheritedSourceTypeKey,
+  eoFieldRequiredNow,
   isEmptyValue,
   isReadOnlyField,
   isStampedField,
@@ -682,6 +683,9 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
             onChange={(v) => handleChange(field.key, v)}
             error={errors[field.key]}
             disabled={isSubmitting || isDisabledKey(field.key)}
+            required={
+              !isDisabledKey(field.key) && field.required_mode !== "never"
+            }
           />
         </div>
       );
@@ -726,15 +730,25 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
     return (
       <div key={field.key} className={wide ? "md:col-span-2" : ""}>
         <EoFieldInput
-          field={
-            recordType.key === "eo_task" && field.key === "milestone"
+          field={{
+            ...(recordType.key === "eo_task" && field.key === "milestone"
               ? {
                   ...field,
-                  kind: "dropdown",
+                  kind: "dropdown" as const,
                   config: { ...field.config, options: milestoneOptions },
                 }
-              : field
-          }
+              : field),
+            required_mode:
+              !locked &&
+              !isDisabledKey(field.key) &&
+              eoFieldRequiredNow(
+                field,
+                { ...persisted, ...(form ?? {}) },
+                record?.state_id,
+              )
+                ? "always"
+                : "never",
+          }}
           value={value}
           onChange={locked ? () => undefined : handleChange}
           error={errors[field.key]}
