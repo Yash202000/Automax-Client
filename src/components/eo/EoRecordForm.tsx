@@ -322,15 +322,22 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
     if (!record) return new Set<string>();
     if (recordType.key === "eo_task") {
       const code = taskPlan.code;
-      if (!code || !["submitted", "approved", "closed"].includes(code))
+      if (
+        !code ||
+        !["submitted", "approved", "rejected", "closed"].includes(code)
+      )
         return new Set<string>();
       return new Set([
         ...EO_TASK_FROZEN_KEYS,
-        ...(isEmptyValue(persisted.owner) ? [] : ["owner"]),
+        ...(isEmptyValue(persisted.owner) && code !== "rejected"
+          ? []
+          : ["owner"]),
       ]);
     }
     if (recordType.key === "eo_execution_plan") {
       const code = planCodeOf(record.state_id);
+      if (code === "submitted" || code === "rejected")
+        return new Set(fields.map((f) => f.key));
       if (code === "approved" || code === "closed")
         return new Set(EO_PLAN_HEADER_KEYS);
     }
@@ -774,14 +781,29 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
           className="rounded-xl border border-amber-300 dark:border-amber-700/60 bg-amber-50 dark:bg-amber-900/20 p-4 text-sm text-amber-800 dark:text-amber-300"
         >
           {recordType.key === "eo_task"
-            ? t(
-                "eo.form.frozen.task",
-                "The plan of this task has been submitted, so its fields are read-only. Actual % and evidence can still be updated.",
-              )
-            : t(
-                "eo.form.frozen.planApproved",
-                "This plan has been approved, so its header is read-only.",
-              )}
+            ? taskPlan.code === "rejected"
+              ? t(
+                  "eo.form.frozen.taskPlanRejected",
+                  "The plan of this task was rejected, so the task is read-only.",
+                )
+              : t(
+                  "eo.form.frozen.task",
+                  "The plan of this task has been submitted, so its fields are read-only. Actual % and evidence can still be updated.",
+                )
+            : planCodeOf(record?.state_id) === "submitted"
+              ? t(
+                  "eo.form.frozen.planSubmitted",
+                  "This plan has been submitted for approval, so it is read-only until it is approved or rejected.",
+                )
+              : planCodeOf(record?.state_id) === "rejected"
+                ? t(
+                    "eo.form.frozen.planRejected",
+                    "This plan was rejected and is kept read-only. Add a new plan version from the decision instead.",
+                  )
+                : t(
+                    "eo.form.frozen.planApproved",
+                    "This plan has been approved, so its header is read-only.",
+                  )}
         </div>
       )}
 

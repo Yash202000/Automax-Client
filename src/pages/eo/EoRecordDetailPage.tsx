@@ -300,7 +300,24 @@ export const EoRecordDetailPage: React.FC = () => {
           "eo.detail.editLocked.taskPlanSubmitted",
           "The plan of this task has been submitted for approval, so the task cannot be edited until the plan is approved or returned.",
         )
-      : null;
+      : recordType?.key === "eo_task" && taskPlan.code === "rejected"
+        ? t(
+            "eo.detail.editLocked.taskPlanRejected",
+            "The plan of this task was rejected and is kept read-only. Add the task to the new plan version instead.",
+          )
+        : recordType?.key === "eo_execution_plan" &&
+            recordStateCode === "submitted"
+          ? t(
+              "eo.detail.editLocked.planSubmitted",
+              "This plan has been submitted for approval, so it cannot be edited until it is approved or rejected.",
+            )
+          : recordType?.key === "eo_execution_plan" &&
+              recordStateCode === "rejected"
+            ? t(
+                "eo.detail.editLocked.planRejected",
+                "This plan was rejected and is kept read-only. Add a new plan version from the decision instead.",
+              )
+            : null;
   // POST /eo-records/:id/transition asks for eo:transition AND the type's
   // UPDATE code — a transition is a write. There is no eo:<key>:transition.
   const canTransition =

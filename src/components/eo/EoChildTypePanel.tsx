@@ -396,7 +396,7 @@ export const EoChildTypePanel: React.FC<EoChildTypePanelProps> = ({
                                   defaultValue: "Rejected on {{date}}",
                                 })}`}
                             </div>
-                            {rejectedOn &&
+                            {childState?.code === "rejected" &&
                               typeof childValues.rejection_reason ===
                                 "string" &&
                               childValues.rejection_reason && (

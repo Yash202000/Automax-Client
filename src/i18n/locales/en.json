@@ -6169,7 +6169,10 @@
       "selectUser": "Select a user",
       "frozen": {
         "task": "The plan of this task has been submitted, so its fields are read-only. Actual % and evidence can still be updated.",
-        "planApproved": "This plan has been approved, so its header is read-only."
+        "planApproved": "This plan has been approved, so its header is read-only.",
+        "planSubmitted": "This plan has been submitted for approval, so it is read-only until it is approved or rejected.",
+        "planRejected": "This plan was rejected and is kept read-only. Add a new plan version from the decision instead.",
+        "taskPlanRejected": "The plan of this task was rejected, so the task is read-only."
       },
       "milestone": {
         "choosePlan": "Choose the parent plan first to pick one of its stages.",
@@ -6298,6 +6301,7 @@
       "chooseAssignmentPlaceholder": "Select an assignment",
       "noAssignments": "This decision has no assignments yet. Add one before adding tasks.",
       "assignmentHint": "The task is filed under this assignment and linked to this plan.",
+      "planFromRejected": "This new version is filled in from the rejected plan {{reference}}. Change what the rejection asked for and save.",
       "someFilesFailed": "The record was created, but {{count}} file(s) could not be attached. Attach them from the record.",
       "underParent": "This record will be created under {{reference}}."
     },
@@ -6426,14 +6430,17 @@
         "directive": "A directive does not need an execution plan.",
         "noPlan": "This decision was registered with Plan = No plan, so it does not take an execution plan.",
         "draft": "The decision is still a draft. Move it to Send for plan preparation before adding a plan.",
-        "state": "A plan can be added only while the decision is in Send to Plan Adding."
+        "state": "A plan can be added only while the decision is in Send to Plan Adding or Plan Rejected."
       },
       "closureHint": "Use Move → Request closure to submit the outcome, deliverables and evidence.",
       "planVersion": "Version",
       "planVersionN": "Version {{n}}",
       "planRejectedOn": "Rejected on {{date}}",
       "editLocked": {
-        "taskPlanSubmitted": "The plan of this task has been submitted for approval, so the task cannot be edited until the plan is approved or returned."
+        "taskPlanSubmitted": "The plan of this task has been submitted for approval, so the task cannot be edited until the plan is approved or returned.",
+        "taskPlanRejected": "The plan of this task was rejected and is kept read-only. Add the task to the new plan version instead.",
+        "planSubmitted": "This plan has been submitted for approval, so it cannot be edited until it is approved or rejected.",
+        "planRejected": "This plan was rejected and is kept read-only. Add a new plan version from the decision instead."
       }
     },
     "transition": {
