@@ -6450,7 +6450,10 @@
       "closureHint": "استخدم نقل ← طلب الإغلاق لتقديم النتيجة والمخرجات والأدلة.",
       "planVersion": "الإصدار",
       "planVersionN": "الإصدار {{n}}",
-      "planRejectedOn": "رُفضت في {{date}}"
+      "planRejectedOn": "رُفضت في {{date}}",
+      "editLocked": {
+        "taskPlanSubmitted": "تم إرسال خطة هذه المهمة للاعتماد، لذا لا يمكن تعديل المهمة حتى يتم اعتماد الخطة أو إعادتها."
+      }
     },
     "transition": {
       "title": "نقل السجل",

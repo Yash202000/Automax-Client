@@ -6429,7 +6429,10 @@
       "closureHint": "Use Move → Request closure to submit the outcome, deliverables and evidence.",
       "planVersion": "Version",
       "planVersionN": "Version {{n}}",
-      "planRejectedOn": "Rejected on {{date}}"
+      "planRejectedOn": "Rejected on {{date}}",
+      "editLocked": {
+        "taskPlanSubmitted": "The plan of this task has been submitted for approval, so the task cannot be edited until the plan is approved or returned."
+      }
     },
     "transition": {
       "title": "Move record",

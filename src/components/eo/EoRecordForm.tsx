@@ -22,6 +22,7 @@ import {
   useEoWorkflowStates,
   useEoRecord,
   useEoTaskPlanOnlyKeys,
+  useEoTaskPlanState,
 } from "../../hooks/useEoRecords";
 import { useLocalizedField } from "../../hooks/useLocalizedField";
 import {
@@ -314,10 +315,13 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
   ).data?.data;
   const planCodeOf = (stateId: string | null | undefined) =>
     planStates?.find((st) => st.id === stateId)?.code;
+  const taskPlan = useEoTaskPlanState(
+    record && recordType.key === "eo_task" ? record : undefined,
+  );
   const frozenKeys = useMemo(() => {
     if (!record) return new Set<string>();
     if (recordType.key === "eo_task") {
-      const code = planCodeOf(milestonePlan?.state_id);
+      const code = taskPlan.code;
       if (!code || !["submitted", "approved", "closed"].includes(code))
         return new Set<string>();
       return new Set([
@@ -333,7 +337,7 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
     }
     return new Set<string>();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [record, recordType.key, milestonePlan, planStates, persisted, fields]);
+  }, [record, recordType.key, taskPlan.code, planStates, persisted, fields]);
   const decisionPlans = useEoChildren(
     planTask && !record ? (parentRecord?.parent_record_id ?? "") : "",
     1,
