@@ -191,6 +191,14 @@ export function friendlyHeadline(
   if (fieldMessages.length > 0) {
     if (text && /already exists\.?$/i.test(text) && !isTechnicalMessage(text))
       return text;
+    const readable = [
+      ...new Set(
+        fieldMessages
+          .map((m) => friendlyFieldMessage(m).trim())
+          .filter((m) => m !== ""),
+      ),
+    ];
+    if (readable.length > 0) return readable.join(" ");
     return friendlyStatusMessage(400);
   }
   if (status >= 500) return friendlyStatusMessage(status, fallback);

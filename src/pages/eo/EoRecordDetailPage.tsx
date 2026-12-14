@@ -78,7 +78,7 @@ type TabKey =
 export const EoRecordDetailPage: React.FC = () => {
   const { t } = useTranslation();
   const { typeKey, id } = useParams<{ typeKey: string; id: string }>();
-  const { canEoRecordType } = usePermissions();
+  const { canEoRecordType, hasPermission } = usePermissions();
   const localize = useLocalizedField();
 
   const [tab, setTab] = useState<TabKey>("details");
@@ -332,6 +332,7 @@ export const EoRecordDetailPage: React.FC = () => {
     record?.parent_record_id &&
     !archived &&
     canEoRecordType("eo_execution_plan", "create") &&
+    hasPermission("eo:plans:resubmit") &&
     planVersions &&
     [...planVersions].sort((a, b) =>
       String(b.created_at).localeCompare(String(a.created_at)),
