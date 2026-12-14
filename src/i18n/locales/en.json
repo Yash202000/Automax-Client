@@ -6436,12 +6436,24 @@
       "planVersion": "Version",
       "planVersionN": "Version {{n}}",
       "planRejectedOn": "Rejected on {{date}}",
+"resubmitPlan": "Resubmit",
+      "resubmitPlanHint": "Opens a new version of this plan filled in with its details. Change what the rejection asked for, save it and submit it for approval.",
       "editLocked": {
         "taskPlanSubmitted": "The plan of this task has been submitted for approval, so the task cannot be edited until the plan is approved or returned.",
         "taskPlanRejected": "The plan of this task was rejected and is kept read-only. Add the task to the new plan version instead.",
         "planSubmitted": "This plan has been submitted for approval, so it cannot be edited until it is approved or rejected.",
         "planRejected": "This plan was rejected and is kept read-only. Add a new plan version from the decision instead."
       }
+    },
+    "progress": {
+      "overall": "Overall %",
+      "assignment": "Assignment %",
+      "plan": "Plan %",
+      "planned": "Planned %",
+      "actual": "Actual %",
+      "stages": "Stage %",
+      "taskHint": "Actual % is typed on the task; every level above it is updated automatically.",
+      "rolledUpHint": "Calculated by the system from the tasks' Actual %; it cannot be typed."
     },
     "transition": {
       "title": "Move record",
