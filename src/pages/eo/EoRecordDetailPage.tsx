@@ -21,6 +21,7 @@ import {
   useEoRecord,
   useEoTaskPlanOnlyKeys,
   useEoTaskPlanState,
+  useEoTasksAcross,
   useEoRecordTypes,
   useEoEffectiveFields,
   useEoTransitions,
@@ -105,6 +106,18 @@ export const EoRecordDetailPage: React.FC = () => {
     [allTypes],
   );
   const recordType = record ? typeById.get(record.record_type_id) : undefined;
+  const taskScope =
+    record && recordType?.key === "eo_directive"
+      ? { decisionId: record.id }
+      : record?.parent_record_id && recordType?.key === "eo_execution_plan"
+        ? { decisionId: record.parent_record_id, planId: record.id }
+        : undefined;
+  const scopedTaskCount = useEoTasksAcross(
+    taskScope?.decisionId,
+    allTypes.find((rt) => rt.key === "eo_assignment")?.id,
+    allTypes.find((rt) => rt.key === "eo_task")?.id,
+    taskScope?.planId,
+  ).tasks.length;
 
   const { fields } = useEoEffectiveFields(record?.record_type_id);
   const transitionsQuery = useEoTransitions(id ?? "");
@@ -591,6 +604,11 @@ export const EoRecordDetailPage: React.FC = () => {
                   key={c.childType.id}
                   recordId={record.id}
                   childType={c.childType}
+                  count={
+                    taskScope && c.childType.key === "eo_task"
+                      ? scopedTaskCount
+                      : undefined
+                  }
                   active={tab === `child:${c.childType.id}`}
                   onClick={() => setTab(`child:${c.childType.id}`)}
                 />
@@ -786,17 +804,7 @@ export const EoRecordDetailPage: React.FC = () => {
           </div>
         ) : activeChild ? (
           <EoChildTypePanel
-            taskScope={
-              recordType?.key === "eo_directive"
-                ? { decisionId: record.id }
-                : recordType?.key === "eo_execution_plan" &&
-                    record.parent_record_id
-                  ? {
-                      decisionId: record.parent_record_id,
-                      planId: record.id,
-                    }
-                  : undefined
-            }
+            taskScope={taskScope}
             key={`${record.id}:${activeChild.childType.id}`}
             recordId={record.id}
             childType={activeChild.childType}

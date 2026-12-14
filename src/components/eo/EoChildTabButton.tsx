@@ -9,6 +9,7 @@ interface Props {
   childType: EoRecordType;
   active: boolean;
   onClick: () => void;
+  count?: number;
 }
 
 /**
@@ -21,9 +22,11 @@ export const EoChildTabButton: React.FC<Props> = ({
   childType,
   active,
   onClick,
+  count,
 }) => {
   const localize = useLocalizedField();
-  const total = useEoChildren(recordId, 1, childType.id).data?.total_items;
+  const direct = useEoChildren(recordId, 1, childType.id).data?.total_items;
+  const total = count ?? direct;
   const name =
     localize(childType as unknown as Record<string, unknown>, "name") ||
     childType.name;
