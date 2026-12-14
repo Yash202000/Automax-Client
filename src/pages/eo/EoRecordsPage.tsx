@@ -1,4 +1,6 @@
 import React, { useMemo, useState } from "react";
+import { EoProgressMeter } from "../../components/eo/EoProgressSummary";
+import { eoProgressOf } from "../../lib/eoProgress";
 import { Link, useParams, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
@@ -459,6 +461,9 @@ export const EoRecordsPage: React.FC = () => {
                     <th className={headerCell}>
                       {t("eo.table.dueDate", "Due date")}
                     </th>
+                    <th className={headerCell}>
+                      {t("eo.table.progress", "Progress")}
+                    </th>
                     {extraColumns.map((f) => (
                       <th key={f.key} className={headerCell}>
                         {localize(
@@ -585,6 +590,11 @@ export const EoRecordsPage: React.FC = () => {
                           <span className="text-sm text-slate-700 dark:text-slate-300">
                             {formatDate(rec.due_date)}
                           </span>
+                        </td>
+                        <td className="px-6 py-4 min-w-[9rem]">
+                          <EoProgressMeter
+                            value={eoProgressOf(rt?.key, flat)}
+                          />
                         </td>
                         {extraColumns.map((f) => (
                           <td key={f.key} className="px-6 py-4">
