@@ -303,9 +303,30 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
     recordType.key === "eo_task" && !record && form
       ? (parentValues.assigned_body as string | undefined)
       : undefined;
-  const planType = useEoRecordTypes().data?.data?.find(
-    (rt) => rt.key === "eo_execution_plan",
-  );
+  const recordTypes = useEoRecordTypes().data?.data;
+  const planType = recordTypes?.find((rt) => rt.key === "eo_execution_plan");
+  const decisionType = recordTypes?.find((rt) => rt.key === "eo_directive");
+  const isTaskRecord = recordType.key === "eo_task";
+  const taskAssignment = useEoRecord(
+    isTaskRecord && record ? (record.parent_record_id ?? "") : "",
+    { retry: false },
+  ).data?.data;
+  const taskDecision = useEoRecord(
+    isTaskRecord && record ? (taskAssignment?.parent_record_id ?? "") : "",
+    { retry: false },
+  ).data?.data;
+  const decisionStates = useEoWorkflowStates(
+    isTaskRecord && record ? decisionType?.workflow_id : undefined,
+  ).data?.data;
+  const taskDecisionCode = decisionStates?.find(
+    (st) => st.id === taskDecision?.state_id,
+  )?.code;
+  const progressLocked =
+    isTaskRecord &&
+    fields.some((f) => f.key === "completion_rate") &&
+    (!record || taskDecisionCode !== "active");
+  const isDisabledKey = (key: string) =>
+    frozenKeys.has(key) || (progressLocked && key === "completion_rate");
   const planTypeId = planType?.id;
   const planStates = useEoWorkflowStates(
     record &&
@@ -660,7 +681,7 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
             value={form[field.key]}
             onChange={(v) => handleChange(field.key, v)}
             error={errors[field.key]}
-            disabled={isSubmitting || frozenKeys.has(field.key)}
+            disabled={isSubmitting || isDisabledKey(field.key)}
           />
         </div>
       );
@@ -717,7 +738,7 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
           value={value}
           onChange={locked ? () => undefined : handleChange}
           error={errors[field.key]}
-          disabled={isSubmitting || frozenKeys.has(field.key)}
+          disabled={isSubmitting || isDisabledKey(field.key)}
           locked={locked}
           recordId={record?.id}
           persistedValue={persisted[field.key]}
@@ -772,6 +793,23 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
               ))}
             </ul>
           </div>
+        </div>
+      )}
+
+      {progressLocked && (
+        <div
+          role="status"
+          className="rounded-xl border border-blue-200 dark:border-blue-800/60 bg-blue-50 dark:bg-blue-950/30 p-4 text-sm text-blue-800 dark:text-blue-300"
+        >
+          {record
+            ? t(
+                "eo.form.progressLocked.notActive",
+                "Actual % can be updated only while the decision is Active.",
+              )
+            : t(
+                "eo.form.progressLocked.create",
+                "Actual % starts at 0. It can be updated once the decision is Active.",
+              )}
         </div>
       )}
 

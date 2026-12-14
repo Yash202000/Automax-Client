@@ -6169,6 +6169,10 @@
         "unrecognisedHint": "This code is not in the current list of choices (it may have been deactivated or removed)."
       },
       "selectUser": "Select a user",
+      "progressLocked": {
+        "notActive": "Actual % can be updated only while the decision is Active.",
+        "create": "Actual % starts at 0. It can be updated once the decision is Active."
+      },
       "frozen": {
         "task": "The plan of this task has been submitted, so its fields are read-only. Actual % and evidence can still be updated.",
         "planApproved": "This plan has been approved, so its header is read-only.",
@@ -6448,6 +6452,7 @@
       }
     },
     "taskProgress": {
+      "rejected": "Rejected with its plan — not counted in progress",
       "done": "Completed",
       "notStarted": "Not started",
       "behind": "Behind plan by {{n}}",
