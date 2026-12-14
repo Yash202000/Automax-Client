@@ -105,7 +105,6 @@ interface EoChangeField {
  * transition" because the refusal carries a field map and no message.
  */
 const ATTACHMENTS_KEY = "attachments";
-const EO_REJECTION_REASON_MIN = 20;
 
 export const EoTransitionModal: React.FC<EoTransitionModalProps> = ({
   recordId,
@@ -217,19 +216,26 @@ export const EoTransitionModal: React.FC<EoTransitionModalProps> = ({
       );
   }, [selectedTransition, fieldByKey]);
 
-  const isPlanReject =
-    selectedTransition?.code === "reject" &&
-    fields.some((f) => f.key === "rejection_reason");
-  const commentMin = isPlanReject ? EO_REJECTION_REASON_MIN : 0;
+  const commentMin = selectedTransition?.comment_min_length ?? 0;
+  const commentFieldKey = selectedTransition?.comment_field_key ?? "";
+  const commentField = commentFieldKey
+    ? fieldByKey.get(commentFieldKey)
+    : undefined;
+  const commentLabel =
+    (commentField &&
+      localize(commentField as unknown as Record<string, unknown>, "label")) ||
+    (commentFieldKey === "rejection_reason"
+      ? t("eo.transition.rejectionReasonLabel", "Rejection Reason")
+      : t("eo.transition.commentLabel", "Comment"));
   const commentLength = [...comment.trim()].length;
   const commentTooShort = commentMin > 0 && commentLength < commentMin;
   const commentRequired = useMemo(() => {
-    if (isPlanReject) return true;
+    if (commentMin > 0) return true;
     if (!selectedTransition?.requirements) return false;
     return selectedTransition.requirements.some(
       (r) => r.requirement_type === "comment" && r.is_mandatory,
     );
-  }, [selectedTransition, isPlanReject]);
+  }, [selectedTransition, commentMin]);
 
   const attachmentRequirement = useMemo(
     () =>
@@ -674,12 +680,7 @@ export const EoTransitionModal: React.FC<EoTransitionModalProps> = ({
                     htmlFor="eo-transition-comment"
                     className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1"
                   >
-                    {isPlanReject
-                      ? t(
-                          "eo.transition.rejectionReasonLabel",
-                          "Rejection Reason",
-                        )
-                      : t("eo.transition.commentLabel", "Comment")}{" "}
+                    {commentLabel}{" "}
                     {commentRequired ? (
                       <span className="text-red-500">*</span>
                     ) : (
@@ -701,16 +702,23 @@ export const EoTransitionModal: React.FC<EoTransitionModalProps> = ({
                     rows={3}
                     className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none resize-none"
                     placeholder={
-                      isPlanReject
+                      commentFieldKey === "rejection_reason" && commentMin > 0
                         ? t("eo.transition.rejectionReasonPlaceholder", {
                             min: commentMin,
                             defaultValue:
                               "Enter the reason for rejecting the plan (minimum {{min}} characters)",
                           })
-                        : t(
-                            "eo.transition.commentPlaceholder",
-                            "Why is the record moving?",
-                          )
+                        : commentMin > 0
+                          ? t("eo.transition.commentMinPlaceholder", {
+                              label: commentLabel,
+                              min: commentMin,
+                              defaultValue:
+                                "Enter the {{label}} (minimum {{min}} characters)",
+                            })
+                          : t(
+                              "eo.transition.commentPlaceholder",
+                              "Why is the record moving?",
+                            )
                     }
                   />
                   {commentMin > 0 && (
@@ -732,9 +740,10 @@ export const EoTransitionModal: React.FC<EoTransitionModalProps> = ({
                       >
                         {commentTooShort && commentLength > 0
                           ? t("eo.transition.rejectionReasonShort", {
+                              label: commentLabel,
                               min: commentMin,
                               defaultValue:
-                                "Rejection reason must be at least {{min}} characters.",
+                                "{{label}} must be at least {{min}} characters.",
                             })
                           : t("eo.transition.rejectionReasonHint", {
                               min: commentMin,
