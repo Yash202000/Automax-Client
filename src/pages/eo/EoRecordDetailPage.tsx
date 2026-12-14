@@ -13,6 +13,7 @@ import {
   Network,
   Paperclip,
   Pencil,
+  RotateCcw,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -319,6 +320,26 @@ export const EoRecordDetailPage: React.FC = () => {
                 "This plan was rejected and is kept read-only. Add a new plan version from the decision instead.",
               )
             : null;
+  const isRejectedPlan =
+    recordType?.key === "eo_execution_plan" && recordStateCode === "rejected";
+  const planVersions = useEoChildren(
+    isRejectedPlan ? (record?.parent_record_id ?? "") : "",
+    1,
+    recordType?.id,
+  ).data?.data;
+  const resubmitPath =
+    isRejectedPlan &&
+    record?.parent_record_id &&
+    !archived &&
+    canEoRecordType("eo_execution_plan", "create") &&
+    planVersions &&
+    [...planVersions].sort((a, b) =>
+      String(b.created_at).localeCompare(String(a.created_at)),
+    )[0]?.id === record.id
+      ? `/eo/eo_execution_plan/new?parent=${encodeURIComponent(
+          record.parent_record_id,
+        )}&link=eo_execution_plan_parent`
+      : null;
   // POST /eo-records/:id/transition asks for eo:transition AND the type's
   // UPDATE code — a transition is a write. There is no eo:<key>:transition.
   const canTransition =
@@ -456,6 +477,19 @@ export const EoRecordDetailPage: React.FC = () => {
                     )}
                   </button>
                 ))}
+              {resubmitPath && (
+                <Link
+                  to={resubmitPath}
+                  title={t(
+                    "eo.detail.resubmitPlanHint",
+                    "Opens a new version of this plan filled in with its details. Change what the rejection asked for, save it and submit it for approval.",
+                  )}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition-colors"
+                >
+                  <RotateCcw className="w-4 h-4" />
+                  {t("eo.detail.resubmitPlan", "Resubmit")}
+                </Link>
+              )}
               {canUpdate && typeKey && editLockedReason && (
                 <button
                   type="button"
