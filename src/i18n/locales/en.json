@@ -6166,7 +6166,6 @@
       "selectUser": "Select a user",
       "frozen": {
         "task": "The plan of this task has been submitted, so its fields are read-only. Actual % and evidence can still be updated.",
-        "planRejected": "This plan was rejected and is read-only. Prepare a new version instead.",
         "planApproved": "This plan has been approved, so its header is read-only."
       },
       "milestone": {

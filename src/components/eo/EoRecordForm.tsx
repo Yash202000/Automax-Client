@@ -331,7 +331,6 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
     }
     if (recordType.key === "eo_execution_plan") {
       const code = planCodeOf(record.state_id);
-      if (code === "rejected") return new Set(fields.map((f) => f.key));
       if (code === "approved" || code === "closed")
         return new Set(EO_PLAN_HEADER_KEYS);
     }
@@ -779,15 +778,10 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
                 "eo.form.frozen.task",
                 "The plan of this task has been submitted, so its fields are read-only. Actual % and evidence can still be updated.",
               )
-            : planCodeOf(record?.state_id) === "rejected"
-              ? t(
-                  "eo.form.frozen.planRejected",
-                  "This plan was rejected and is read-only. Prepare a new version instead.",
-                )
-              : t(
-                  "eo.form.frozen.planApproved",
-                  "This plan has been approved, so its header is read-only.",
-                )}
+            : t(
+                "eo.form.frozen.planApproved",
+                "This plan has been approved, so its header is read-only.",
+              )}
         </div>
       )}
 
