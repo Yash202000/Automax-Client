@@ -31,6 +31,7 @@ import { useLocalizedField } from "../../hooks/useLocalizedField";
 import { EoFieldValue } from "../../components/eo/EoFieldValue";
 import { EoStateBadge } from "../../components/eo/EoStateBadge";
 import { EoRecordFacts } from "../../components/eo/EoRecordFacts";
+import { EoProgressSummary } from "../../components/eo/EoProgressSummary";
 import { EoRecordHistory } from "../../components/eo/EoRecordHistory";
 import { EoExecutionTracker } from "../../components/eo/EoExecutionTracker";
 import { EoTransitionModal } from "../../components/eo/EoTransitionModal";
@@ -497,6 +498,12 @@ export const EoRecordDetailPage: React.FC = () => {
           typeById={typeById}
         />
       </div>
+
+      <EoProgressSummary
+        typeKey={recordType?.key}
+        values={values}
+        fields={fields}
+      />
 
       {archived && (
         <div className="rounded-xl border border-amber-300 dark:border-amber-700/60 bg-amber-50 dark:bg-amber-900/20 p-4">

@@ -6443,6 +6443,16 @@
         "planRejected": "This plan was rejected and is kept read-only. Add a new plan version from the decision instead."
       }
     },
+    "progress": {
+      "overall": "Overall %",
+      "assignment": "Assignment %",
+      "plan": "Plan %",
+      "planned": "Planned %",
+      "actual": "Actual %",
+      "stages": "Stage %",
+      "taskHint": "Actual % is typed on the task; every level above it is updated automatically.",
+      "rolledUpHint": "Calculated by the system from the tasks' Actual %; it cannot be typed."
+    },
     "transition": {
       "title": "Move record",
       "chooseLabel": "Transition",
