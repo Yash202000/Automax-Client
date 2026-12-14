@@ -22,6 +22,7 @@ import {
   useEoWorkflowStates,
   useEoRecord,
   useEoTaskPlanOnlyKeys,
+  useEoTaskPlanState,
 } from "../../hooks/useEoRecords";
 import { useLocalizedField } from "../../hooks/useLocalizedField";
 import {
@@ -314,10 +315,13 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
   ).data?.data;
   const planCodeOf = (stateId: string | null | undefined) =>
     planStates?.find((st) => st.id === stateId)?.code;
+  const taskPlan = useEoTaskPlanState(
+    record && recordType.key === "eo_task" ? record : undefined,
+  );
   const frozenKeys = useMemo(() => {
     if (!record) return new Set<string>();
     if (recordType.key === "eo_task") {
-      const code = planCodeOf(milestonePlan?.state_id);
+      const code = taskPlan.code;
       if (!code || !["submitted", "approved", "closed"].includes(code))
         return new Set<string>();
       return new Set([
@@ -327,13 +331,12 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
     }
     if (recordType.key === "eo_execution_plan") {
       const code = planCodeOf(record.state_id);
-      if (code === "rejected") return new Set(fields.map((f) => f.key));
       if (code === "approved" || code === "closed")
         return new Set(EO_PLAN_HEADER_KEYS);
     }
     return new Set<string>();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [record, recordType.key, milestonePlan, planStates, persisted, fields]);
+  }, [record, recordType.key, taskPlan.code, planStates, persisted, fields]);
   const decisionPlans = useEoChildren(
     planTask && !record ? (parentRecord?.parent_record_id ?? "") : "",
     1,
@@ -775,15 +778,10 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
                 "eo.form.frozen.task",
                 "The plan of this task has been submitted, so its fields are read-only. Actual % and evidence can still be updated.",
               )
-            : planCodeOf(record?.state_id) === "rejected"
-              ? t(
-                  "eo.form.frozen.planRejected",
-                  "This plan was rejected and is read-only. Prepare a new version instead.",
-                )
-              : t(
-                  "eo.form.frozen.planApproved",
-                  "This plan has been approved, so its header is read-only.",
-                )}
+            : t(
+                "eo.form.frozen.planApproved",
+                "This plan has been approved, so its header is read-only.",
+              )}
         </div>
       )}
 

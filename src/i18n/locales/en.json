@@ -6169,7 +6169,6 @@
       "selectUser": "Select a user",
       "frozen": {
         "task": "The plan of this task has been submitted, so its fields are read-only. Actual % and evidence can still be updated.",
-        "planRejected": "This plan was rejected and is read-only. Prepare a new version instead.",
         "planApproved": "This plan has been approved, so its header is read-only."
       },
       "milestone": {
@@ -6432,7 +6431,10 @@
       "closureHint": "Use Move → Request closure to submit the outcome, deliverables and evidence.",
       "planVersion": "Version",
       "planVersionN": "Version {{n}}",
-      "planRejectedOn": "Rejected on {{date}}"
+      "planRejectedOn": "Rejected on {{date}}",
+      "editLocked": {
+        "taskPlanSubmitted": "The plan of this task has been submitted for approval, so the task cannot be edited until the plan is approved or returned."
+      }
     },
     "transition": {
       "title": "Move record",
@@ -6440,6 +6442,12 @@
       "commentLabel": "Comment",
       "commentOptional": "(optional)",
       "commentPlaceholder": "Why is the record moving?",
+      "rejectionReasonLabel": "Rejection Reason",
+      "rejectionReasonPlaceholder": "Enter the reason for rejecting the plan (minimum {{min}} characters)",
+      "commentMinPlaceholder": "Enter the {{label}} (minimum {{min}} characters)",
+      "rejectionReasonHint": "At least {{min}} characters are required.",
+      "rejectionReasonShort": "{{label}} must be at least {{min}} characters.",
+      "rejectionReasonCount": "{{n}}/{{min}} minimum",
       "noTransitions": "No transitions are available from this state.",
       "readFailed": "The available steps could not be loaded",
       "readFailedHint": "This is a problem reaching the server — it does not mean this record has nowhere to go.",

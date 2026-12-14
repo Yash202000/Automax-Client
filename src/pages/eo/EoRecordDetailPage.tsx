@@ -14,10 +14,12 @@ import {
   Paperclip,
   Pencil,
 } from "lucide-react";
+import { toast } from "sonner";
 import {
   useEoChildren,
   useEoRecord,
   useEoTaskPlanOnlyKeys,
+  useEoTaskPlanState,
   useEoRecordTypes,
   useEoEffectiveFields,
   useEoTransitions,
@@ -289,6 +291,16 @@ export const EoRecordDetailPage: React.FC = () => {
   // PUT /eo-records/:id asks for eo:update AND eo:<key>:update.
   const archived = record?.archived === true;
   const canUpdate = canEoRecordType(recordType?.key, "update") && !archived;
+  const taskPlan = useEoTaskPlanState(
+    recordType?.key === "eo_task" ? record : undefined,
+  );
+  const editLockedReason =
+    recordType?.key === "eo_task" && taskPlan.code === "submitted"
+      ? t(
+          "eo.detail.editLocked.taskPlanSubmitted",
+          "The plan of this task has been submitted for approval, so the task cannot be edited until the plan is approved or returned.",
+        )
+      : null;
   // POST /eo-records/:id/transition asks for eo:transition AND the type's
   // UPDATE code — a transition is a write. There is no eo:<key>:transition.
   const canTransition =
@@ -426,7 +438,19 @@ export const EoRecordDetailPage: React.FC = () => {
                     )}
                   </button>
                 ))}
-              {canUpdate && typeKey && (
+              {canUpdate && typeKey && editLockedReason && (
+                <button
+                  type="button"
+                  aria-disabled="true"
+                  title={editLockedReason}
+                  onClick={() => toast.error(editLockedReason)}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 border border-slate-300 dark:border-slate-600 bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 rounded-lg text-sm font-medium cursor-not-allowed"
+                >
+                  <Pencil className="w-4 h-4" />
+                  {t("common.edit")}
+                </button>
+              )}
+              {canUpdate && typeKey && !editLockedReason && (
                 <Link
                   to={`/eo/${typeKey}/${record.id}/edit`}
                   className="inline-flex items-center gap-1.5 px-3 py-2 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-lg text-sm font-medium transition-colors"
@@ -742,7 +766,7 @@ export const EoRecordDetailPage: React.FC = () => {
           transitionsQuery={transitionsQuery}
           fields={fields}
           editPath={
-            canUpdate && typeKey
+            canUpdate && typeKey && !editLockedReason
               ? `/eo/${typeKey}/${record.id}/edit`
               : undefined
           }

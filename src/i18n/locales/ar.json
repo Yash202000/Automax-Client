@@ -6178,7 +6178,6 @@
       "selectUser": "اختر مستخدمًا",
       "frozen": {
         "task": "تم تقديم خطة هذه المهمة، لذلك أصبحت حقولها للقراءة فقط. يمكن تحديث النسبة الفعلية والأدلة.",
-        "planRejected": "رُفضت هذه الخطة وأصبحت للقراءة فقط. أعدّ نسخة جديدة بدلاً من ذلك.",
         "planApproved": "تم اعتماد هذه الخطة، لذلك أصبحت بياناتها الرئيسية للقراءة فقط."
       },
       "milestone": {
@@ -6453,7 +6452,10 @@
       "closureHint": "استخدم نقل ← طلب الإغلاق لتقديم النتيجة والمخرجات والأدلة.",
       "planVersion": "الإصدار",
       "planVersionN": "الإصدار {{n}}",
-      "planRejectedOn": "رُفضت في {{date}}"
+      "planRejectedOn": "رُفضت في {{date}}",
+      "editLocked": {
+        "taskPlanSubmitted": "تم إرسال خطة هذه المهمة للاعتماد، لذا لا يمكن تعديل المهمة حتى يتم اعتماد الخطة أو إعادتها."
+      }
     },
     "transition": {
       "title": "نقل السجل",
@@ -6461,6 +6463,12 @@
       "commentLabel": "ملاحظة",
       "commentOptional": "(اختياري)",
       "commentPlaceholder": "ما سبب نقل السجل؟",
+      "rejectionReasonLabel": "سبب الرفض",
+      "rejectionReasonPlaceholder": "أدخل سبب رفض الخطة (بحد أدنى {{min}} حرفاً)",
+      "commentMinPlaceholder": "أدخل {{label}} (بحد أدنى {{min}} حرفاً)",
+      "rejectionReasonHint": "يلزم إدخال {{min}} حرفاً على الأقل.",
+      "rejectionReasonShort": "يجب ألا يقل {{label}} عن {{min}} حرفاً.",
+      "rejectionReasonCount": "{{n}}/{{min}} كحد أدنى",
       "noTransitions": "لا توجد إجراءات متاحة من هذه الحالة.",
       "readFailed": "تعذّر تحميل الخطوات المتاحة",
       "readFailedHint": "المشكلة في الاتصال بالخادم، وهذا لا يعني أن هذا السجل بلا خطوة تالية.",
