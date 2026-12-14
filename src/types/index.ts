@@ -2089,6 +2089,11 @@ export interface Settings {
   // Values are normally URL strings, but are read defensively (see
   // resolveLogoUrl) in case the API returns attachment objects.
   settings_attachments?: Partial<Record<string, unknown>> | null;
+  /**
+   * Public configs of the "settings" module: config name -> stored value
+   * (e.g. modules.theme, see parseThemeConfig). Absent when there are none.
+   */
+  modules?: Partial<Record<string, unknown>> | null;
 }
 
 export interface SettingsUpdateRequest {

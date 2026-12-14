@@ -1289,6 +1289,8 @@
     "municipality3Label": "Municipality 3 Label",
     "municipalityPlaceholder": "e.g. Riyadh Municipality",
     "attachments": {
+      "saved": "Attachment settings saved.",
+      "save": "Save attachment settings",
       "title": "Attachment & File Types Configuration",
       "activePolicies": "Active Policies",
       "description": "Set upload limits and allowed file types for citizens and internal users.",
@@ -1358,6 +1360,70 @@
       "save": "Save draft settings",
       "saved": "Draft settings saved. They apply within a minute.",
       "loadFailed": "Couldn't load the draft settings."
+    },
+    "map": {
+      "save": "Save map settings",
+      "saved": "Map settings saved."
+    },
+    "theme": {
+      "title": "Brand theme",
+      "description": "Brand and page colours for light and dark mode.",
+      "notSaved": "No theme is saved yet. Save to apply these colours for everyone.",
+      "appliesToAll": "Saved colours apply for every user.",
+      "conflict": "Someone else changed the theme. Their colours are loaded; make your changes again.",
+      "loadFailed": "Couldn't load the saved theme. Reload the page to try again.",
+      "primary": "Primary",
+      "primaryHint": "Buttons, links and active menu item",
+      "secondary": "Secondary",
+      "secondaryHint": "Secondary buttons and badges",
+      "accent": "Accent",
+      "accentHint": "Active menu item gradient and highlights",
+      "sidebar": "Sidebar",
+      "sidebarHint": "Sidebar background",
+      "background": "Background",
+      "backgroundHint": "Page background",
+      "card": "Card",
+      "cardHint": "Cards, dialogs and menus",
+      "text": "Text",
+      "textHint": "Main text; borders follow it",
+      "groups": {
+        "brand": "Brand",
+        "pages": "Pages"
+      },
+      "invalid": "Enter a colour as #RRGGBB",
+      "resetDefault": "Reset to default",
+      "save": "Save theme",
+      "saved": "Theme saved.",
+      "preview": "Preview",
+      "previewMenu": "Menu",
+      "previewDashboard": "Dashboard",
+      "previewRequests": "Requests",
+      "previewUsers": "Users",
+      "previewSettings": "Settings",
+      "previewTitle": "Request #1042",
+      "previewBadge": "Open",
+      "previewBody": "Assigned to the support team. Due in 2 days.",
+      "previewProgress": "Progress",
+      "previewCancel": "Cancel",
+      "previewButton": "Save",
+      "status": {
+        "notSaved": "Not saved yet",
+        "unsaved": "Unsaved changes",
+        "applied": "Applied"
+      },
+      "presets": {
+        "title": "Start from a palette",
+        "default": "Default",
+        "forest": "Forest",
+        "navy": "Navy",
+        "charcoal": "Charcoal",
+        "burgundy": "Burgundy"
+      },
+      "mode": {
+        "title": "Colour mode",
+        "light": "Light mode",
+        "dark": "Dark mode"
+      }
     }
   },
   "profile": {
