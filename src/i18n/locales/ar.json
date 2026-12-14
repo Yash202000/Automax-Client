@@ -6502,6 +6502,7 @@
       "commentLabel": "ملاحظة",
       "commentOptional": "(اختياري)",
       "commentPlaceholder": "ما سبب نقل السجل؟",
+      "autoFilled": "يُعبأ حقل {{field}} تلقائياً عند التأكيد.",
       "rejectionReasonLabel": "سبب الرفض",
       "rejectionReasonPlaceholder": "أدخل سبب رفض الخطة (بحد أدنى {{min}} حرفاً)",
       "commentMinPlaceholder": "أدخل {{label}} (بحد أدنى {{min}} حرفاً)",

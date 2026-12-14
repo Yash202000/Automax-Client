@@ -213,7 +213,9 @@ export const EoTransitionModal: React.FC<EoTransitionModalProps> = ({
    */
   const changeFields = useMemo<EoChangeField[]>(() => {
     const changes = selectedTransition?.field_changes ?? [];
+    const auto = new Set(selectedTransition?.auto_field_keys ?? []);
     return [...changes]
+      .filter((change) => !auto.has(change.field_name))
       .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
       .map((change) => ({ change, field: fieldByKey.get(change.field_name) }))
       .filter(
@@ -805,6 +807,26 @@ export const EoTransitionModal: React.FC<EoTransitionModalProps> = ({
                       "This step needs the following",
                     )}
                   </p>
+                  {(selectedTransition?.auto_field_keys ?? []).map((key) => {
+                    const autoField = fieldByKey.get(key);
+                    if (!autoField) return null;
+                    return (
+                      <div
+                        key={key}
+                        className="rounded-lg border border-blue-200 dark:border-blue-800/60 bg-blue-50 dark:bg-blue-950/30 px-3 py-2 text-sm text-blue-800 dark:text-blue-300"
+                      >
+                        {t("eo.transition.autoFilled", {
+                          field:
+                            localize(
+                              autoField as unknown as Record<string, unknown>,
+                              "label",
+                            ) || autoField.key,
+                          defaultValue:
+                            "{{field}} is filled in automatically when you confirm.",
+                        })}
+                      </div>
+                    );
+                  })}
                   {changeFields.map(({ change, field }) => (
                     <EoFieldInput
                       key={field.key}

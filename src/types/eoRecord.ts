@@ -338,6 +338,7 @@ export interface EoAvailableTransition extends WorkflowTransition {
   blocking_hidden_count?: number;
   comment_min_length?: number;
   comment_field_key?: string;
+  auto_field_keys?: string[];
 }
 
 export type EoWorkflowState = WorkflowState;

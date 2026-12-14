@@ -6477,6 +6477,7 @@
       "commentLabel": "Comment",
       "commentOptional": "(optional)",
       "commentPlaceholder": "Why is the record moving?",
+      "autoFilled": "{{field}} is filled in automatically when you confirm.",
       "rejectionReasonLabel": "Rejection Reason",
       "rejectionReasonPlaceholder": "Enter the reason for rejecting the plan (minimum {{min}} characters)",
       "commentMinPlaceholder": "Enter the {{label}} (minimum {{min}} characters)",
