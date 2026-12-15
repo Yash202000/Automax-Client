@@ -198,8 +198,8 @@ export const EoTrackerFilters: React.FC<EoTrackerFiltersProps> = ({
   }
 
   return (
-    <div className="rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 p-4 space-y-3">
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
+    <div className="rounded-lg border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 p-4 space-y-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-start">
         {/* Search */}
         <div className="sm:col-span-2">
           <label htmlFor="eo-tracker-search" className={labelClass}>

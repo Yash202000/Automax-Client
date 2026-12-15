@@ -1,6 +1,5 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { GoalProgressBar } from "../goals/GoalProgressBar";
 import { eoMilestoneNames } from "../../lib/eoAssignment";
 import type { EoFieldDefinition } from "../../types/eoRecord";
 import {
@@ -19,18 +18,23 @@ export const EoProgressMeter: React.FC<{
   label?: string;
   value: number | null;
 }> = ({ label, value }) => (
-  <div className="min-w-[8rem] flex-1">
-    <div className="flex items-baseline justify-between gap-3 mb-1">
-      {label && (
-        <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-          {label}
-        </span>
-      )}
-      <span className="text-sm font-semibold tabular-nums text-slate-900 dark:text-white">
+  <div className="min-w-[8rem]">
+    {label && (
+      <div className="mb-1 text-xs font-medium text-slate-500 dark:text-slate-400">
+        {label}
+      </div>
+    )}
+    <div className="flex items-center gap-2">
+      <div className="h-1.5 flex-1 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+        <div
+          className="h-full rounded-full bg-blue-600 dark:bg-blue-500"
+          style={{ width: `${Math.min(100, Math.max(0, value ?? 0))}%` }}
+        />
+      </div>
+      <span className="min-w-[2.75rem] text-sm tabular-nums ltr:text-right rtl:text-left text-slate-700 dark:text-slate-200">
         {value === null ? "-" : `${Math.round(value * 100) / 100}%`}
       </span>
     </div>
-    <GoalProgressBar progress={value ?? 0} size="sm" />
   </div>
 );
 
@@ -57,8 +61,10 @@ export const EoProgressSummary: React.FC<EoProgressSummaryProps> = ({
       : {};
 
   return (
-    <div className="rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/40 p-4 space-y-4">
-      <div className="flex flex-wrap gap-6">
+    <div className="mt-4 space-y-4">
+      <div
+        className={`grid grid-cols-1 gap-x-8 gap-y-3 ${shown.length > 1 ? "sm:grid-cols-2 max-w-3xl" : "max-w-sm"}`}
+      >
         {shown.map((l) => (
           <EoProgressMeter
             key={l.key}
@@ -69,10 +75,10 @@ export const EoProgressSummary: React.FC<EoProgressSummaryProps> = ({
       </div>
       {stages.length > 0 && (
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
+          <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-2">
             {t("eo.progress.stages", "Stage %")}
           </p>
-          <ul className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-3">
+          <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-x-8 gap-y-3">
             {stages.map((name) => (
               <li key={name}>
                 <EoProgressMeter
@@ -84,17 +90,6 @@ export const EoProgressSummary: React.FC<EoProgressSummaryProps> = ({
           </ul>
         </div>
       )}
-      <p className="text-xs text-slate-500 dark:text-slate-400">
-        {isTask
-          ? t(
-              "eo.progress.taskHint",
-              "Actual % is typed on the task; every level above it is updated automatically.",
-            )
-          : t(
-              "eo.progress.rolledUpHint",
-              "Calculated by the system from the tasks' Actual %; it cannot be typed.",
-            )}
-      </p>
     </div>
   );
 };

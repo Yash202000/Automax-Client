@@ -18,7 +18,7 @@ interface EoStageRow {
 }
 
 const inputClasses =
-  "w-full px-3 py-2 bg-[hsl(var(--background))] border-2 border-[hsl(var(--border))] rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))] transition-all disabled:opacity-60";
+  "w-full px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))] transition-all disabled:opacity-60";
 
 const emptyRow = (): EoStageRow => ({
   name: "",
@@ -64,7 +64,7 @@ const totalWeeksOf = (rows: EoStageRow[]) =>
 const Header: React.FC<{ editable: boolean }> = ({ editable }) => {
   const { t } = useTranslation();
   return (
-    <thead className="bg-blue-900 text-white">
+    <thead className="bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
       <tr>
         <th className="px-3 py-2 text-start font-medium min-w-[180px]">
           {t("eo.plan.stages.name", "Stage name")}
@@ -151,7 +151,7 @@ export const EoMilestonesEditor: React.FC<EoMilestonesEditorProps> = ({
   };
 
   return (
-    <div className="rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 p-6 space-y-3">
+    <div className="rounded-lg border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 p-4 lg:p-5 space-y-3">
       <div className="flex flex-wrap items-baseline gap-2">
         <h3 className="text-sm font-semibold text-[hsl(var(--foreground))]">
           {label}

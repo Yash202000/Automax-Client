@@ -5,13 +5,7 @@ import {
   ArrowLeft,
   AlertCircle,
   Archive,
-  CheckCircle2,
-  FileText,
   GitBranch,
-  History,
-  LineChart,
-  Network,
-  Paperclip,
   Pencil,
   RotateCcw,
 } from "lucide-react";
@@ -372,7 +366,7 @@ export const EoRecordDetailPage: React.FC = () => {
 
   if (recordQuery.error || !record) {
     return (
-      <div className="rounded-xl border border-red-300 dark:border-red-700/60 bg-red-50 dark:bg-red-900/20 p-6">
+      <div className="rounded-lg border border-red-300 dark:border-red-700/60 bg-red-50 dark:bg-red-900/20 p-6">
         <div className="flex items-center gap-3">
           <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400" />
           <div>
@@ -398,14 +392,14 @@ export const EoRecordDetailPage: React.FC = () => {
     record.reference;
 
   const tabClass = (key: TabKey) =>
-    `inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap px-3.5 py-3 text-sm font-medium border-b-2 -mb-px transition-colors ${
+    `inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap px-3 py-2.5 text-sm font-medium border-b-2 -mb-px transition-colors ${
       tab === key
         ? "border-blue-600 text-blue-600 dark:text-blue-400"
         : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
     }`;
 
   return (
-    <div className="space-y-6 animate-fade-in">
+    <div className="space-y-4">
       {/* Breadcrumb */}
       <div className="flex items-center gap-2 text-sm">
         <Link
@@ -423,11 +417,11 @@ export const EoRecordDetailPage: React.FC = () => {
       </div>
 
       {/* Header */}
-      <div className="rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 p-6">
+      <div className="rounded-lg border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 px-5 py-4">
         <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
           <div className="flex-1 min-w-0">
-            <div className="flex flex-wrap items-center gap-3 mb-2">
-              <h1 className="text-xl font-bold text-slate-900 dark:text-white truncate">
+            <div className="flex flex-wrap items-center gap-3 mb-1">
+              <h1 className="text-lg font-semibold text-slate-900 dark:text-white truncate">
                 {subject}
               </h1>
               <EoStateBadge
@@ -545,18 +539,17 @@ export const EoRecordDetailPage: React.FC = () => {
           stateMap={stateMap}
           typeById={typeById}
         />
+        <EoProgressSummary
+          typeKey={recordType?.key}
+          values={values}
+          fields={fields.filter(
+            (f) => !(taskPlanOnly.has(f.key) && !values.parent_plan),
+          )}
+        />
       </div>
 
-      <EoProgressSummary
-        typeKey={recordType?.key}
-        values={values}
-        fields={fields.filter(
-          (f) => !(taskPlanOnly.has(f.key) && !values.parent_plan),
-        )}
-      />
-
       {archived && (
-        <div className="rounded-xl border border-amber-300 dark:border-amber-700/60 bg-amber-50 dark:bg-amber-900/20 p-4">
+        <div className="rounded-lg border border-amber-300 dark:border-amber-700/60 bg-amber-50 dark:bg-amber-900/20 p-4">
           <div className="flex items-center gap-3">
             <Archive className="w-5 h-5 shrink-0 text-amber-600 dark:text-amber-400" />
             <div>
@@ -572,20 +565,18 @@ export const EoRecordDetailPage: React.FC = () => {
       )}
 
       {/* Tabs */}
-      <div className="rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 overflow-hidden">
+      <div className="rounded-lg border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 overflow-hidden">
         <div className="flex items-center gap-1 overflow-x-auto scrollbar-hide border-b border-slate-200 dark:border-slate-700/60 px-3">
           <button
             onClick={() => setTab("details")}
             className={tabClass("details")}
           >
-            <FileText className="w-4 h-4" aria-hidden="true" />
             {t("eo.detail.tabs.details", "Details")}
           </button>
           <button
             onClick={() => setTab("attachments")}
             className={tabClass("attachments")}
           >
-            <Paperclip className="w-4 h-4" aria-hidden="true" />
             {t("eo.detail.tabs.attachments", "Attachments")}
             {attachmentCount > 0 && (
               <span className="inline-flex min-w-[1.25rem] justify-center items-center px-1.5 rounded-full bg-slate-500/10 text-xs tabular-nums">
@@ -595,7 +586,7 @@ export const EoRecordDetailPage: React.FC = () => {
           </button>
           {childTabs.length > 0 && (
             <div
-              className="flex shrink-0 items-center gap-0.5 mx-1.5 my-1.5 p-1 rounded-lg bg-indigo-50/70 dark:bg-indigo-500/10 ring-1 ring-indigo-200/70 dark:ring-indigo-400/20"
+              className="flex shrink-0 items-center gap-1"
               role="group"
               aria-label={t("eo.detail.tabs.childGroup", "Child records")}
             >
@@ -610,6 +601,7 @@ export const EoRecordDetailPage: React.FC = () => {
                       : undefined
                   }
                   active={tab === `child:${c.childType.id}`}
+                  className={tabClass(`child:${c.childType.id}`)}
                   onClick={() => setTab(`child:${c.childType.id}`)}
                 />
               ))}
@@ -629,7 +621,6 @@ export const EoRecordDetailPage: React.FC = () => {
               }
               className={`${tabClass("closure")} disabled:opacity-50 disabled:cursor-not-allowed`}
             >
-              <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
               {t("eo.detail.tabs.closure", "Closure Requirements")}
             </button>
           )}
@@ -637,14 +628,12 @@ export const EoRecordDetailPage: React.FC = () => {
             onClick={() => setTab("hierarchy")}
             className={tabClass("hierarchy")}
           >
-            <Network className="w-4 h-4" aria-hidden="true" />
             {t("eo.detail.tabs.hierarchy", "Hierarchy")}
           </button>
           <button
             onClick={() => setTab("history")}
             className={tabClass("history")}
           >
-            <History className="w-4 h-4" aria-hidden="true" />
             {t("eo.detail.tabs.history", "History")}
             {typeof historyTotal === "number" && historyTotal > 0 && (
               <span className="inline-flex min-w-[1.25rem] justify-center items-center px-1.5 rounded-full bg-slate-500/10 text-xs tabular-nums">
@@ -656,13 +645,12 @@ export const EoRecordDetailPage: React.FC = () => {
             onClick={() => setTab("tracker")}
             className={tabClass("tracker")}
           >
-            <LineChart className="w-4 h-4" aria-hidden="true" />
             {t("eo.detail.tabs.tracker", "Executive Tracker")}
           </button>
         </div>
 
         {tab === "tracker" ? (
-          <div className="p-6">
+          <div className="p-5">
             {(() => {
               const tr = trackerQuery.data?.data;
               const withStatus = (
@@ -705,7 +693,7 @@ export const EoRecordDetailPage: React.FC = () => {
             })()}
           </div>
         ) : tab === "history" ? (
-          <div className="p-6">
+          <div className="p-5">
             <EoRecordHistory
               query={historyQuery}
               page={historyPage}
@@ -714,7 +702,7 @@ export const EoRecordDetailPage: React.FC = () => {
             />
           </div>
         ) : tab === "attachments" ? (
-          <div className="p-6">
+          <div className="p-5">
             <EoRecordAttachments
               record={record}
               fields={fields}
@@ -723,7 +711,7 @@ export const EoRecordDetailPage: React.FC = () => {
             />
           </div>
         ) : tab === "closure" ? (
-          <div className="p-6 space-y-5">
+          <div className="p-5 space-y-4">
             {!recordStateCode || !EO_CLOSURE_STATES.has(recordStateCode) ? (
               <p className="text-sm text-slate-600 dark:text-slate-300">
                 {t(
@@ -732,15 +720,15 @@ export const EoRecordDetailPage: React.FC = () => {
                 )}
               </p>
             ) : null}
-            <dl className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-5">
+            <dl className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-x-8 gap-y-4">
               {closureFields.map((field) => (
                 <div
                   key={field.key}
                   className={
-                    field.kind === "long_text" ? "md:col-span-2" : undefined
+                    field.kind === "long_text" ? "col-span-full" : undefined
                   }
                 >
-                  <dt className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+                  <dt className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">
                     {localize(
                       field as unknown as Record<string, unknown>,
                       "label",
@@ -758,12 +746,12 @@ export const EoRecordDetailPage: React.FC = () => {
             </dl>
           </div>
         ) : tab === "hierarchy" ? (
-          <div className="p-6">
+          <div className="p-5">
             <EoRecordHierarchy recordId={record.id} stateMap={stateMap} />
           </div>
         ) : tab === "details" ? (
-          <div className="p-6">
-            <dl className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-5">
+          <div className="p-5">
+            <dl className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-x-8 gap-y-4">
               {/*
                 First in the grid, because where a record sits in the hierarchy
                 frames everything under it. Absent entirely on a root record —
@@ -777,10 +765,10 @@ export const EoRecordDetailPage: React.FC = () => {
                 <div
                   key={field.key}
                   className={
-                    field.kind === "long_text" ? "md:col-span-2" : undefined
+                    field.kind === "long_text" ? "col-span-full" : undefined
                   }
                 >
-                  <dt className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+                  <dt className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">
                     {localize(
                       field as unknown as Record<string, unknown>,
                       "label",

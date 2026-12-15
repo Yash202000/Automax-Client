@@ -368,7 +368,7 @@ export const EoRecordCreatePage: React.FC = () => {
 
   if (!recordType) {
     return (
-      <div className="rounded-xl border border-red-300 dark:border-red-700/60 bg-red-50 dark:bg-red-900/20 p-6">
+      <div className="rounded-lg border border-red-300 dark:border-red-700/60 bg-red-50 dark:bg-red-900/20 p-6">
         <div className="flex items-center gap-3">
           <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400" />
           <p className="text-sm text-red-800 dark:text-red-300">
@@ -390,8 +390,8 @@ export const EoRecordCreatePage: React.FC = () => {
    */
   if (!canEoRecordType(recordType.key, "create")) {
     return (
-      <div className="space-y-6 animate-fade-in">
-        <div className="rounded-xl border border-amber-300 dark:border-amber-700/60 bg-amber-50 dark:bg-amber-900/20 p-6">
+      <div className="space-y-4">
+        <div className="rounded-lg border border-amber-300 dark:border-amber-700/60 bg-amber-50 dark:bg-amber-900/20 p-6">
           <div className="flex items-center gap-3">
             <AlertCircle className="w-5 h-5 text-amber-600 dark:text-amber-400" />
             <div>
@@ -416,7 +416,7 @@ export const EoRecordCreatePage: React.FC = () => {
     recordType.name;
 
   return (
-    <div className="space-y-6 animate-fade-in">
+    <div className="space-y-4">
       <div className="flex items-center gap-2 text-sm">
         <Link
           to={`/eo/${recordType.key}`}
@@ -428,22 +428,16 @@ export const EoRecordCreatePage: React.FC = () => {
       </div>
 
       <div>
-        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
+        <h1 className="text-xl font-semibold text-slate-900 dark:text-white">
           {t("eo.create.title", {
             type: typeName,
             defaultValue: `New ${typeName}`,
           })}
         </h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-          {t(
-            "eo.create.subtitle",
-            "Fields are defined by the record type and may be required at later stages too.",
-          )}
-        </p>
       </div>
 
       {hasParent && (
-        <div className="rounded-xl border border-blue-300 dark:border-blue-700/60 bg-blue-50 dark:bg-blue-900/20 p-4">
+        <div className="rounded-lg border border-blue-300 dark:border-blue-700/60 bg-blue-50 dark:bg-blue-900/20 p-4">
           <div className="flex items-start gap-3">
             <Link2
               className="w-5 h-5 mt-0.5 text-blue-600 dark:text-blue-400 flex-shrink-0"
@@ -461,7 +455,7 @@ export const EoRecordCreatePage: React.FC = () => {
       )}
 
       {taskFromPlan && (
-        <div className="rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 p-6">
+        <div className="rounded-lg border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 p-4 lg:p-5">
           <span className="block text-sm font-medium text-[hsl(var(--foreground))] mb-2">
             {t("eo.create.assignment", "Assignment")}
             <span className="text-red-500 ms-0.5">*</span>
@@ -505,7 +499,7 @@ export const EoRecordCreatePage: React.FC = () => {
       {rejectedPlan && !copyLoading && (
         <div
           role="status"
-          className="rounded-xl border border-blue-200 dark:border-blue-800/60 bg-blue-50 dark:bg-blue-950/30 p-4 text-sm text-blue-800 dark:text-blue-300"
+          className="rounded-lg border border-blue-200 dark:border-blue-800/60 bg-blue-50 dark:bg-blue-950/30 p-4 text-sm text-blue-800 dark:text-blue-300"
         >
           {t("eo.create.planFromRejected", {
             reference: rejectedPlan.reference,

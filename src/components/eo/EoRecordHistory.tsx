@@ -200,7 +200,7 @@ export const EoRecordHistory: React.FC<EoRecordHistoryProps> = ({
       {query.isError && (
         <div
           role="alert"
-          className="rounded-xl border border-red-300 dark:border-red-700/60 bg-red-50 dark:bg-red-900/20 p-4 mb-4"
+          className="rounded-lg border border-red-300 dark:border-red-700/60 bg-red-50 dark:bg-red-900/20 p-4 mb-4"
         >
           <div className="flex items-start gap-3">
             <AlertCircle
@@ -282,7 +282,7 @@ export const EoRecordHistory: React.FC<EoRecordHistoryProps> = ({
         // the empty sentence, and must not be a blank panel either.
         <div
           role="alert"
-          className="rounded-xl border border-amber-300 dark:border-amber-700/60 bg-amber-50 dark:bg-amber-900/20 p-4"
+          className="rounded-lg border border-amber-300 dark:border-amber-700/60 bg-amber-50 dark:bg-amber-900/20 p-4"
         >
           <div className="flex items-start gap-3">
             <AlertCircle
@@ -414,7 +414,7 @@ export const EoRecordHistory: React.FC<EoRecordHistoryProps> = ({
                       <Icon className="h-4 w-4" />
                     </span>
 
-                    <div className="min-w-0 flex-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/60 shadow-sm">
+                    <div className="min-w-0 flex-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/60 shadow-sm">
                       <div className="flex flex-wrap items-start justify-between gap-2 px-4 pt-3">
                         <div className="flex min-w-0 items-center gap-2.5">
                           <span

@@ -59,7 +59,7 @@ export const EoRecordEditPage: React.FC = () => {
 
   if (!record || !recordType) {
     return (
-      <div className="rounded-xl border border-red-300 dark:border-red-700/60 bg-red-50 dark:bg-red-900/20 p-6">
+      <div className="rounded-lg border border-red-300 dark:border-red-700/60 bg-red-50 dark:bg-red-900/20 p-6">
         <div className="flex items-center gap-3">
           <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400" />
           <p className="text-sm text-red-800 dark:text-red-300">
@@ -81,8 +81,8 @@ export const EoRecordEditPage: React.FC = () => {
    */
   if (record.archived) {
     return (
-      <div className="space-y-6 animate-fade-in">
-        <div className="rounded-xl border border-amber-300 dark:border-amber-700/60 bg-amber-50 dark:bg-amber-900/20 p-6">
+      <div className="space-y-4">
+        <div className="rounded-lg border border-amber-300 dark:border-amber-700/60 bg-amber-50 dark:bg-amber-900/20 p-6">
           <div className="flex items-center gap-3">
             <Archive className="w-5 h-5 text-amber-600 dark:text-amber-400" />
             <div>
@@ -107,8 +107,8 @@ export const EoRecordEditPage: React.FC = () => {
 
   if (!canEoRecordType(recordType.key, "update")) {
     return (
-      <div className="space-y-6 animate-fade-in">
-        <div className="rounded-xl border border-amber-300 dark:border-amber-700/60 bg-amber-50 dark:bg-amber-900/20 p-6">
+      <div className="space-y-4">
+        <div className="rounded-lg border border-amber-300 dark:border-amber-700/60 bg-amber-50 dark:bg-amber-900/20 p-6">
           <div className="flex items-center gap-3">
             <AlertCircle className="w-5 h-5 text-amber-600 dark:text-amber-400" />
             <div>
@@ -133,7 +133,7 @@ export const EoRecordEditPage: React.FC = () => {
     record.reference;
 
   return (
-    <div className="space-y-6 animate-fade-in">
+    <div className="space-y-4">
       <div className="flex items-center gap-2 text-sm">
         <Link
           to={detailPath}
@@ -145,7 +145,7 @@ export const EoRecordEditPage: React.FC = () => {
       </div>
 
       <div>
-        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
+        <h1 className="text-xl font-semibold text-slate-900 dark:text-white">
           {t("eo.edit.title", "Edit record")}
         </h1>
         <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">

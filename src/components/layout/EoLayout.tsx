@@ -161,7 +161,7 @@ export const EoLayout: React.FC = () => {
   const SidebarContent = () => (
     <div className="flex flex-col h-full">
       <div
-        className={`h-[70px] flex items-center ${collapsed ? "justify-center px-2" : "px-5"} border-b border-white/5`}
+        className={`h-14 flex items-center ${collapsed ? "justify-center px-2" : "px-5"} border-b border-white/5`}
       >
         <BrandLogo className={collapsed ? "h-8 w-auto" : "h-10 w-auto"} />
       </div>
@@ -270,7 +270,7 @@ export const EoLayout: React.FC = () => {
 
       {/* Main content */}
       <div className="flex-1 flex flex-col overflow-hidden">
-        <header className="h-[70px] bg-white dark:bg-sidebar border-b border-slate-200/80 dark:border-white/5 flex items-center justify-between px-4 lg:px-8 sticky top-0 z-30 shadow-sm">
+        <header className="h-14 bg-white dark:bg-sidebar border-b border-slate-200/80 dark:border-white/5 flex items-center justify-between px-4 lg:px-6 sticky top-0 z-30">
           <div className="flex items-center gap-4">
             <button
               onClick={() => setMobileMenuOpen(true)}
@@ -419,10 +419,8 @@ export const EoLayout: React.FC = () => {
         </header>
 
         <main className="flex-1 overflow-y-auto bg-background">
-          <div className="p-4 lg:p-8">
-            <div className="max-w-7xl mx-auto">
-              <Outlet />
-            </div>
+          <div className="p-4 lg:px-6 lg:py-5">
+            <Outlet />
           </div>
         </main>
       </div>

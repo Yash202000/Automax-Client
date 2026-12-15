@@ -90,7 +90,7 @@ export const EoChangeReasonModal: React.FC<EoChangeReasonModalProps> = ({
       <ModalBody>
         <div className="space-y-5">
           <div>
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-[hsl(var(--muted-foreground))]">
+            <p className="mb-2 text-xs font-semibold text-[hsl(var(--muted-foreground))]">
               {t("eo.changeReason.changed", {
                 count: changes.length,
                 defaultValue: "{{count}} field(s) changed",
@@ -185,7 +185,7 @@ export const EoChangeReasonModal: React.FC<EoChangeReasonModalProps> = ({
               )}
               aria-invalid={!!error}
               aria-describedby="eo-change-reason-hint"
-              className={`w-full rounded-xl border-2 bg-[hsl(var(--background))] px-4 py-2.5 text-sm text-[hsl(var(--foreground))] transition-all focus:outline-none focus:ring-2 disabled:opacity-60 ${
+              className={`w-full rounded-lg border-2 bg-[hsl(var(--background))] px-4 py-2.5 text-sm text-[hsl(var(--foreground))] transition-all focus:outline-none focus:ring-2 disabled:opacity-60 ${
                 error
                   ? "border-red-500 focus:border-red-500 focus:ring-red-500/20"
                   : "border-[hsl(var(--border))] focus:border-[hsl(var(--primary))] focus:ring-[hsl(var(--primary)/0.2)]"
@@ -215,7 +215,7 @@ export const EoChangeReasonModal: React.FC<EoChangeReasonModalProps> = ({
           type="button"
           onClick={onCancel}
           disabled={submitting}
-          className="rounded-xl border border-[hsl(var(--border))] px-4 py-2 text-sm font-medium text-[hsl(var(--foreground))] transition-colors hover:bg-[hsl(var(--muted))] disabled:opacity-50"
+          className="rounded-lg border border-[hsl(var(--border))] px-4 py-2 text-sm font-medium text-[hsl(var(--foreground))] transition-colors hover:bg-[hsl(var(--muted))] disabled:opacity-50"
         >
           {t("eo.changeReason.back", "Back to editing")}
         </button>
@@ -223,7 +223,7 @@ export const EoChangeReasonModal: React.FC<EoChangeReasonModalProps> = ({
           type="button"
           onClick={onConfirm}
           disabled={!canSave}
-          className="inline-flex items-center gap-2 rounded-xl bg-[hsl(var(--primary))] px-4 py-2 text-sm font-medium text-[hsl(var(--primary-foreground))] transition-colors hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex items-center gap-2 rounded-lg bg-[hsl(var(--primary))] px-4 py-2 text-sm font-medium text-[hsl(var(--primary-foreground))] transition-colors hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {submitting ? (
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />

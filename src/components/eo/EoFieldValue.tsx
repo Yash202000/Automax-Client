@@ -137,7 +137,7 @@ export const EoFieldValue: React.FC<EoFieldValueProps> = ({
   if (isEmpty && field.kind !== "yes_no") return empty;
 
   const textClass = compact
-    ? "text-sm text-[hsl(var(--foreground))] truncate block max-w-[22ch]"
+    ? "text-sm text-[hsl(var(--foreground))] truncate block max-w-[26ch]"
     : "text-sm text-[hsl(var(--foreground))] whitespace-pre-wrap break-words";
 
   const resolveUser = (id: unknown): string => {
@@ -213,7 +213,9 @@ export const EoFieldValue: React.FC<EoFieldValueProps> = ({
                 className={
                   opt?.unrecognised
                     ? "inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium border border-dashed border-amber-500 text-amber-700 dark:text-amber-400 italic"
-                    : "inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-[hsl(var(--muted))] text-[hsl(var(--foreground))]"
+                    : list.length === 1
+                      ? "text-sm text-[hsl(var(--foreground))]"
+                      : "inline-flex items-center px-2 py-0.5 rounded text-xs bg-[hsl(var(--muted))] text-[hsl(var(--foreground))]"
                 }
               >
                 {opt?.label ?? String(v)}
