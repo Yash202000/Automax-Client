@@ -167,7 +167,7 @@ const optionsNoticeText = (
  * the EO counterpart of.
  */
 const controlClasses =
-  "w-full px-4 py-2.5 bg-[hsl(var(--background))] border-2 border-[hsl(var(--border))] rounded-xl text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))] transition-all disabled:opacity-60";
+  "w-full px-3.5 py-2.5 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))] transition-all disabled:opacity-60";
 
 const errorRing = "border-red-500 focus:ring-red-500/20 focus:border-red-500";
 
@@ -361,7 +361,7 @@ export const EoFieldInput: React.FC<EoFieldInputProps> = ({
 
   if (readOnly) {
     return wrap(
-      <p className="px-4 py-2.5 rounded-xl border-2 border-dashed border-[hsl(var(--border))] text-sm text-[hsl(var(--muted-foreground))]">
+      <p className="px-3.5 py-2.5 rounded-lg border border-dashed border-[hsl(var(--border))] text-sm text-[hsl(var(--muted-foreground))]">
         {t("eo.form.systemManaged", "Set automatically by the system")}
       </p>,
     );
@@ -421,7 +421,7 @@ export const EoFieldInput: React.FC<EoFieldInputProps> = ({
       return (
         <div>
           {Label}
-          <label className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border-2 border-[hsl(var(--border))] bg-[hsl(var(--background))] cursor-pointer">
+          <label className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--background))] cursor-pointer">
             <input
               id={`eo-field-${field.key}`}
               type="checkbox"
@@ -466,7 +466,7 @@ export const EoFieldInput: React.FC<EoFieldInputProps> = ({
         <div className="grid grid-cols-2 gap-3 items-center">
           {input}
           <div
-            className="px-4 py-2.5 rounded-xl border-2 border-dashed border-[hsl(var(--border))] text-sm text-[hsl(var(--muted-foreground))]"
+            className="px-3.5 py-2.5 rounded-lg border border-dashed border-[hsl(var(--border))] text-sm text-[hsl(var(--muted-foreground))]"
             aria-label={t("eo.form.hijriDate", "Hijri date")}
           >
             {hijri || t("eo.form.hijriDate", "Hijri date")}

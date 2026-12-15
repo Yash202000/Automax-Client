@@ -505,7 +505,7 @@ export const EoTransitionModal: React.FC<EoTransitionModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
-      <div className="bg-white dark:bg-slate-800 rounded-xl shadow-2xl w-full max-w-lg mx-4 max-h-[90vh] overflow-y-auto">
+      <div className="bg-white dark:bg-slate-800 rounded-lg shadow-2xl w-full max-w-lg mx-4 max-h-[90vh] overflow-y-auto">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-700/60">
           <div>
@@ -568,7 +568,7 @@ export const EoTransitionModal: React.FC<EoTransitionModalProps> = ({
             ) : transitionsQuery.isError ? (
               <div
                 role="alert"
-                className="rounded-xl border border-red-300 dark:border-red-700/60 bg-red-50 dark:bg-red-900/20 p-4"
+                className="rounded-lg border border-red-300 dark:border-red-700/60 bg-red-50 dark:bg-red-900/20 p-4"
               >
                 <div className="flex items-start gap-3">
                   <AlertCircle

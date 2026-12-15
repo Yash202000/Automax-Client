@@ -63,7 +63,7 @@ export const EoStateBadge: React.FC<EoStateBadgeProps> = ({ state }) => {
   return (
     <span
       data-state-type={state.state_type}
-      className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium border ${custom ? "" : tone.pill}`}
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap px-2.5 py-0.5 rounded-full text-xs font-medium border ${custom ? "" : tone.pill}`}
       style={
         custom
           ? {

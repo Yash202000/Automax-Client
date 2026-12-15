@@ -180,7 +180,7 @@ export const EoAddChildLink: React.FC<EoAddChildLinkProps> = ({
               // stretched most of the page width.
               maxWidth: "min(22rem, calc(100vw - 2rem))",
             }}
-            className="z-50 min-w-[18rem] overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-lg py-1"
+            className="z-50 min-w-[18rem] overflow-y-auto rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-lg py-1"
           >
             {options.map(({ linkType, childType }) => {
               const name =

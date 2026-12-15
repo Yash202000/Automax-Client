@@ -222,7 +222,7 @@ export const EoRecordPicker: React.FC<EoRecordPickerProps> = ({
         onClick={() => !disabled && setOpen((o) => !o)}
         onKeyDown={handleKeyDown}
         className={cn(
-          "flex items-center justify-between w-full px-4 py-2.5 rounded-xl border-2 cursor-pointer select-none transition-all",
+          "flex items-center justify-between w-full px-4 py-2.5 rounded-lg border cursor-pointer select-none transition-all",
           "bg-[hsl(var(--background))] text-start",
           "focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))]",
           open &&
@@ -256,7 +256,7 @@ export const EoRecordPicker: React.FC<EoRecordPickerProps> = ({
 
       {/* ── Panel ── */}
       {open && (
-        <div className="absolute z-50 mt-1.5 w-full rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--background))] shadow-xl shadow-black/10 overflow-hidden">
+        <div className="absolute z-50 mt-1.5 w-full rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--background))] shadow-xl shadow-black/10 overflow-hidden">
           <div className="p-2 border-b border-[hsl(var(--border))]">
             <div className="relative">
               <Search className="absolute start-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[hsl(var(--muted-foreground))]" />

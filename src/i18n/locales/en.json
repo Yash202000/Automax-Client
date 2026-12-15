@@ -6081,6 +6081,9 @@
       "allRecords": "All records",
       "executiveTracker": "Executive Tracker",
       "recordTypes": "Registers",
+      "collapse": "Collapse menu",
+      "expand": "Expand menu",
+      "correspondence": "Correspondence",
       "noRegisters": "No registers have been granted to you. Ask an administrator for access to a record type."
     },
     "tracker": {

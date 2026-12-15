@@ -68,7 +68,7 @@ export const EoExecutionTracker: React.FC<Props> = ({
 
   if (error) {
     return (
-      <div className="rounded-xl border border-red-300 dark:border-red-700/60 bg-red-50 dark:bg-red-900/20 p-4 flex items-center gap-3">
+      <div className="rounded-lg border border-red-300 dark:border-red-700/60 bg-red-50 dark:bg-red-900/20 p-4 flex items-center gap-3">
         <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400" />
         <p className="text-sm text-red-800 dark:text-red-300">
           {t(
@@ -82,7 +82,7 @@ export const EoExecutionTracker: React.FC<Props> = ({
 
   if (!rows.length) {
     return (
-      <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/40 py-16 text-center">
+      <div className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/40 py-16 text-center">
         <FileText className="w-6 h-6 mx-auto mb-2 text-slate-300 dark:text-slate-600" />
         <p className="text-sm text-slate-500 dark:text-slate-400">
           {emptyMessage || t("eo.tracker.empty", "No commitments to show yet.")}
@@ -92,31 +92,31 @@ export const EoExecutionTracker: React.FC<Props> = ({
   }
 
   return (
-    <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/40 overflow-hidden">
+    <div className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/40 overflow-hidden">
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
-          <thead className="bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+          <thead className="bg-slate-50 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
             <tr>
-              <th className="text-left font-semibold px-4 py-3">
+              <th className="ltr:text-left rtl:text-right text-xs font-medium px-4 py-2.5">
                 {t("eo.tracker.col.reference", "Reference")}
               </th>
-              <th className="text-left font-semibold px-4 py-3">
+              <th className="ltr:text-left rtl:text-right text-xs font-medium px-4 py-2.5">
                 {t("eo.tracker.col.subject", "Subject")}
               </th>
-              <th className="text-left font-semibold px-4 py-3">
+              <th className="ltr:text-left rtl:text-right text-xs font-medium px-4 py-2.5">
                 {t("eo.tracker.col.body", "Body")}
               </th>
-              <th className="text-left font-semibold px-4 py-3">
+              <th className="ltr:text-left rtl:text-right text-xs font-medium px-4 py-2.5">
                 {t("eo.tracker.col.responsible", "Responsible")}
               </th>
-              <th className="text-left font-semibold px-4 py-3">
+              <th className="ltr:text-left rtl:text-right text-xs font-medium px-4 py-2.5">
                 {t("eo.tracker.col.due", "Due date")}
               </th>
-              <th className="text-left font-semibold px-4 py-3">
+              <th className="ltr:text-left rtl:text-right text-xs font-medium px-4 py-2.5">
                 {t("eo.tracker.col.status", "Status")}
               </th>
               {!hideOrigin && (
-                <th className="text-left font-semibold px-4 py-3">
+                <th className="ltr:text-left rtl:text-right text-xs font-medium px-4 py-2.5">
                   {t("eo.tracker.col.comesFrom", "Record")}
                 </th>
               )}
@@ -165,31 +165,35 @@ export const EoExecutionTracker: React.FC<Props> = ({
                   key={row.id}
                   className="border-t border-slate-100 dark:border-slate-700/60 hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors"
                 >
-                  <td className="px-4 py-3 font-medium whitespace-nowrap">
+                  <td className="px-4 py-2.5 font-medium whitespace-nowrap">
                     <Link
                       to={`/eo/${row.record_type_key}/${row.id}`}
                       className="text-blue-600 dark:text-blue-400 hover:underline"
                     >
                       {row.reference}
                     </Link>
-                    <div className="text-xs text-slate-400">{typeName}</div>
+                    <div className="text-xs text-slate-500 dark:text-slate-400">
+                      {typeName}
+                    </div>
                   </td>
-                  <td className="px-4 py-3 text-slate-700 dark:text-slate-200 max-w-md">
+                  <td className="px-4 py-2.5 text-slate-700 dark:text-slate-200 max-w-md">
                     <div className="truncate" title={subject}>
                       {subject}
                     </div>
-                    <div className="text-xs text-slate-400">{stateName}</div>
+                    <div className="text-xs text-slate-500 dark:text-slate-400">
+                      {stateName}
+                    </div>
                   </td>
-                  <td className="px-4 py-3 text-slate-600 dark:text-slate-300">
+                  <td className="px-4 py-2.5 text-slate-600 dark:text-slate-300">
                     {bodyName}
                   </td>
-                  <td className="px-4 py-3 text-slate-600 dark:text-slate-300">
+                  <td className="px-4 py-2.5 text-slate-600 dark:text-slate-300">
                     {row.responsible?.name || "—"}
                   </td>
-                  <td className="px-4 py-3 text-slate-600 dark:text-slate-300 whitespace-nowrap">
+                  <td className="px-4 py-2.5 text-slate-600 dark:text-slate-300 whitespace-nowrap">
                     {formatDate(row.due_date)}
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="px-4 py-2.5">
                     <span
                       className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${STATUS_STYLES[rowStatus(row)]}`}
                     >
@@ -200,7 +204,7 @@ export const EoExecutionTracker: React.FC<Props> = ({
                     </span>
                   </td>
                   {!hideOrigin && (
-                    <td className="px-4 py-3 text-slate-600 dark:text-slate-300 whitespace-nowrap">
+                    <td className="px-4 py-2.5 text-slate-600 dark:text-slate-300 whitespace-nowrap">
                       {row.comes_from ? (
                         <Link
                           to={`/eo/${row.comes_from.type_key}/${row.comes_from.record_id}`}
@@ -212,7 +216,7 @@ export const EoExecutionTracker: React.FC<Props> = ({
                         "—"
                       )}
                       {row.comes_from && (
-                        <div className="text-xs text-slate-400">
+                        <div className="text-xs text-slate-500 dark:text-slate-400">
                           {originName}
                         </div>
                       )}

@@ -701,7 +701,7 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
             {localize(field as unknown as Record<string, unknown>, "label") ||
               field.key}
           </span>
-          <p className="px-4 py-2.5 rounded-xl border-2 border-dashed border-[hsl(var(--border))] text-sm text-[hsl(var(--muted-foreground))]">
+          <p className="px-4 py-2.5 rounded-lg border border-dashed border-[hsl(var(--border))] text-sm text-[hsl(var(--muted-foreground))]">
             {!milestonePlanId
               ? t(
                   "eo.form.milestone.choosePlan",
@@ -785,7 +785,7 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
     return (
       <div
         key={`pair:${unit[0].key}`}
-        className="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-6"
+        className="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4"
       >
         {unit.map((f) => renderField(f, false))}
       </div>
@@ -796,9 +796,9 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
   );
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
+    <form onSubmit={handleSubmit} className="space-y-4">
       {orphanErrors.length > 0 && (
-        <div className="rounded-xl border border-red-300 dark:border-red-700/60 bg-red-50 dark:bg-red-900/20 p-4">
+        <div className="rounded-lg border border-red-300 dark:border-red-700/60 bg-red-50 dark:bg-red-900/20 p-4">
           <div className="flex items-start gap-3">
             <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
             <ul className="text-sm text-red-700 dark:text-red-300 space-y-1">
@@ -813,7 +813,7 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
       {progressLocked && (
         <div
           role="status"
-          className="rounded-xl border border-blue-200 dark:border-blue-800/60 bg-blue-50 dark:bg-blue-950/30 p-4 text-sm text-blue-800 dark:text-blue-300"
+          className="rounded-lg border border-blue-200 dark:border-blue-800/60 bg-blue-50 dark:bg-blue-950/30 px-4 py-3 text-sm text-blue-800 dark:text-blue-300"
         >
           {record
             ? t(
@@ -830,7 +830,7 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
       {frozenKeys.size > 0 && (
         <div
           role="status"
-          className="rounded-xl border border-amber-300 dark:border-amber-700/60 bg-amber-50 dark:bg-amber-900/20 p-4 text-sm text-amber-800 dark:text-amber-300"
+          className="rounded-lg border border-amber-300 dark:border-amber-700/60 bg-amber-50 dark:bg-amber-900/20 px-4 py-3 text-sm text-amber-800 dark:text-amber-300"
         >
           {recordType.key === "eo_task"
             ? taskPlan.code === "rejected"
@@ -860,8 +860,8 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
       )}
 
       {lockedFields.length > 0 && (
-        <div className="rounded-xl border-2 border-blue-200 dark:border-blue-800/60 bg-blue-50 dark:bg-blue-950/30 p-6">
-          <div className="flex items-center gap-2 mb-4 text-sm font-semibold uppercase tracking-wide text-blue-700 dark:text-blue-300">
+        <div className="rounded-lg border border-slate-200 dark:border-slate-700/60 bg-slate-50 dark:bg-slate-800/40 p-4 lg:p-5">
+          <div className="flex items-center gap-2 mb-3 text-sm font-medium text-slate-600 dark:text-slate-300">
             <Lock className="w-4 h-4" aria-hidden="true" />
             {parentRecord?.reference
               ? t("eo.form.carriedOverFrom", {
@@ -873,14 +873,14 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
                   "Carried over from the directive — read only",
                 )}
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
             {groupFieldPairs(lockedFields).map(renderUnit)}
           </div>
         </div>
       )}
 
-      <div className="rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 p-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="rounded-lg border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 p-4 lg:p-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
           {groupFieldPairs(openFields).map(renderUnit)}
         </div>
       </div>

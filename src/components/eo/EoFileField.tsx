@@ -453,7 +453,7 @@ export const EoFileField: React.FC<EoFileFieldProps> = ({
       {!recordId && onStage ? (
         <div className="flex flex-col gap-2">
           <label
-            className={`flex items-center justify-center gap-2 px-4 py-3 rounded-xl border-2 border-dashed cursor-pointer text-sm text-[hsl(var(--muted-foreground))] ${invalid ? "border-red-400" : "border-[hsl(var(--border))]"} ${disabled ? "opacity-50 cursor-not-allowed" : "hover:bg-[hsl(var(--muted)/0.3)]"}`}
+            className={`flex items-center justify-center gap-2 px-4 py-3 rounded-lg border border-dashed cursor-pointer text-sm text-[hsl(var(--muted-foreground))] ${invalid ? "border-red-400" : "border-[hsl(var(--border))]"} ${disabled ? "opacity-50 cursor-not-allowed" : "hover:bg-[hsl(var(--muted)/0.3)]"}`}
           >
             <input
               type="file"
@@ -498,7 +498,7 @@ export const EoFileField: React.FC<EoFileFieldProps> = ({
           ))}
         </div>
       ) : !recordId ? (
-        <div className="flex items-start gap-2.5 px-4 py-3 rounded-xl border-2 border-dashed border-[hsl(var(--border))] bg-[hsl(var(--muted)/0.3)]">
+        <div className="flex items-start gap-2.5 px-4 py-3 rounded-lg border border-dashed border-[hsl(var(--border))] bg-[hsl(var(--muted)/0.3)]">
           <Info className="w-4 h-4 mt-0.5 shrink-0 text-[hsl(var(--muted-foreground))]" />
           <p className="text-sm text-[hsl(var(--muted-foreground))] text-start">
             {t(

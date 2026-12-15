@@ -3,8 +3,19 @@ import { BrandLogo } from "@/components/common/BrandLogo";
 import { Outlet, NavLink, Navigate, useNavigate, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
-  ChevronLeft,
+  AlertTriangle,
+  ClipboardList,
+  FileText,
+  Forward,
+  Gavel,
+  Inbox,
+  LifeBuoy,
+  ListChecks,
   LogOut,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Send,
+  Users,
   Home,
   Menu,
   X,
@@ -31,6 +42,33 @@ import { useLocalizedField } from "../../hooks/useLocalizedField";
 import ThemeToggle from "../common/ThemeToggle";
 import { NotificationBell } from "../common/NotificationBell";
 
+const COLLAPSED_KEY = "eo_sidebar_collapsed";
+
+const REGISTER_ICONS: Record<string, React.ElementType> = {
+  eo_directive: Gavel,
+  eo_execution_plan: ClipboardList,
+  eo_assignment: Users,
+  eo_task: ListChecks,
+  eo_obstacle: AlertTriangle,
+  eo_support_request: LifeBuoy,
+  eo_incoming_correspondence: Inbox,
+  eo_referral: Forward,
+  eo_outgoing_reply: Send,
+};
+
+const CORRESPONDENCE_KEYS = new Set([
+  "eo_incoming_correspondence",
+  "eo_referral",
+  "eo_outgoing_reply",
+]);
+
+const REGISTER_ORDER = Object.keys(REGISTER_ICONS);
+
+const registerRank = (key: string): number => {
+  const i = REGISTER_ORDER.indexOf(key);
+  return i === -1 ? REGISTER_ORDER.length : i;
+};
+
 /**
  * Shell for the Executive Office module, modelled on GoalLayout.
  *
@@ -43,7 +81,9 @@ import { NotificationBell } from "../common/NotificationBell";
  */
 export const EoLayout: React.FC = () => {
   const { t } = useTranslation();
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(
+    () => localStorage.getItem(COLLAPSED_KEY) === "1",
+  );
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [isLangOpen, setIsLangOpen] = useState(false);
@@ -80,7 +120,11 @@ export const EoLayout: React.FC = () => {
       (typesQuery.data?.data ?? [])
         .filter((rt) => !rt.is_abstract && rt.is_active)
         .filter((rt) => canEoRecordType(rt.key, "view"))
-        .sort((a, b) => a.name.localeCompare(b.name)),
+        .sort(
+          (a, b) =>
+            registerRank(a.key) - registerRank(b.key) ||
+            a.name.localeCompare(b.name),
+        ),
     [typesQuery.data, canEoRecordType],
   );
 
@@ -124,112 +168,138 @@ export const EoLayout: React.FC = () => {
     navigate("/login");
   };
 
-  const navLinkClass = (isActive: boolean) =>
-    `group relative flex items-center ${collapsed ? "justify-center" : ""} px-3 py-2.5 rounded-xl transition-all duration-200 ${
-      isActive
-        ? "bg-gradient-to-r from-primary to-accent text-white shadow-lg shadow-blue-500/20"
-        : "text-slate-400 hover:text-white hover:bg-white/5"
-    }`;
+  const toggleCollapsed = () => {
+    const next = !collapsed;
+    setCollapsed(next);
+    localStorage.setItem(COLLAPSED_KEY, next ? "1" : "0");
+  };
 
   const navItem = (
     to: string,
     label: string,
     Icon: React.ElementType,
-    end = false,
+    compact: boolean,
   ) => (
     <NavLink
       key={to}
       to={to}
-      end={end}
+      title={compact ? label : undefined}
+      aria-label={compact ? label : undefined}
       onClick={() => setMobileMenuOpen(false)}
-      className={({ isActive }) => navLinkClass(isActive)}
+      className={({ isActive }) =>
+        `flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-blue-400 ${
+          compact ? "justify-center" : ""
+        } ${
+          isActive
+            ? "bg-white/10 font-medium text-white"
+            : "text-slate-300 hover:bg-white/5 hover:text-white"
+        }`
+      }
     >
-      {({ isActive }) => (
-        <>
-          {isActive && (
-            <div className="absolute start-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-white rounded-e-full" />
-          )}
-          <Icon size={20} className="flex-shrink-0" />
-          {!collapsed && (
-            <span className="ms-3 font-medium text-sm truncate">{label}</span>
-          )}
-        </>
-      )}
+      <Icon className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
+      {!compact && <span className="truncate">{label}</span>}
     </NavLink>
   );
 
-  const SidebarContent = () => (
-    <div className="flex flex-col h-full">
+  const navGroups = [
+    {
+      key: "registers",
+      label: t("eo.nav.recordTypes", "Registers"),
+      types: navTypes.filter((rt) => !CORRESPONDENCE_KEYS.has(rt.key)),
+    },
+    {
+      key: "correspondence",
+      label: t("eo.nav.correspondence", "Correspondence"),
+      types: navTypes.filter((rt) => CORRESPONDENCE_KEYS.has(rt.key)),
+    },
+  ].filter((group) => group.types.length > 0);
+
+  const toggleLabel = collapsed
+    ? t("eo.nav.expand", "Expand menu")
+    : t("eo.nav.collapse", "Collapse menu");
+  const ToggleIcon = collapsed ? PanelLeftOpen : PanelLeftClose;
+
+  const renderSidebar = (compact: boolean, withToggle: boolean) => (
+    <div className="flex h-full flex-col">
       <div
-        className={`h-[70px] flex items-center ${collapsed ? "justify-center px-2" : "px-5"} border-b border-white/5`}
+        className={`flex h-14 shrink-0 items-center border-b border-white/10 ${compact ? "justify-center px-2" : "px-5"}`}
       >
-        <BrandLogo className={collapsed ? "h-8 w-auto" : "h-10 w-auto"} />
+        <BrandLogo className={compact ? "h-8 w-auto" : "h-9 w-auto"} />
       </div>
 
-      <button
-        onClick={() => setCollapsed(!collapsed)}
-        className={`hidden lg:flex absolute top-[75px] ${collapsed ? "start-[60px]" : "start-[248px]"} z-50 w-6 h-6 bg-slate-800 border border-slate-700 rounded-full items-center justify-center text-slate-400 hover:text-white hover:bg-slate-700 transition-all shadow-lg`}
+      <nav
+        aria-label={t("eo.nav.section", "Executive Office")}
+        className="flex-1 overflow-y-auto px-2 py-3"
       >
-        <ChevronLeft
-          className={`w-3.5 h-3.5 transition-transform ${collapsed ? "rotate-180 rtl:rotate-180" : "rtl:-rotate-180"}`}
-        />
-      </button>
-
-      <nav className="flex-1 py-6 px-3 overflow-y-auto">
-        {!collapsed && (
-          <p className="px-3 mb-3 text-[10px] font-semibold text-slate-500 uppercase tracking-wider">
-            {t("eo.nav.section", "Executive Office")}
-          </p>
-        )}
-        <div className="space-y-1">
+        <div className="space-y-0.5">
           {navItem(
             "/eo/my-assigned",
             t("eo.nav.myAssigned", "My assigned"),
             UserCircle,
+            compact,
           )}
           {navItem(
             "/eo/records",
             t("eo.nav.allRecords", "All records"),
             Layers,
-            true,
+            compact,
           )}
           {navItem(
             "/eo/executive-tracker",
             t("eo.nav.executiveTracker", "Executive Tracker"),
             LineChart,
-            true,
+            compact,
           )}
         </div>
 
-        {(navTypes.length > 0 || noRegisters) && (
-          <>
-            {!collapsed && (
-              <p className="px-3 mt-6 mb-3 text-[10px] font-semibold text-slate-500 uppercase tracking-wider">
-                {t("eo.nav.recordTypes", "Registers")}
+        {navGroups.map((group) => (
+          <div key={group.key} className="mt-3 border-t border-white/10 pt-3">
+            {!compact && (
+              <p className="px-3 pb-1.5 text-xs text-slate-400">
+                {group.label}
               </p>
             )}
-            <div className="space-y-1 mt-2">
-              {navTypes.map((rt) =>
+            <div className="space-y-0.5">
+              {group.types.map((rt) =>
                 navItem(
                   `/eo/${rt.key}`,
                   localize(rt as unknown as Record<string, unknown>, "name") ||
                     rt.name,
-                  Briefcase,
-                  true,
+                  REGISTER_ICONS[rt.key] ?? FileText,
+                  compact,
                 ),
               )}
-              {noRegisters && !collapsed && (
-                <p className="px-3 py-2 text-xs text-slate-500 leading-relaxed">
-                  {t(
-                    "eo.nav.noRegisters",
-                    "No registers have been granted to you. Ask an administrator for access to a record type.",
-                  )}
-                </p>
-              )}
             </div>
-          </>
+          </div>
+        ))}
+        {noRegisters && !compact && (
+          <p className="mt-3 border-t border-white/10 px-3 pt-3 text-xs leading-relaxed text-slate-400">
+            {t(
+              "eo.nav.noRegisters",
+              "No registers have been granted to you. Ask an administrator for access to a record type.",
+            )}
+          </p>
         )}
       </nav>
+
+      {withToggle && (
+        <div className="shrink-0 border-t border-white/10 p-2">
+          <button
+            type="button"
+            onClick={toggleCollapsed}
+            aria-expanded={!collapsed}
+            aria-label={toggleLabel}
+            title={compact ? toggleLabel : undefined}
+            className={`flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm text-slate-400 transition-colors hover:bg-white/5 hover:text-white focus-visible:outline-2 focus-visible:outline-blue-400 ${compact ? "justify-center" : ""}`}
+          >
+            <ToggleIcon
+              className="h-[18px] w-[18px] shrink-0 rtl:-scale-x-100"
+              aria-hidden="true"
+            />
+            {!compact && <span className="truncate">{toggleLabel}</span>}
+          </button>
+        </div>
+      )}
     </div>
   );
 
@@ -242,9 +312,9 @@ export const EoLayout: React.FC = () => {
     <div className="flex h-screen bg-background">
       {/* Desktop sidebar */}
       <aside
-        className={`${collapsed ? "w-[72px]" : "w-[264px]"} bg-sidebar transition-all duration-300 flex-col hidden lg:flex relative overflow-y-auto`}
+        className={`${collapsed ? "w-16" : "w-60"} shrink-0 bg-sidebar transition-[width] duration-200 flex-col hidden lg:flex`}
       >
-        <SidebarContent />
+        {renderSidebar(collapsed, true)}
       </aside>
 
       {/* Mobile overlay */}
@@ -257,20 +327,21 @@ export const EoLayout: React.FC = () => {
 
       {/* Mobile sidebar */}
       <aside
-        className={`fixed inset-y-0 start-0 w-[264px] bg-slate-900 z-50 transform transition-transform duration-300 lg:hidden overflow-y-auto ${mobileMenuOpen ? "translate-x-0" : "ltr:-translate-x-full rtl:translate-x-full"}`}
+        className={`fixed inset-y-0 start-0 w-60 bg-sidebar z-50 transform transition-transform duration-300 lg:hidden overflow-y-auto ${mobileMenuOpen ? "translate-x-0" : "ltr:-translate-x-full rtl:translate-x-full"}`}
       >
         <button
           onClick={() => setMobileMenuOpen(false)}
-          className="absolute top-4 end-4 p-2 text-slate-400 hover:text-white"
+          aria-label={t("common.close", "Close")}
+          className="absolute top-2.5 end-3 p-2 text-slate-400 hover:text-white"
         >
           <X size={20} />
         </button>
-        <SidebarContent />
+        {renderSidebar(false, false)}
       </aside>
 
       {/* Main content */}
       <div className="flex-1 flex flex-col overflow-hidden">
-        <header className="h-[70px] bg-white dark:bg-sidebar border-b border-slate-200/80 dark:border-white/5 flex items-center justify-between px-4 lg:px-8 sticky top-0 z-30 shadow-sm">
+        <header className="h-14 bg-white dark:bg-sidebar border-b border-slate-200/80 dark:border-white/5 flex items-center justify-between px-4 lg:px-6 sticky top-0 z-30">
           <div className="flex items-center gap-4">
             <button
               onClick={() => setMobileMenuOpen(true)}
@@ -419,10 +490,8 @@ export const EoLayout: React.FC = () => {
         </header>
 
         <main className="flex-1 overflow-y-auto bg-background">
-          <div className="p-4 lg:p-8">
-            <div className="max-w-7xl mx-auto">
-              <Outlet />
-            </div>
+          <div className="p-4 lg:px-6 lg:py-5">
+            <Outlet />
           </div>
         </main>
       </div>
