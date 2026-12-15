@@ -156,7 +156,12 @@ const REPORT_ONLY_KEYS = new Set([
   "he_direction_recorded_at",
 ]);
 
-const CLOSURE_KEYS = new Set(["closure_notes", "completion_evidence"]);
+const CLOSURE_KEYS = new Set([
+  "closure_notes",
+  "completion_evidence",
+  "implementation_outcome",
+  "final_deliverables",
+]);
 
 const isReasonField = (field: EoFieldDefinition): boolean =>
   field.required_mode === "never" &&

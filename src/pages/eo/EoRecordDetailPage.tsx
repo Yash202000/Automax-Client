@@ -36,6 +36,7 @@ import { EoProgressSummary } from "../../components/eo/EoProgressSummary";
 import { EoRecordHistory } from "../../components/eo/EoRecordHistory";
 import { EoExecutionTracker } from "../../components/eo/EoExecutionTracker";
 import { EoTransitionModal } from "../../components/eo/EoTransitionModal";
+import { EoClosureReview } from "../../components/eo/EoClosureReview";
 import { EoChildTypePanel } from "../../components/eo/EoChildTypePanel";
 import { EoChildTabButton } from "../../components/eo/EoChildTabButton";
 import { useEoLinkTypes } from "../../hooks/useEoTypes";
@@ -146,6 +147,11 @@ export const EoRecordDetailPage: React.FC = () => {
   );
 
   const { fields } = useEoEffectiveFields(record?.record_type_id);
+  const { fields: assignmentFields } = useEoEffectiveFields(
+    recordType?.key === "eo_directive"
+      ? allTypes.find((rt) => rt.key === "eo_assignment")?.id
+      : undefined,
+  );
   const transitionsQuery = useEoTransitions(id ?? "");
   const linkTypesQuery = useEoLinkTypes();
 
@@ -900,6 +906,17 @@ export const EoRecordDetailPage: React.FC = () => {
                 </div>
               ))}
             </dl>
+            <EoClosureReview
+              record={record}
+              recordName={`${record.reference} — ${subject}`}
+              stateCode={recordStateCode}
+              fields={fields}
+              assignments={obstaclesAcross.assignments}
+              assignmentFields={assignmentFields}
+              stateMap={stateMap}
+              transitions={canTransition ? transitions : []}
+              transitionsQuery={transitionsQuery}
+            />
           </div>
         ) : tab === "hierarchy" ? (
           <div className="p-5">
