@@ -359,6 +359,7 @@ export const EoRecordDetailPage: React.FC = () => {
 
   // PUT /eo-records/:id asks for eo:update AND eo:<key>:update.
   const archived = record?.archived === true;
+  const editBlocked = record?.edit_blocked === true;
   const isObstacle = recordType?.key === EO_OBSTACLE_TYPE_KEY;
   const obstacleClosed = eoObstacleClosed(
     recordType?.key,
@@ -386,7 +387,10 @@ export const EoRecordDetailPage: React.FC = () => {
       )
     : !eoTakesObstacle(recordStateCode);
   const canUpdate =
-    canEoRecordType(recordType?.key, "update") && !archived && !obstacleClosed;
+    canEoRecordType(recordType?.key, "update") &&
+    !archived &&
+    !obstacleClosed &&
+    !editBlocked;
   const taskPlan = useEoTaskPlanState(
     recordType?.key === "eo_task" ? record : undefined,
   );
@@ -569,6 +573,7 @@ export const EoRecordDetailPage: React.FC = () => {
               )}
               {canTransition &&
                 showMove &&
+                !(editBlocked && noMoves) &&
                 (noMoves ? (
                   <button
                     type="button"
@@ -641,10 +646,15 @@ export const EoRecordDetailPage: React.FC = () => {
                 id="eo-no-moves-reason"
                 className="text-xs text-slate-700 dark:text-slate-300 sm:text-end"
               >
-                {t(
-                  "eo.detail.noMoves",
-                  "No step is available from this state.",
-                )}
+                {editBlocked
+                  ? t(
+                      "eo.detail.ownerOnly",
+                      "Only the task owner can start, edit or report on this task.",
+                    )
+                  : t(
+                      "eo.detail.noMoves",
+                      "No step is available from this state.",
+                    )}
               </p>
             )}
           </div>

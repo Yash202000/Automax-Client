@@ -6393,6 +6393,7 @@
       "childrenPageOf": "Page {{current}} of {{total}}",
       "historyPageOf": "Page {{current}} of {{total}}",
       "noMoves": "No step is available from this state.",
+      "ownerOnly": "Only the task owner can start, edit or report on this task.",
       "archivedTitle": "This record is closed and archived",
       "archivedHint": "It is kept as a reference. It and the records under it can no longer be changed.",
       "receipt": "Receipt",

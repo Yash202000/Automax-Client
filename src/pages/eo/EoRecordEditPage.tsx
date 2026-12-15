@@ -115,7 +115,7 @@ export const EoRecordEditPage: React.FC = () => {
     );
   }
 
-  if (!canEoRecordType(recordType.key, "update")) {
+  if (!canEoRecordType(recordType.key, "update") || record.edit_blocked) {
     return (
       <div className="space-y-4">
         <div className="rounded-lg border border-amber-300 dark:border-amber-700/60 bg-amber-50 dark:bg-amber-900/20 p-6">
@@ -123,11 +123,21 @@ export const EoRecordEditPage: React.FC = () => {
             <AlertCircle className="w-5 h-5 text-amber-600 dark:text-amber-400" />
             <div>
               <h3 className="text-sm font-medium text-amber-800 dark:text-amber-300">
-                {t("eo.edit.forbidden", "You cannot edit records of this type")}
+                {record.edit_blocked
+                  ? t(
+                      "eo.detail.ownerOnly",
+                      "Only the task owner can start, edit or report on this task.",
+                    )
+                  : t(
+                      "eo.edit.forbidden",
+                      "You cannot edit records of this type",
+                    )}
               </h3>
-              <p className="mt-1 text-sm text-amber-700 dark:text-amber-400">
-                {t("eo.noTypeAccessHint")}
-              </p>
+              {!record.edit_blocked && (
+                <p className="mt-1 text-sm text-amber-700 dark:text-amber-400">
+                  {t("eo.noTypeAccessHint")}
+                </p>
+              )}
             </div>
           </div>
         </div>
