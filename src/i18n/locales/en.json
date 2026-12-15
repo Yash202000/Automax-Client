@@ -6033,6 +6033,22 @@
     "uploadFailed": "Upload failed. Please try again."
   },
   "eo": {
+    "obstacle": {
+      "report": "Report obstacle",
+      "none": "No obstacles have been reported.",
+      "reason": "Reason",
+      "impact": "Impact",
+      "raisedOn": "Raised on",
+      "actionTaken": "Action Taken",
+      "actionDate": "Action Date",
+      "recordAction": "Record Corrective Action",
+      "actionSaved": "Action recorded. The obstacle is closed.",
+      "closedHint": "This obstacle is closed and read-only.",
+      "noneActive": "An obstacle can be reported once an assignment is Active.",
+      "notActive": "An obstacle can be reported only while this assignment is Active.",
+      "chooseAssignment": "Choose the blocked assignment.",
+      "assignmentHint": "Only assignments that are Active or already in Obstacles are listed."
+    },
     "changeReason": {
       "title": "Review your changes",
       "subtitle": "Tell us why you are making these changes. The reason is saved in the record's history.",
@@ -6362,6 +6378,7 @@
       "addChildOfType": "Add {{name}}",
       "tabs": {
         "closure": "Closure Requirements",
+        "obstacles": "Delays and Obstacles",
         "details": "Details",
         "children": "Children",
         "hierarchy": "Hierarchy",

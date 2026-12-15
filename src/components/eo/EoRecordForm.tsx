@@ -140,6 +140,7 @@ const isScheduledDue = (field: EoFieldDefinition): boolean =>
 const LATE_REASON_KEYS = new Set(["delay_reason", "corrective_action"]);
 
 const REPORT_ONLY_KEYS = new Set([
+  "action_taken",
   "noncoop_request",
   "noncoop_contact",
   "noncoop_status",

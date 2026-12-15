@@ -1,6 +1,8 @@
 import React, { useMemo, useState } from "react";
 import { EoProgressMeter } from "./EoProgressSummary";
 import { EoTaskProgressCards } from "./EoTaskProgressCards";
+import { EoObstacleLog } from "./EoObstacleLog";
+import { EO_OBSTACLE_TYPE_KEY } from "../../lib/eoObstacle";
 import { eoPercentOf, eoProgressOf } from "../../lib/eoProgress";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -67,15 +69,16 @@ export const EoChildTypePanel: React.FC<EoChildTypePanelProps> = ({
   const isAssignments = childType.key === EO_ASSIGNMENT_TYPE_KEY;
   const isPlans = childType.key === "eo_execution_plan";
   const isTasks = childType.key === "eo_task";
+  const isObstacles = childType.key === EO_OBSTACLE_TYPE_KEY;
   const assignmentTypeId = useMemo(
     () => [...typeById.values()].find((rt) => rt.key === "eo_assignment")?.id,
     [typeById],
   );
   const across = useEoTasksAcross(
-    isTasks ? taskScope?.decisionId : undefined,
+    isTasks || isObstacles ? taskScope?.decisionId : undefined,
     assignmentTypeId,
     childType.id,
-    taskScope?.planId,
+    isTasks ? taskScope?.planId : undefined,
   );
   const { fields: childFields } = useEoEffectiveFields(
     isAssignments ? childType.id : undefined,
@@ -85,6 +88,13 @@ export const EoChildTypePanel: React.FC<EoChildTypePanelProps> = ({
   const typeName =
     localize(childType as unknown as Record<string, unknown>, "name") ||
     childType.name;
+
+  const addLabel = isObstacles
+    ? t("eo.obstacle.report", "Report obstacle")
+    : t("eo.detail.addChildOfType", {
+        name: typeName,
+        defaultValue: "Add {{name}}",
+      });
 
   // Defensive: if the server ignores the type filter, still show only this type.
   const children = useMemo(
@@ -134,10 +144,7 @@ export const EoChildTypePanel: React.FC<EoChildTypePanelProps> = ({
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 text-sm font-medium text-slate-700 dark:text-slate-200 opacity-50 cursor-not-allowed"
             >
               <Plus className="w-4 h-4" aria-hidden="true" />
-              {t("eo.detail.addChildOfType", {
-                name: typeName,
-                defaultValue: "Add {{name}}",
-              })}
+              {addLabel}
             </button>
           ) : (
             <Link
@@ -147,10 +154,7 @@ export const EoChildTypePanel: React.FC<EoChildTypePanelProps> = ({
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors"
             >
               <Plus className="w-4 h-4" aria-hidden="true" />
-              {t("eo.detail.addChildOfType", {
-                name: typeName,
-                defaultValue: "Add {{name}}",
-              })}
+              {addLabel}
             </Link>
           )}
         </div>
@@ -214,10 +218,12 @@ export const EoChildTypePanel: React.FC<EoChildTypePanelProps> = ({
             // Only ever reached on a SUCCESSFUL read whose TOTAL is
             // zero: a childless record is `{data: [], total_items: 0}`.
             <p className="text-sm text-slate-600 dark:text-slate-300 py-6 text-center">
-              {t("eo.detail.noChildrenOfType", {
-                name: typeName,
-                defaultValue: "No {{name}} records yet.",
-              })}
+              {isObstacles
+                ? t("eo.obstacle.none", "No obstacles have been reported.")
+                : t("eo.detail.noChildrenOfType", {
+                    name: typeName,
+                    defaultValue: "No {{name}} records yet.",
+                  })}
             </p>
           )}
 
@@ -287,7 +293,16 @@ export const EoChildTypePanel: React.FC<EoChildTypePanelProps> = ({
             <EoTaskProgressCards tasks={scopedTasks} stateMap={stateMap} />
           )}
 
-          {!isTasks && children.length > 0 && (
+          {isObstacles && scopedTasks.length > 0 && (
+            <EoObstacleLog
+              obstacles={scopedTasks}
+              obstacleTypeId={childType.id}
+              assignments={across.assignments}
+              stateMap={stateMap}
+            />
+          )}
+
+          {!isTasks && !isObstacles && children.length > 0 && (
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead>

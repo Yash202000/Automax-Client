@@ -30,6 +30,7 @@ import {
   type EoPlanStageRow,
 } from "../../lib/eoPlanStages";
 import { flattenRecordValues } from "../../lib/eoFields";
+import { EO_OBSTACLE_TYPE_KEY, eoTakesObstacle } from "../../lib/eoObstacle";
 import type { EoValues } from "../../types/eoRecord";
 
 const EO_PLAN_TYPE_KEY = "eo_execution_plan";
@@ -104,20 +105,39 @@ export const EoRecordCreatePage: React.FC = () => {
     recordType?.key === "eo_task" &&
     hasParent &&
     parentTypeKey === EO_PLAN_TYPE_KEY;
-  const assignmentTypeId = (typesQuery.data?.data ?? []).find(
+  const obstacleFromDecision =
+    recordType?.key === EO_OBSTACLE_TYPE_KEY &&
+    hasParent &&
+    parentTypeKey === "eo_directive";
+  const picksAssignment = taskFromPlan || obstacleFromDecision;
+  const assignmentType = (typesQuery.data?.data ?? []).find(
     (rt) => rt.key === "eo_assignment",
-  )?.id;
+  );
+  const assignmentTypeId = assignmentType?.id;
+  const assignmentStates = useEoWorkflowStates(
+    obstacleFromDecision ? assignmentType?.workflow_id : undefined,
+  ).data?.data;
   const planAssignmentsQuery = useEoChildren(
-    taskFromPlan ? (parentRecord?.parent_record_id ?? "") : "",
+    taskFromPlan
+      ? (parentRecord?.parent_record_id ?? "")
+      : obstacleFromDecision
+        ? parentId
+        : "",
     1,
     assignmentTypeId,
   );
-  const planAssignments = planAssignmentsQuery.data?.data ?? [];
+  const planAssignments = (planAssignmentsQuery.data?.data ?? []).filter(
+    (a) =>
+      !obstacleFromDecision ||
+      eoTakesObstacle(
+        assignmentStates?.find((st) => st.id === a.state_id)?.code,
+      ),
+  );
   const [chosenAssignment, setChosenAssignment] = useState("");
   const assignmentId =
     chosenAssignment ||
     (planAssignments.length === 1 ? planAssignments[0].id : "");
-  const assignmentRecord = useEoRecord(taskFromPlan ? assignmentId : "").data
+  const assignmentRecord = useEoRecord(picksAssignment ? assignmentId : "").data
     ?.data;
   const [assignmentError, setAssignmentError] = useState<string>();
 
@@ -303,11 +323,13 @@ export const EoRecordCreatePage: React.FC = () => {
     staged: Record<string, File[]> = {},
   ) => {
     if (!recordType) return;
-    if (taskFromPlan && !assignmentId) {
-      const msg = t(
-        "eo.create.chooseAssignment",
-        "Choose the assignment this task belongs to.",
-      );
+    if (picksAssignment && !assignmentId) {
+      const msg = obstacleFromDecision
+        ? t("eo.obstacle.chooseAssignment", "Choose the blocked assignment.")
+        : t(
+            "eo.create.chooseAssignment",
+            "Choose the assignment this task belongs to.",
+          );
       setAssignmentError(msg);
       toast.error(msg);
       return;
@@ -316,7 +338,7 @@ export const EoRecordCreatePage: React.FC = () => {
       record_type_id: recordType.id,
       ...(hasParent
         ? {
-            parent_record_id: taskFromPlan ? assignmentId : parentId,
+            parent_record_id: picksAssignment ? assignmentId : parentId,
             parent_link_type_key: parentLinkKey,
           }
         : {}),
@@ -436,7 +458,7 @@ export const EoRecordCreatePage: React.FC = () => {
         </h1>
       </div>
 
-      {hasParent && (
+      {hasParent && !obstacleFromDecision && (
         <div className="rounded-lg border border-blue-300 dark:border-blue-700/60 bg-blue-50 dark:bg-blue-900/20 p-4">
           <div className="flex items-start gap-3">
             <Link2
@@ -454,7 +476,7 @@ export const EoRecordCreatePage: React.FC = () => {
         </div>
       )}
 
-      {taskFromPlan && (
+      {picksAssignment && (
         <div className="rounded-lg border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 p-4 lg:p-5">
           <span className="block text-sm font-medium text-[hsl(var(--foreground))] mb-2">
             {t("eo.create.assignment", "Assignment")}
@@ -483,15 +505,20 @@ export const EoRecordCreatePage: React.FC = () => {
             error={assignmentError}
           />
           <p className="mt-1 text-xs text-[hsl(var(--muted-foreground))]">
-            {!planAssignmentsQuery.isLoading && planAssignments.length === 0
+            {obstacleFromDecision
               ? t(
-                  "eo.create.noAssignments",
-                  "This decision has no assignments yet. Add one before adding tasks.",
+                  "eo.obstacle.assignmentHint",
+                  "Only assignments that are Active or already in Obstacles are listed.",
                 )
-              : t(
-                  "eo.create.assignmentHint",
-                  "The task is filed under this assignment and linked to this plan.",
-                )}
+              : !planAssignmentsQuery.isLoading && planAssignments.length === 0
+                ? t(
+                    "eo.create.noAssignments",
+                    "This decision has no assignments yet. Add one before adding tasks.",
+                  )
+                : t(
+                    "eo.create.assignmentHint",
+                    "The task is filed under this assignment and linked to this plan.",
+                  )}
           </p>
         </div>
       )}
@@ -525,14 +552,14 @@ export const EoRecordCreatePage: React.FC = () => {
                 : rejectedValues
           }
           parentRecord={
-            taskFromPlan
+            picksAssignment
               ? assignmentRecord
               : hasParent
                 ? parentRecord
                 : undefined
           }
           parentTypeKey={
-            taskFromPlan
+            picksAssignment
               ? assignmentRecord
                 ? "eo_assignment"
                 : undefined

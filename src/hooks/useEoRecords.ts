@@ -7,6 +7,7 @@ import {
   useQueryClient,
   keepPreviousData,
 } from "@tanstack/react-query";
+import type { QueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
   eoFileApi,
@@ -383,12 +384,20 @@ export function useEoChildren(id: string, page = 1, typeId?: string) {
 // mutateAsync catch and toasts there. Transition keeps its toast because it
 // has no per-field surface to map onto.
 
+function refreshRelatedRecords(queryClient: QueryClient) {
+  for (const scope of ["detail", "transitions", "children", "history"]) {
+    queryClient.invalidateQueries({ queryKey: [...eoKeys.all, scope] });
+  }
+  queryClient.invalidateQueries({ queryKey: eoTrackerKeys.all });
+}
+
 export function useCreateEoRecord() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (data: EoRecordCreateRequest) => eoRecordApi.create(data),
-    onSuccess: () => {
+    onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: eoKeys.lists() });
+      if (variables.parent_record_id) refreshRelatedRecords(queryClient);
     },
   });
 }
@@ -419,6 +428,7 @@ export function useExecuteEoTransition() {
       eoRecordApi.transition(id, data),
     onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: eoKeys.lists() });
+      refreshRelatedRecords(queryClient);
       queryClient.invalidateQueries({ queryKey: eoKeys.detail(variables.id) });
       queryClient.invalidateQueries({
         queryKey: eoKeys.transitions(variables.id),
@@ -859,7 +869,7 @@ export function useEoTasksAcross(
   assignmentTypeId: string | undefined,
   taskTypeId: string | undefined,
   planId?: string,
-): { tasks: EoRecord[]; isLoading: boolean } {
+): { tasks: EoRecord[]; assignments: EoRecord[]; isLoading: boolean } {
   const enabled = !!decisionId && !!assignmentTypeId && !!taskTypeId;
   const assignmentsQuery = useQuery({
     queryKey: [...eoKeys.lists(), "tasksAcross", decisionId, assignmentTypeId],
@@ -900,6 +910,7 @@ export function useEoTasksAcross(
   }, [taskQueries, planId]);
   return {
     tasks,
+    assignments,
     isLoading:
       enabled &&
       (assignmentsQuery.isLoading || taskQueries.some((q) => q.isLoading)),

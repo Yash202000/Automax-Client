@@ -214,6 +214,10 @@ const EO_STAMPED_FIELD_KINDS: Record<string, string[]> = {
   approval_date: ["date"],
   verified_by: ["user", "user_date"],
   verified_on: ["date"],
+  actioned_by: ["user"],
+  actioned_on: ["date"],
+  office_action: ["long_text"],
+  resolved_on: ["date"],
   receipt_date: ["date"],
   rejection_reason: ["long_text"],
 };
