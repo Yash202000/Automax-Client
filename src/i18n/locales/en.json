@@ -6033,6 +6033,24 @@
     "uploadFailed": "Upload failed. Please try again."
   },
   "eo": {
+      "closure": {
+        "assignments": "Assignments",
+        "count": "{{done}} of {{total}} verified",
+        "verified": "Verified",
+        "notVerified": "Not Verified",
+        "notReviewed": "Not reviewed yet",
+        "completion": "Completion",
+        "note": "Executive Office note",
+        "markVerified": "Mark Verified",
+        "markNotVerified": "Mark Not Verified",
+        "saved": "Verification saved",
+        "approve": "Approve Closure",
+        "reject": "Reject Closure",
+        "approveLocked": "Closure can be approved once every assignment is Verified.",
+        "approved": "Closure approved. The record is closed.",
+        "rejected": "Closure rejected. The record is Active again.",
+        "closedOn": "Closure date"
+      },
     "obstacle": {
       "report": "Report obstacle",
       "none": "No obstacles have been reported.",
@@ -6504,7 +6522,7 @@
       "commentPlaceholder": "Why is the record moving?",
       "autoFilled": "{{field}} is filled in automatically when you confirm.",
       "rejectionReasonLabel": "Rejection Reason",
-      "rejectionReasonPlaceholder": "Enter the reason for rejecting the plan (minimum {{min}} characters)",
+      "rejectionReasonPlaceholder": "Enter the reason for rejection (minimum {{min}} characters)",
       "commentMinPlaceholder": "Enter the {{label}} (minimum {{min}} characters)",
       "rejectionReasonHint": "At least {{min}} characters are required.",
       "rejectionReasonShort": "{{label}} must be at least {{min}} characters.",

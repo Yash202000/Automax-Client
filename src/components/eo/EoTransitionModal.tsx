@@ -185,9 +185,10 @@ export const EoTransitionModal: React.FC<EoTransitionModalProps> = ({
         .map((tr) => ({ tr, block: eoTransitionBlock(tr) }))
         .filter(
           (entry): entry is { tr: EoAvailableTransition; block: EoBlock } =>
-            entry.block !== null,
+            entry.block !== null &&
+            (!presetTransitionId || entry.tr.id === presetTransitionId),
         ),
-    [transitions],
+    [transitions, presetTransitionId],
   );
 
   const selectedTransition = useMemo(
@@ -311,14 +312,16 @@ export const EoTransitionModal: React.FC<EoTransitionModalProps> = ({
     setSelectedTransitionId(id);
     // Each transition declares its own fields; carrying the previous one's
     // answers over would post keys the new transition does not declare.
-    const declared = new Set(
-      (transitions.find((tr) => tr.id === id)?.field_changes ?? []).map(
-        (c) => c.field_name,
-      ),
+    const changes = transitions.find((tr) => tr.id === id)?.field_changes ?? [];
+    const declared = new Set(changes.map((c) => c.field_name));
+    const stored = Object.fromEntries(
+      changes
+        .filter((c) => c.is_required)
+        .map((c) => [c.field_name, storedValues[c.field_name]]),
     );
     setValues(
       Object.fromEntries(
-        Object.entries(defaults ?? {}).filter(
+        Object.entries({ ...stored, ...(defaults ?? {}) }).filter(
           ([k, v]) =>
             declared.has(k) && v !== undefined && v !== null && v !== "",
         ),
@@ -744,7 +747,7 @@ export const EoTransitionModal: React.FC<EoTransitionModalProps> = ({
                         ? t("eo.transition.rejectionReasonPlaceholder", {
                             min: commentMin,
                             defaultValue:
-                              "Enter the reason for rejecting the plan (minimum {{min}} characters)",
+                              "Enter the reason for rejection (minimum {{min}} characters)",
                           })
                         : commentMin > 0
                           ? t("eo.transition.commentMinPlaceholder", {

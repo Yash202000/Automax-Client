@@ -6038,6 +6038,24 @@
     "uploadFailed": "فشل الرفع. يرجى المحاولة مرة أخرى."
   },
   "eo": {
+      "closure": {
+        "assignments": "التكليفات",
+        "count": "تم التحقق من {{done}} من {{total}}",
+        "verified": "تم التحقق",
+        "notVerified": "لم يتم التحقق",
+        "notReviewed": "لم تتم المراجعة بعد",
+        "completion": "نسبة الإنجاز",
+        "note": "ملاحظة المكتب التنفيذي",
+        "markVerified": "تأكيد التحقق",
+        "markNotVerified": "تحديد كغير متحقق منه",
+        "saved": "تم حفظ نتيجة التحقق",
+        "approve": "اعتماد الإغلاق",
+        "reject": "رفض الإغلاق",
+        "approveLocked": "يمكن اعتماد الإغلاق بعد التحقق من جميع التكليفات.",
+        "approved": "تم اعتماد الإغلاق وأُغلق السجل.",
+        "rejected": "تم رفض الإغلاق وعاد السجل إلى حالة جاري.",
+        "closedOn": "تاريخ الإغلاق"
+      },
     "obstacle": {
       "report": "الإبلاغ عن معوق",
       "none": "لم يُبلّغ عن أي معوقات.",
@@ -6529,7 +6547,7 @@
       "commentPlaceholder": "ما سبب نقل السجل؟",
       "autoFilled": "يُعبأ حقل {{field}} تلقائياً عند التأكيد.",
       "rejectionReasonLabel": "سبب الرفض",
-      "rejectionReasonPlaceholder": "أدخل سبب رفض الخطة (بحد أدنى {{min}} حرفاً)",
+      "rejectionReasonPlaceholder": "أدخل سبب الرفض (بحد أدنى {{min}} حرفاً)",
       "commentMinPlaceholder": "أدخل {{label}} (بحد أدنى {{min}} حرفاً)",
       "rejectionReasonHint": "يلزم إدخال {{min}} حرفاً على الأقل.",
       "rejectionReasonShort": "يجب ألا يقل {{label}} عن {{min}} حرفاً.",
