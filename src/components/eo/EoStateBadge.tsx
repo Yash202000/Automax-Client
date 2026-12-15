@@ -7,6 +7,8 @@ interface EoStateBadgeProps {
   state?: EoWorkflowState;
 }
 
+const REFUSED_CODES = new Set(["rejected", "cancelled", "canceled"]);
+
 /**
  * EO records carry only `state_id`; the caller resolves it through
  * useEoStateMap and passes the state in. When the lookup is unavailable (the
@@ -28,47 +30,51 @@ export const EoStateBadge: React.FC<EoStateBadgeProps> = ({ state }) => {
   const name =
     localize(state as unknown as Record<string, unknown>, "name") || state.code;
 
-  // Every seeded state carries the designer's default colour (#6366f1), so
-  // colour cannot tell "just arrived" from "finished"; the state's TYPE can.
-  // The legend is the one the workflow designer already shows beside every
-  // state (WorkflowDesignerPage getStateTypeIcon): initial emerald, terminal
-  // rose, normal blue. Shades are chosen for >= 4.5:1 at 12px against the
-  // 10% tint, light and dark.
-  //
-  // An administrator-chosen colour still wins, with ONE known limit:
-  // #6366f1 is both the column default and the designer's first swatch
-  // (STATE_COLORS[0], "Purple"), and the stored value cannot say which of the
-  // two it was. A state deliberately set to Purple therefore renders by type.
   const DESIGNER_DEFAULT = "#6366f1";
   const custom =
     state.color && state.color.toLowerCase() !== DESIGNER_DEFAULT
       ? state.color
       : undefined;
-  const byType: Record<string, { pill: string; dot: string }> = {
-    initial: {
-      pill: "text-emerald-700 border-emerald-600/40 bg-emerald-500/10 dark:text-emerald-300 dark:border-emerald-400/40",
-      dot: "bg-emerald-500",
+  const tones = {
+    waiting: {
+      pill: "text-slate-700 bg-slate-100 dark:text-slate-200 dark:bg-slate-700/60",
+      dot: "bg-slate-400",
     },
-    terminal: {
-      pill: "text-rose-700 border-rose-600/40 bg-rose-500/10 dark:text-rose-300 dark:border-rose-400/40",
-      dot: "bg-rose-500",
-    },
-    normal: {
-      pill: "text-blue-700 border-blue-600/40 bg-blue-500/10 dark:text-blue-300 dark:border-blue-400/40",
+    moving: {
+      pill: "text-blue-700 bg-blue-50 dark:text-blue-300 dark:bg-blue-500/15",
       dot: "bg-blue-500",
     },
+    blocked: {
+      pill: "text-amber-800 bg-amber-50 dark:text-amber-300 dark:bg-amber-500/15",
+      dot: "bg-amber-500",
+    },
+    done: {
+      pill: "text-emerald-700 bg-emerald-50 dark:text-emerald-300 dark:bg-emerald-500/15",
+      dot: "bg-emerald-500",
+    },
+    refused: {
+      pill: "text-rose-700 bg-rose-50 dark:text-rose-300 dark:bg-rose-500/15",
+      dot: "bg-rose-500",
+    },
   };
-  const tone = byType[state.state_type] ?? byType.normal;
+  const tone = REFUSED_CODES.has(state.code)
+    ? tones.refused
+    : state.code === "obstacles"
+      ? tones.blocked
+      : state.state_type === "initial"
+        ? tones.waiting
+        : state.state_type === "terminal"
+          ? tones.done
+          : tones.moving;
 
   return (
     <span
       data-state-type={state.state_type}
-      className={`inline-flex items-center gap-1.5 whitespace-nowrap px-2.5 py-0.5 rounded-full text-xs font-medium border ${custom ? "" : tone.pill}`}
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap px-2.5 py-0.5 rounded-full text-xs font-medium ${custom ? "" : tone.pill}`}
       style={
         custom
           ? {
               color: custom,
-              borderColor: `${custom}66`,
               backgroundColor: `${custom}1a`,
             }
           : undefined

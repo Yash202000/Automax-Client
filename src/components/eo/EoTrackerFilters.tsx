@@ -44,7 +44,7 @@ interface EoTrackerFiltersProps {
 }
 
 const inputClass =
-  "w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none";
+  "w-full h-[42px] px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none";
 const labelClass =
   "block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1";
 
@@ -198,7 +198,7 @@ export const EoTrackerFilters: React.FC<EoTrackerFiltersProps> = ({
   }
 
   return (
-    <div className="rounded-lg border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 p-4 space-y-3">
+    <div className="eo-fields rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 shadow-xs p-4 space-y-3">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-start">
         {/* Search */}
         <div className="sm:col-span-2">
@@ -256,6 +256,7 @@ export const EoTrackerFilters: React.FC<EoTrackerFiltersProps> = ({
             {t("eo.tracker.filters.body", "Body")}
           </span>
           <MultiTreeSelect
+            className="[&>button]:min-h-[42px]"
             data={departmentTree}
             selectedIds={filters.body_id ?? []}
             onSelectionChange={(ids) => setArray("body_id", ids)}

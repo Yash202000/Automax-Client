@@ -17,6 +17,9 @@ interface EoObstacleLogProps {
 const headerCell =
   "px-4 py-2.5 whitespace-nowrap ltr:text-left rtl:text-right text-xs font-medium text-slate-500 dark:text-slate-400";
 
+const secondLine =
+  "flex flex-wrap items-center text-xs text-slate-500 dark:text-slate-400 [&_span]:text-xs [&_span]:text-slate-500 dark:[&_span]:text-slate-400";
+
 export const EoObstacleLog: React.FC<EoObstacleLogProps> = ({
   obstacles,
   obstacleTypeId,
@@ -35,17 +38,23 @@ export const EoObstacleLog: React.FC<EoObstacleLogProps> = ({
   );
   const showAssignment = assignments.length > 0;
 
-  const cell = (
+  const show = (
     record: EoRecord,
     values: Record<string, unknown>,
     key: string,
+    compact = true,
   ) => {
     const field = fieldByKey.get(key);
     const value = values[key];
     if (!field || value === undefined || value === null || value === "")
-      return "-";
+      return null;
     return (
-      <EoFieldValue field={field} value={value} compact recordId={record.id} />
+      <EoFieldValue
+        field={field}
+        value={value}
+        compact={compact}
+        recordId={record.id}
+      />
     );
   };
 
@@ -57,23 +66,18 @@ export const EoObstacleLog: React.FC<EoObstacleLogProps> = ({
             <th className={headerCell}>
               {t("eo.table.reference", "Reference")}
             </th>
+            <th className={headerCell}>{t("eo.obstacle.impact", "Impact")}</th>
             {showAssignment && (
               <th className={headerCell}>
                 {t("eo.create.assignment", "Assignment")}
               </th>
             )}
-            <th className={headerCell}>{t("eo.table.type", "Type")}</th>
-            <th className={headerCell}>{t("eo.obstacle.reason", "Reason")}</th>
-            <th className={headerCell}>{t("eo.obstacle.impact", "Impact")}</th>
             <th className={headerCell}>{t("eo.table.state", "State")}</th>
             <th className={headerCell}>
               {t("eo.obstacle.raisedOn", "Raised on")}
             </th>
             <th className={headerCell}>
               {t("eo.obstacle.actionTaken", "Action Taken")}
-            </th>
-            <th className={headerCell}>
-              {t("eo.obstacle.actionDate", "Action Date")}
             </th>
           </tr>
         </thead>
@@ -83,12 +87,14 @@ export const EoObstacleLog: React.FC<EoObstacleLogProps> = ({
             const assignment = obstacle.parent_record_id
               ? assignmentById.get(obstacle.parent_record_id)
               : undefined;
+            const type = show(obstacle, values, "obstacle_type");
+            const reason = show(obstacle, values, "delay_reason");
             return (
               <tr
                 key={obstacle.id}
-                className="border-b border-slate-100 dark:border-slate-700/30 text-sm text-slate-700 dark:text-slate-300"
+                className="border-b border-slate-100 dark:border-slate-700/30 last:border-b-0 align-top text-sm text-slate-700 dark:text-slate-300"
               >
-                <td className="px-4 py-2.5 whitespace-nowrap">
+                <td className="px-4 py-3 whitespace-nowrap">
                   <Link
                     to={`/eo/eo_obstacle/${obstacle.id}`}
                     className="font-semibold text-blue-600 dark:text-blue-400 hover:underline tabular-nums"
@@ -96,8 +102,20 @@ export const EoObstacleLog: React.FC<EoObstacleLogProps> = ({
                     {obstacle.reference || obstacle.id.slice(0, 8)}
                   </Link>
                 </td>
+                <td className="px-4 py-3 min-w-[16rem]">
+                  <div className="line-clamp-2">
+                    {show(obstacle, values, "blocker_impact", false) ?? "-"}
+                  </div>
+                  {(type || reason) && (
+                    <div className={`mt-0.5 gap-x-1.5 ${secondLine}`}>
+                      {type}
+                      {type && reason && <span aria-hidden="true">·</span>}
+                      {reason}
+                    </div>
+                  )}
+                </td>
                 {showAssignment && (
-                  <td className="px-4 py-2.5 whitespace-nowrap">
+                  <td className="px-4 py-3 whitespace-nowrap">
                     {assignment ? (
                       <Link
                         to={`/eo/eo_assignment/${assignment.id}`}
@@ -110,16 +128,7 @@ export const EoObstacleLog: React.FC<EoObstacleLogProps> = ({
                     )}
                   </td>
                 )}
-                <td className="px-4 py-2.5 whitespace-nowrap">
-                  {cell(obstacle, values, "obstacle_type")}
-                </td>
-                <td className="px-4 py-2.5">
-                  {cell(obstacle, values, "delay_reason")}
-                </td>
-                <td className="px-4 py-2.5">
-                  {cell(obstacle, values, "blocker_impact")}
-                </td>
-                <td className="px-4 py-2.5">
+                <td className="px-4 py-3">
                   <EoStateBadge
                     state={
                       obstacle.state_id
@@ -128,14 +137,14 @@ export const EoObstacleLog: React.FC<EoObstacleLogProps> = ({
                     }
                   />
                 </td>
-                <td className="px-4 py-2.5 whitespace-nowrap">
-                  {cell(obstacle, values, "raised_on")}
+                <td className="px-4 py-3 whitespace-nowrap">
+                  {show(obstacle, values, "raised_on") ?? "-"}
                 </td>
-                <td className="px-4 py-2.5">
-                  {cell(obstacle, values, "action_taken")}
-                </td>
-                <td className="px-4 py-2.5 whitespace-nowrap">
-                  {cell(obstacle, values, "actioned_on")}
+                <td className="px-4 py-3 whitespace-nowrap">
+                  {show(obstacle, values, "action_taken") ?? "-"}
+                  <div className={`mt-0.5 ${secondLine}`}>
+                    {show(obstacle, values, "actioned_on")}
+                  </div>
                 </td>
               </tr>
             );

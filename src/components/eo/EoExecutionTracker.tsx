@@ -13,9 +13,9 @@ const STATUS_STYLES: Record<EoTrackerStatus, string> = {
   not_started:
     "bg-slate-100 text-slate-700 dark:bg-slate-700/40 dark:text-slate-200",
   in_progress:
-    "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300",
-  overdue: "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300",
-  done: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300",
+    "bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300",
+  overdue: "bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300",
+  done: "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300",
 };
 
 const formatDate = (iso?: string | null) =>
@@ -92,7 +92,7 @@ export const EoExecutionTracker: React.FC<Props> = ({
   }
 
   return (
-    <div className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/40 overflow-hidden">
+    <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/40 shadow-xs overflow-hidden">
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="bg-slate-50 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
@@ -165,7 +165,7 @@ export const EoExecutionTracker: React.FC<Props> = ({
                   key={row.id}
                   className="border-t border-slate-100 dark:border-slate-700/60 hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors"
                 >
-                  <td className="px-4 py-2.5 font-medium whitespace-nowrap">
+                  <td className="px-4 py-3 font-medium whitespace-nowrap">
                     <Link
                       to={`/eo/${row.record_type_key}/${row.id}`}
                       className="text-blue-600 dark:text-blue-400 hover:underline"
@@ -176,7 +176,7 @@ export const EoExecutionTracker: React.FC<Props> = ({
                       {typeName}
                     </div>
                   </td>
-                  <td className="px-4 py-2.5 text-slate-700 dark:text-slate-200 max-w-md">
+                  <td className="px-4 py-3 text-slate-700 dark:text-slate-200 max-w-md">
                     <div className="truncate" title={subject}>
                       {subject}
                     </div>
@@ -184,13 +184,13 @@ export const EoExecutionTracker: React.FC<Props> = ({
                       {stateName}
                     </div>
                   </td>
-                  <td className="px-4 py-2.5 text-slate-600 dark:text-slate-300">
+                  <td className="px-4 py-3 text-slate-600 dark:text-slate-300">
                     {bodyName}
                   </td>
-                  <td className="px-4 py-2.5 text-slate-600 dark:text-slate-300">
+                  <td className="px-4 py-3 text-slate-600 dark:text-slate-300">
                     {row.responsible?.name || "—"}
                   </td>
-                  <td className="px-4 py-2.5 text-slate-600 dark:text-slate-300 whitespace-nowrap">
+                  <td className="px-4 py-3 text-slate-600 dark:text-slate-300 whitespace-nowrap">
                     {formatDate(row.due_date)}
                   </td>
                   <td className="px-4 py-2.5">
@@ -204,7 +204,7 @@ export const EoExecutionTracker: React.FC<Props> = ({
                     </span>
                   </td>
                   {!hideOrigin && (
-                    <td className="px-4 py-2.5 text-slate-600 dark:text-slate-300 whitespace-nowrap">
+                    <td className="px-4 py-3 text-slate-600 dark:text-slate-300 whitespace-nowrap">
                       {row.comes_from ? (
                         <Link
                           to={`/eo/${row.comes_from.type_key}/${row.comes_from.record_id}`}

@@ -6381,6 +6381,8 @@
       "branchRestrictedShort": "مقيَّدة"
     },
     "detail": {
+      "showEmpty": "عرض الحقول الفارغة ({{n}})",
+      "hideEmpty": "إخفاء الحقول الفارغة",
       "move": "نقل",
       "notFound": "السجل غير موجود",
       "notFoundHint": "ربما تم حذفه أو لا تملك صلاحية الاطلاع عليه.",
@@ -6414,8 +6416,8 @@
       "archivedHint": "يُحفظ كمرجع. لا يمكن تعديله أو تعديل السجلات التابعة له.",
       "receipt": "الاستلام",
       "assignedBody": "الجهة",
-      "receiptReceived": "✓ تم الاستلام",
-      "receiptPending": "⚠ بانتظار الاستلام",
+      "receiptReceived": "تم الاستلام",
+      "receiptPending": "بانتظار الاستلام",
       "confirmReceipt": "تأكيد الاستلام",
       "history": {
         "empty": "لم يُسجَّل أي إجراء على هذا السجل حتى الآن.",

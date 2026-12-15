@@ -27,7 +27,11 @@ export const EoProgressMeter: React.FC<{
     <div className="flex items-center gap-2">
       <div className="h-1.5 flex-1 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
         <div
-          className="h-full rounded-full bg-blue-600 dark:bg-blue-500"
+          className={`h-full rounded-full ${
+            (value ?? 0) >= 100
+              ? "bg-emerald-500"
+              : "bg-blue-600 dark:bg-blue-500"
+          }`}
           style={{ width: `${Math.min(100, Math.max(0, value ?? 0))}%` }}
         />
       </div>
@@ -61,20 +65,22 @@ export const EoProgressSummary: React.FC<EoProgressSummaryProps> = ({
       : {};
 
   return (
-    <div className="mt-4 space-y-4">
-      <div
-        className={`grid grid-cols-1 gap-x-8 gap-y-3 ${shown.length > 1 ? "sm:grid-cols-2 max-w-3xl" : "max-w-sm"}`}
-      >
-        {shown.map((l) => (
-          <EoProgressMeter
-            key={l.key}
-            label={t(l.i18n, l.label)}
-            value={eoPercentOf(values[l.key])}
-          />
-        ))}
+    <>
+      <div className="min-w-[16rem] flex-1">
+        <div
+          className={`grid grid-cols-1 gap-x-8 gap-y-3 ${shown.length > 1 ? "sm:grid-cols-2 max-w-3xl" : "max-w-sm"}`}
+        >
+          {shown.map((l) => (
+            <EoProgressMeter
+              key={l.key}
+              label={t(l.i18n, l.label)}
+              value={eoPercentOf(values[l.key])}
+            />
+          ))}
+        </div>
       </div>
       {stages.length > 0 && (
-        <div>
+        <div className="basis-full">
           <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-2">
             {t("eo.progress.stages", "Stage %")}
           </p>
@@ -90,7 +96,7 @@ export const EoProgressSummary: React.FC<EoProgressSummaryProps> = ({
           </ul>
         </div>
       )}
-    </div>
+    </>
   );
 };
 

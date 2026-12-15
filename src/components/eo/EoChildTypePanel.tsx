@@ -124,7 +124,7 @@ export const EoChildTypePanel: React.FC<EoChildTypePanelProps> = ({
     typeof childrenTotal !== "number";
 
   return (
-    <div className="p-6" id="eo-children-panel" data-child-type={childType.key}>
+    <div className="p-5" id="eo-children-panel" data-child-type={childType.key}>
       {canCreate && (
         <div className="flex items-center justify-end gap-3 mb-4">
           {linkType.blocks_parent_closure && (
@@ -315,11 +315,6 @@ export const EoChildTypePanel: React.FC<EoChildTypePanelProps> = ({
                         ? t("eo.table.taskName", "Task")
                         : t("eo.table.subject", "Subject")}
                     </th>
-                    {!isTasks && (
-                      <th className="px-4 py-2.5 ltr:text-left rtl:text-right text-xs font-medium text-slate-500 dark:text-slate-400">
-                        {t("eo.table.type", "Type")}
-                      </th>
-                    )}
                     <th className="px-4 py-2.5 ltr:text-left rtl:text-right text-xs font-medium text-slate-500 dark:text-slate-400">
                       {t("eo.table.state", "State")}
                     </th>
@@ -387,7 +382,7 @@ export const EoChildTypePanel: React.FC<EoChildTypePanelProps> = ({
                         <td className="px-4 py-2.5">
                           <Link
                             to={`/eo/${childType?.key ?? "records"}/${child.id}`}
-                            className="text-sm font-semibold text-blue-600 dark:text-blue-400 hover:underline tabular-nums"
+                            className="text-sm font-semibold whitespace-nowrap text-blue-600 dark:text-blue-400 hover:underline tabular-nums"
                           >
                             {child.reference || child.id.slice(0, 8)}
                           </Link>
@@ -405,19 +400,6 @@ export const EoChildTypePanel: React.FC<EoChildTypePanelProps> = ({
                               : "") ||
                             "-"}
                         </td>
-                        {!isTasks && (
-                          <td className="px-4 py-2.5 text-sm text-slate-700 dark:text-slate-300">
-                            {childType
-                              ? localize(
-                                  childType as unknown as Record<
-                                    string,
-                                    unknown
-                                  >,
-                                  "name",
-                                ) || childType.name
-                              : "-"}
-                          </td>
-                        )}
                         <td className="px-4 py-2.5">
                           <EoStateBadge
                             state={

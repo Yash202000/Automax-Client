@@ -6360,6 +6360,8 @@
       "branchRestrictedShort": "restricted"
     },
     "detail": {
+      "showEmpty": "Show empty fields ({{n}})",
+      "hideEmpty": "Hide empty fields",
       "move": "Move",
       "notFound": "Record not found",
       "notFoundHint": "It may have been removed, or you may not be allowed to see it.",
@@ -6393,8 +6395,8 @@
       "archivedHint": "It is kept as a reference. It and the records under it can no longer be changed.",
       "receipt": "Receipt",
       "assignedBody": "Body",
-      "receiptReceived": "✓ Received",
-      "receiptPending": "⚠ Pending Receipt",
+      "receiptReceived": "Received",
+      "receiptPending": "Pending Receipt",
       "confirmReceipt": "Confirm receipt",
       "history": {
         "empty": "Nothing has been recorded against this record yet.",

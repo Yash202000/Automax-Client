@@ -5,6 +5,7 @@ import {
   useParams,
   useSearchParams,
 } from "react-router-dom";
+import { EoTypeIcon } from "../../components/eo/EoTypeIcon";
 import { useTranslation } from "react-i18next";
 import { ArrowLeft, AlertCircle, Link2 } from "lucide-react";
 import { toast } from "sonner";
@@ -449,7 +450,8 @@ export const EoRecordCreatePage: React.FC = () => {
         </Link>
       </div>
 
-      <div>
+      <div className="flex items-center gap-3">
+        <EoTypeIcon typeKey={typeKey} />
         <h1 className="text-xl font-semibold text-slate-900 dark:text-white">
           {t("eo.create.title", {
             type: typeName,
@@ -477,7 +479,7 @@ export const EoRecordCreatePage: React.FC = () => {
       )}
 
       {picksAssignment && (
-        <div className="rounded-lg border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 p-4 lg:p-5">
+        <div className="eo-fields rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 shadow-xs p-4 lg:p-5">
           <span className="block text-sm font-medium text-[hsl(var(--foreground))] mb-2">
             {t("eo.create.assignment", "Assignment")}
             <span className="text-red-500 ms-0.5">*</span>

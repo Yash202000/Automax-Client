@@ -1,4 +1,6 @@
 import React, { useMemo, useState } from "react";
+import { EoTypeIcon } from "../../components/eo/EoTypeIcon";
+import { LineChart } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEoTrackerList } from "../../hooks/useEoTracker";
@@ -50,11 +52,12 @@ export const EoExecutiveTrackerPage: React.FC = () => {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-3">
+        <EoTypeIcon icon={LineChart} />
         <h1 className="text-xl font-semibold text-slate-900 dark:text-white">
           {t("eo.tracker.title", "Executive Tracker")}
         </h1>
-        <span className="text-sm tabular-nums text-slate-500 dark:text-slate-400">
+        <span className="rounded-full bg-slate-200/70 px-2 py-0.5 text-xs font-medium tabular-nums text-slate-600 dark:bg-slate-700/60 dark:text-slate-300">
           {total}
         </span>
       </div>

@@ -3,19 +3,10 @@ import { BrandLogo } from "@/components/common/BrandLogo";
 import { Outlet, NavLink, Navigate, useNavigate, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
-  AlertTriangle,
-  ClipboardList,
   FileText,
-  Forward,
-  Gavel,
-  Inbox,
-  LifeBuoy,
-  ListChecks,
   LogOut,
   PanelLeftClose,
   PanelLeftOpen,
-  Send,
-  Users,
   Home,
   Menu,
   X,
@@ -39,22 +30,11 @@ import { usePermissions } from "../../hooks/usePermissions";
 import { useLicense, useLicenseInfo } from "../../hooks/useLicense";
 import { useEoRecordTypes } from "../../hooks/useEoRecords";
 import { useLocalizedField } from "../../hooks/useLocalizedField";
+import { EO_TYPE_ICONS } from "../../lib/eoTypeIcons";
 import ThemeToggle from "../common/ThemeToggle";
 import { NotificationBell } from "../common/NotificationBell";
 
 const COLLAPSED_KEY = "eo_sidebar_collapsed";
-
-const REGISTER_ICONS: Record<string, React.ElementType> = {
-  eo_directive: Gavel,
-  eo_execution_plan: ClipboardList,
-  eo_assignment: Users,
-  eo_task: ListChecks,
-  eo_obstacle: AlertTriangle,
-  eo_support_request: LifeBuoy,
-  eo_incoming_correspondence: Inbox,
-  eo_referral: Forward,
-  eo_outgoing_reply: Send,
-};
 
 const CORRESPONDENCE_KEYS = new Set([
   "eo_incoming_correspondence",
@@ -62,7 +42,7 @@ const CORRESPONDENCE_KEYS = new Set([
   "eo_outgoing_reply",
 ]);
 
-const REGISTER_ORDER = Object.keys(REGISTER_ICONS);
+const REGISTER_ORDER = Object.keys(EO_TYPE_ICONS);
 
 const registerRank = (key: string): number => {
   const i = REGISTER_ORDER.indexOf(key);
@@ -265,7 +245,7 @@ export const EoLayout: React.FC = () => {
                   `/eo/${rt.key}`,
                   localize(rt as unknown as Record<string, unknown>, "name") ||
                     rt.name,
-                  REGISTER_ICONS[rt.key] ?? FileText,
+                  EO_TYPE_ICONS[rt.key] ?? FileText,
                   compact,
                 ),
               )}

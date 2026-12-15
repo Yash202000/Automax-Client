@@ -42,9 +42,7 @@ export const EoChildTabButton: React.FC<Props> = ({
     >
       {name}
       {typeof total === "number" && total > 0 && (
-        <span className="inline-flex min-w-[1.25rem] justify-center items-center px-1.5 rounded-full bg-slate-500/10 text-xs tabular-nums">
-          {total}
-        </span>
+        <span className="text-xs tabular-nums opacity-70">{total}</span>
       )}
     </button>
   );

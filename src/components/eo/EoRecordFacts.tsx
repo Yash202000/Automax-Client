@@ -251,7 +251,7 @@ export const EoRecordFacts: React.FC<EoRecordFactsProps> = ({
   };
 
   return (
-    <div className="mt-3 flex flex-wrap gap-x-10 gap-y-3 text-sm">
+    <div className="flex flex-wrap gap-x-10 gap-y-3 text-sm">
       <div className="min-w-0">
         <div className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">
           {assigneeLabel}

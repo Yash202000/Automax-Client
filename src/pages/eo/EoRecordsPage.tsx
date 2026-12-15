@@ -2,6 +2,7 @@ import React, { useMemo, useState } from "react";
 import { EoProgressMeter } from "../../components/eo/EoProgressSummary";
 import { eoProgressOf } from "../../lib/eoProgress";
 import { Link, useParams, useLocation, useNavigate } from "react-router-dom";
+import { EoTypeIcon } from "../../components/eo/EoTypeIcon";
 import { useTranslation } from "react-i18next";
 import {
   Plus,
@@ -9,7 +10,8 @@ import {
   ChevronRight,
   AlertCircle,
   Briefcase,
-  CalendarClock,
+  Layers,
+  UserCircle,
 } from "lucide-react";
 import {
   useEoRecordTypes,
@@ -300,15 +302,19 @@ export const EoRecordsPage: React.FC = () => {
   return (
     <div className="space-y-4">
       {/* Page header */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div>
-            <div className="flex items-center gap-2">
+      <div className="flex items-center justify-between gap-4">
+        <div className="flex min-w-0 items-center gap-3">
+          <EoTypeIcon
+            typeKey={routeType?.key}
+            icon={routeType ? undefined : isMyAssigned ? UserCircle : Layers}
+          />
+          <div className="min-w-0">
+            <div className="flex items-center gap-2.5">
               <h1 className="text-xl font-semibold text-slate-900 dark:text-white">
                 {title}
               </h1>
               {!isLoading && (
-                <span className="text-sm tabular-nums text-slate-500 dark:text-slate-400">
+                <span className="rounded-full bg-slate-200/70 px-2 py-0.5 text-xs font-medium tabular-nums text-slate-600 dark:bg-slate-700/60 dark:text-slate-300">
                   {total}
                 </span>
               )}
@@ -319,7 +325,7 @@ export const EoRecordsPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setChoosingKind(true)}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition-colors"
+            className="inline-flex shrink-0 items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition-colors"
           >
             <Plus className="w-4 h-4" />
             {t("eo.registerDirective", "Register")}
@@ -331,7 +337,7 @@ export const EoRecordsPage: React.FC = () => {
           routeType.key !== "eo_obstacle" && (
             <Link
               to={`/eo/${routeType.key}/new`}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition-colors"
+              className="inline-flex shrink-0 items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition-colors"
             >
               <Plus className="w-4 h-4" />
               {t("eo.newRecord", "New record")}
@@ -339,7 +345,7 @@ export const EoRecordsPage: React.FC = () => {
           )}
         {choosingKind && routeType && (
           <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
             onClick={() => setChoosingKind(false)}
           >
             <div
@@ -407,14 +413,19 @@ export const EoRecordsPage: React.FC = () => {
       />
 
       {/* Table card */}
-      <div className="rounded-lg border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 overflow-hidden">
+      <div className="rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 shadow-xs overflow-hidden">
         {isLoading ? (
           <div className="flex items-center justify-center py-14">
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
           </div>
         ) : records.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-14">
-            <Briefcase className="w-10 h-10 text-slate-400 dark:text-slate-500 mb-3" />
+            <span className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-700/60">
+              <Briefcase
+                className="h-6 w-6 text-slate-400"
+                aria-hidden="true"
+              />
+            </span>
             <p className="text-sm font-medium text-slate-600 dark:text-slate-400">
               {t("eo.empty", "No records yet")}
             </p>
@@ -437,11 +448,6 @@ export const EoRecordsPage: React.FC = () => {
                     <th className={headerCell}>
                       {t("eo.table.subject", "Subject")}
                     </th>
-                    {!routeType && (
-                      <th className={headerCell}>
-                        {t("eo.table.type", "Type")}
-                      </th>
-                    )}
                     <th className={headerCell}>
                       {t("eo.table.state", "State")}
                     </th>
@@ -478,15 +484,32 @@ export const EoRecordsPage: React.FC = () => {
                     // same merge the detail page and the edit form use
                     // (services.eoFlattenStored).
                     const flat = flattenRecordValues(rec);
+                    const secondLine =
+                      flat.record_kind === "directive"
+                        ? t("eo.registerKind.directive", "Directive")
+                        : flat.record_kind === "decision"
+                          ? [
+                              t("eo.registerKind.decision", "Decision"),
+                              flat.plan_required === "plan" &&
+                                t("eo.registerKind.withPlan", "Plan"),
+                            ]
+                              .filter(Boolean)
+                              .join(" · ")
+                          : !routeType && rt
+                            ? localize(
+                                rt as unknown as Record<string, unknown>,
+                                "name",
+                              ) || rt.name
+                            : "";
                     return (
                       <tr
                         key={rec.id}
                         tabIndex={0}
                         onClick={(e) => openRow(e, rec)}
                         onKeyDown={(e) => rowKeyDown(e, rec)}
-                        className="cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-500 border-b border-slate-100 dark:border-slate-700/30 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
+                        className="cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-500 border-b border-slate-100 dark:border-slate-700/30 last:border-b-0 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
                       >
-                        <td className="px-4 py-2.5">
+                        <td className="px-4 py-3">
                           <Link
                             to={detailPath(rec)}
                             tabIndex={-1}
@@ -495,64 +518,26 @@ export const EoRecordsPage: React.FC = () => {
                             {rec.reference || rec.id.slice(0, 8)}
                           </Link>
                         </td>
-                        <td className="px-4 py-2.5">
+                        <td className="px-4 py-3">
                           <div className="min-w-[12rem] text-sm text-slate-900 dark:text-white">
                             {subjectOf(rec)}
                           </div>
-                          {(flat.record_kind === "directive" ||
-                            flat.record_kind === "decision") && (
+                          {secondLine && (
                             <div className="text-xs text-slate-500 dark:text-slate-400">
-                              {flat.record_kind === "directive"
-                                ? t("eo.registerKind.directive", "Directive")
-                                : t("eo.registerKind.decision", "Decision")}
-                              {flat.record_kind === "decision" &&
-                                flat.plan_required === "plan" &&
-                                ` · ${t("eo.registerKind.withPlan", "Plan")}`}
+                              {secondLine}
                             </div>
                           )}
                         </td>
-                        {!routeType && (
-                          <td className="px-4 py-2.5">
-                            <span className="text-sm text-slate-700 dark:text-slate-300">
-                              {rt
-                                ? localize(
-                                    rt as unknown as Record<string, unknown>,
-                                    "name",
-                                  ) || rt.name
-                                : "-"}
-                            </span>
-                          </td>
-                        )}
-                        <td className="px-4 py-2.5">
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <EoStateBadge
-                              state={
-                                rec.state_id
-                                  ? stateMap.get(rec.state_id)
-                                  : undefined
-                              }
-                            />
-                            {rec.late && (
-                              <span
-                                title={t("eo.table.lateTitle", {
-                                  date: formatDate(rec.due_date),
-                                  defaultValue: "Past its due date ({{date}})",
-                                })}
-                                className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-red-600/40 bg-red-500/10 px-2 py-0.5 text-xs font-semibold text-red-700 dark:border-red-400/40 dark:text-red-300"
-                              >
-                                <CalendarClock
-                                  className="h-3 w-3"
-                                  aria-hidden="true"
-                                />
-                                {t("eo.table.late", {
-                                  count: daysLate(rec.due_date),
-                                  defaultValue: "Late · {{count}}d",
-                                })}
-                              </span>
-                            )}
-                          </div>
+                        <td className="px-4 py-3">
+                          <EoStateBadge
+                            state={
+                              rec.state_id
+                                ? stateMap.get(rec.state_id)
+                                : undefined
+                            }
+                          />
                         </td>
-                        <td className="px-4 py-2.5">
+                        <td className="px-4 py-3">
                           <span
                             className={`text-sm ${
                               PRIORITY_CLASSES[rec.priority] ??
@@ -565,18 +550,32 @@ export const EoRecordsPage: React.FC = () => {
                             )}
                           </span>
                         </td>
-                        <td className="px-4 py-2.5">
+                        <td className="px-4 py-3">
                           <span className="whitespace-nowrap text-sm text-slate-700 dark:text-slate-300">
                             {formatDate(rec.due_date)}
                           </span>
+                          {rec.late && (
+                            <div
+                              title={t("eo.table.lateTitle", {
+                                date: formatDate(rec.due_date),
+                                defaultValue: "Past its due date ({{date}})",
+                              })}
+                              className="whitespace-nowrap text-xs font-medium text-red-700 dark:text-red-400"
+                            >
+                              {t("eo.table.late", {
+                                count: daysLate(rec.due_date),
+                                defaultValue: "Late · {{count}}d",
+                              })}
+                            </div>
+                          )}
                         </td>
-                        <td className="px-4 py-2.5 min-w-[9rem]">
+                        <td className="px-4 py-3 min-w-[9rem]">
                           <EoProgressMeter
                             value={eoProgressOf(rt?.key, flat)}
                           />
                         </td>
                         {extraColumns.map((f) => (
-                          <td key={f.key} className="px-4 py-2.5">
+                          <td key={f.key} className="px-4 py-3">
                             <EoFieldValue
                               field={f}
                               value={flat[f.key]}
