@@ -325,15 +325,18 @@ export const EoRecordsPage: React.FC = () => {
             {t("eo.registerDirective", "Register")}
           </button>
         )}
-        {canCreate && routeType && routeType.key !== "eo_directive" && (
-          <Link
-            to={`/eo/${routeType.key}/new`}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition-colors"
-          >
-            <Plus className="w-4 h-4" />
-            {t("eo.newRecord", "New record")}
-          </Link>
-        )}
+        {canCreate &&
+          routeType &&
+          routeType.key !== "eo_directive" &&
+          routeType.key !== "eo_obstacle" && (
+            <Link
+              to={`/eo/${routeType.key}/new`}
+              className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition-colors"
+            >
+              <Plus className="w-4 h-4" />
+              {t("eo.newRecord", "New record")}
+            </Link>
+          )}
         {choosingKind && routeType && (
           <div
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm"

@@ -11,6 +11,7 @@ import {
 import { useLocalizedField } from "../../hooks/useLocalizedField";
 import { usePermissions } from "../../hooks/usePermissions";
 import { EoRecordForm } from "../../components/eo/EoRecordForm";
+import { eoObstacleClosed } from "../../lib/eoObstacle";
 import type { EoValues } from "../../types/eoRecord";
 
 export const EoRecordEditPage: React.FC = () => {
@@ -79,7 +80,8 @@ export const EoRecordEditPage: React.FC = () => {
    * `recordType` is a fact, so `canEoRecordType` is answering about a real
    * key and not about `undefined`.
    */
-  if (record.archived) {
+  const obstacleClosed = eoObstacleClosed(recordType.key, record);
+  if (record.archived || obstacleClosed) {
     return (
       <div className="space-y-4">
         <div className="rounded-lg border border-amber-300 dark:border-amber-700/60 bg-amber-50 dark:bg-amber-900/20 p-6">
@@ -87,11 +89,18 @@ export const EoRecordEditPage: React.FC = () => {
             <Archive className="w-5 h-5 text-amber-600 dark:text-amber-400" />
             <div>
               <h3 className="text-sm font-medium text-amber-800 dark:text-amber-300">
-                {t("eo.detail.archivedTitle")}
+                {record.archived
+                  ? t("eo.detail.archivedTitle")
+                  : t(
+                      "eo.obstacle.closedHint",
+                      "This obstacle is closed and read-only.",
+                    )}
               </h3>
-              <p className="mt-1 text-sm text-amber-700 dark:text-amber-400">
-                {t("eo.detail.archivedHint")}
-              </p>
+              {record.archived && (
+                <p className="mt-1 text-sm text-amber-700 dark:text-amber-400">
+                  {t("eo.detail.archivedHint")}
+                </p>
+              )}
               <Link
                 to={`/eo/${typeKey ?? recordType.key}/${record.id}`}
                 className="mt-2 inline-block text-sm font-medium text-amber-800 dark:text-amber-300 underline"

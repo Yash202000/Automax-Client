@@ -64,6 +64,9 @@ interface EoTransitionModalProps {
   editPath?: string;
   usersOfBody?: Record<string, string | null>;
   defaults?: EoValues;
+  presetTransitionId?: string;
+  title?: string;
+  successMessage?: string;
   isOpen: boolean;
   onClose: () => void;
 }
@@ -121,14 +124,18 @@ export const EoTransitionModal: React.FC<EoTransitionModalProps> = ({
   editPath,
   usersOfBody,
   defaults,
+  presetTransitionId,
+  title,
+  successMessage,
   isOpen,
   onClose,
 }) => {
   const { t } = useTranslation();
   const localize = useLocalizedField();
-  const [selectedTransitionId, setSelectedTransitionId] = useState<
-    string | null
-  >(null);
+  const [chosenTransitionId, setSelectedTransitionId] = useState<string | null>(
+    null,
+  );
+  const selectedTransitionId = presetTransitionId ?? chosenTransitionId;
   const [comment, setComment] = useState("");
   const [values, setValues] = useState<EoValues>({});
   const [files, setFiles] = useState<string[]>([]);
@@ -397,7 +404,9 @@ export const EoTransitionModal: React.FC<EoTransitionModalProps> = ({
       { id: recordId, data },
       {
         onSuccess: () => {
-          toast.success(t("eo.transition.success", "Record moved"));
+          toast.success(
+            successMessage ?? t("eo.transition.success", "Record moved"),
+          );
           handleClose();
         },
         onError: (error: unknown) => {
@@ -510,7 +519,7 @@ export const EoTransitionModal: React.FC<EoTransitionModalProps> = ({
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-700/60">
           <div>
             <h3 className="text-lg font-semibold text-slate-900 dark:text-white">
-              {t("eo.transition.title", "Move record")}
+              {title ?? t("eo.transition.title", "Move record")}
             </h3>
             <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5 truncate max-w-[300px]">
               {recordName}
@@ -631,7 +640,7 @@ export const EoTransitionModal: React.FC<EoTransitionModalProps> = ({
                 </div>
               )}
 
-              {runnable.length > 0 && (
+              {runnable.length > 0 && !presetTransitionId && (
                 <div>
                   <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-3">
                     {t("eo.transition.chooseLabel", "Transition")}
