@@ -62,11 +62,16 @@ export const EoConfirmReceiptButton: React.FC<EoConfirmReceiptButtonProps> = ({
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const queryClient = useQueryClient();
-  const transitionsQuery = useEoTransitions(open ? assignment.id : "");
+  const transitionsQuery = useEoTransitions(assignment.id);
+  const offered = (transitionsQuery.data?.data ?? []).some(
+    (tr) => tr.code === "confirm_receipt",
+  );
   const people = eoAssignmentPeople(
     EO_ASSIGNMENT_TYPE_KEY,
     flattenRecordValues(assignment),
   );
+
+  if (!offered && !open) return null;
 
   return (
     <>
