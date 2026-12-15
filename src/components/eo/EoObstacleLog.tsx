@@ -62,6 +62,7 @@ export const EoObstacleLog: React.FC<EoObstacleLogProps> = ({
                 {t("eo.create.assignment", "Assignment")}
               </th>
             )}
+            <th className={headerCell}>{t("eo.table.type", "Type")}</th>
             <th className={headerCell}>{t("eo.obstacle.reason", "Reason")}</th>
             <th className={headerCell}>{t("eo.obstacle.impact", "Impact")}</th>
             <th className={headerCell}>{t("eo.table.state", "State")}</th>
@@ -109,6 +110,9 @@ export const EoObstacleLog: React.FC<EoObstacleLogProps> = ({
                     )}
                   </td>
                 )}
+                <td className="px-4 py-2.5 whitespace-nowrap">
+                  {cell(obstacle, values, "obstacle_type")}
+                </td>
                 <td className="px-4 py-2.5">
                   {cell(obstacle, values, "delay_reason")}
                 </td>
