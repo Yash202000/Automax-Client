@@ -6190,10 +6190,12 @@
       "selectUser": "Select a user",
       "progressLocked": {
         "notActive": "Actual % can be updated only while the decision is Active.",
-        "create": "Actual % starts at 0. It can be updated once the decision is Active."
+        "ended": "This task is no longer in progress, so Actual % and completion evidence are locked.",
+        "notStarted": "Start the task first. Actual % and completion evidence can be entered after that.",
+        "create": "Actual % starts at 0. It can be updated once the task is started and the decision is Active."
       },
       "frozen": {
-        "task": "The plan of this task has been submitted, so its fields are read-only. Actual % and evidence can still be updated.",
+        "task": "The plan of this task has been submitted, so its fields are read-only. Actual % and evidence can be updated only while the task is In progress.",
         "planApproved": "This plan has been approved, so its header is read-only.",
         "planSubmitted": "This plan has been submitted for approval, so it is read-only until it is approved or rejected.",
         "planRejected": "This plan was rejected and is kept read-only. Add a new plan version from the decision instead.",

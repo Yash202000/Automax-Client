@@ -327,8 +327,20 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
     isTaskRecord &&
     fields.some((f) => f.key === "completion_rate") &&
     (!record || taskDecisionCode !== "active");
+  const taskStates = useEoWorkflowStates(
+    isTaskRecord && record ? recordType.workflow_id : undefined,
+  ).data?.data;
+  const taskStateCode = taskStates?.find(
+    (st) => st.id === record?.state_id,
+  )?.code;
+  const taskEntryLocked =
+    isTaskRecord && (!record || taskStateCode !== "in_progress");
+  const taskNotStarted = taskEntryLocked && taskStateCode === "open";
+  const taskEnded = taskEntryLocked && !!taskStateCode && !taskNotStarted;
   const isDisabledKey = (key: string) =>
-    frozenKeys.has(key) || (progressLocked && key === "completion_rate");
+    frozenKeys.has(key) ||
+    (progressLocked && key === "completion_rate") ||
+    (taskEntryLocked && (key === "completion_rate" || key === "evidence"));
   const planTypeId = planType?.id;
   const planStates = useEoWorkflowStates(
     record &&
@@ -811,20 +823,30 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
         </div>
       )}
 
-      {progressLocked && (
+      {(progressLocked || taskNotStarted || taskEnded) && (
         <div
           role="status"
           className="rounded-lg border border-blue-200 dark:border-blue-800/60 bg-blue-50 dark:bg-blue-950/30 px-4 py-3 text-sm text-blue-800 dark:text-blue-300"
         >
-          {record
+          {taskNotStarted
             ? t(
-                "eo.form.progressLocked.notActive",
-                "Actual % can be updated only while the decision is Active.",
+                "eo.form.progressLocked.notStarted",
+                "Start the task first. Actual % and completion evidence can be entered after that.",
               )
-            : t(
-                "eo.form.progressLocked.create",
-                "Actual % starts at 0. It can be updated once the decision is Active.",
-              )}
+            : taskEnded
+              ? t(
+                  "eo.form.progressLocked.ended",
+                  "This task is no longer in progress, so Actual % and completion evidence are locked.",
+                )
+              : record
+                ? t(
+                    "eo.form.progressLocked.notActive",
+                    "Actual % can be updated only while the decision is Active.",
+                  )
+                : t(
+                    "eo.form.progressLocked.create",
+                    "Actual % starts at 0. It can be updated once the task is started and the decision is Active.",
+                  )}
         </div>
       )}
 
@@ -841,7 +863,7 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
                 )
               : t(
                   "eo.form.frozen.task",
-                  "The plan of this task has been submitted, so its fields are read-only. Actual % and evidence can still be updated.",
+                  "The plan of this task has been submitted, so its fields are read-only. Actual % and evidence can be updated only while the task is In progress.",
                 )
             : planCodeOf(record?.state_id) === "submitted"
               ? t(
