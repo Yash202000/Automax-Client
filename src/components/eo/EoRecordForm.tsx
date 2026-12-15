@@ -861,7 +861,7 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
       )}
 
       {lockedFields.length > 0 && (
-        <div className="rounded-lg border border-slate-200 dark:border-slate-700/60 bg-slate-50 dark:bg-slate-800/40 p-4 lg:p-5">
+        <div className="eo-fields rounded-lg border border-slate-200 dark:border-slate-700/60 bg-slate-50 dark:bg-slate-800/40 p-4 lg:p-5">
           <div className="flex items-center gap-2 mb-3 text-sm font-medium text-slate-600 dark:text-slate-300">
             <Lock className="w-4 h-4" aria-hidden="true" />
             {parentRecord?.reference
@@ -880,7 +880,7 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
         </div>
       )}
 
-      <div className="rounded-lg border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 p-4 lg:p-5">
+      <div className="eo-fields rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 shadow-xs p-4 lg:p-5">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
           {groupFieldPairs(openFields).map(renderUnit)}
         </div>

@@ -1,5 +1,6 @@
 import React, { useMemo } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import { EoTypeIcon } from "../../components/eo/EoTypeIcon";
 import { useTranslation } from "react-i18next";
 import { ArrowLeft, AlertCircle, Archive } from "lucide-react";
 import { toast } from "sonner";
@@ -153,13 +154,16 @@ export const EoRecordEditPage: React.FC = () => {
         </Link>
       </div>
 
-      <div>
-        <h1 className="text-xl font-semibold text-slate-900 dark:text-white">
-          {t("eo.edit.title", "Edit record")}
-        </h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-          {subject}
-        </p>
+      <div className="flex items-center gap-3">
+        <EoTypeIcon typeKey={typeKey} />
+        <div className="min-w-0">
+          <h1 className="text-xl font-semibold text-slate-900 dark:text-white">
+            {t("eo.edit.title", "Edit record")}
+          </h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400">
+            {subject}
+          </p>
+        </div>
       </div>
 
       <EoRecordForm

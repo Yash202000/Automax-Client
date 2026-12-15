@@ -1,5 +1,10 @@
 import React, { useMemo, useState } from "react";
+import {
+  EO_PROGRESS_LEVELS,
+  EO_PROGRESS_TASK_LEVELS,
+} from "../../lib/eoProgress";
 import { Link, useParams } from "react-router-dom";
+import { EoTypeIcon } from "../../components/eo/EoTypeIcon";
 import { useTranslation } from "react-i18next";
 import {
   ArrowLeft,
@@ -76,6 +81,17 @@ type TabKey =
   // One tab per child type this record can take: `child:<record type id>`.
   | `child:${string}`;
 
+const CHILD_TAB_ORDER = [
+  "eo_execution_plan",
+  "eo_assignment",
+  "eo_task",
+  EO_OBSTACLE_TYPE_KEY,
+];
+const childTabRank = (key: string) => {
+  const i = CHILD_TAB_ORDER.indexOf(key);
+  return i === -1 ? CHILD_TAB_ORDER.length : i;
+};
+
 export const EoRecordDetailPage: React.FC = () => {
   const { t } = useTranslation();
   const { typeKey, id } = useParams<{ typeKey: string; id: string }>();
@@ -83,6 +99,7 @@ export const EoRecordDetailPage: React.FC = () => {
   const localize = useLocalizedField();
 
   const [tab, setTab] = useState<TabKey>("details");
+  const [showEmpty, setShowEmpty] = useState(false);
   const [showTransitions, setShowTransitions] = useState(false);
   const [presetTransition, setPresetTransition] = useState<
     string | undefined
@@ -154,6 +171,10 @@ export const EoRecordDetailPage: React.FC = () => {
                   o.childType.key === "eo_execution_plan" &&
                   record.values?.record_kind === "directive"
                 ),
+            )
+            .sort(
+              (a, b) =>
+                childTabRank(a.childType.key) - childTabRank(b.childType.key),
             )
         : [],
     [linkTypesQuery.data, record, typeById],
@@ -279,6 +300,16 @@ export const EoRecordDetailPage: React.FC = () => {
     recordType?.key,
     record?.parent_record_id,
   );
+  const progressKeys = useMemo(
+    () =>
+      new Set<string>(
+        (recordType?.key === "eo_task"
+          ? EO_PROGRESS_TASK_LEVELS
+          : (EO_PROGRESS_LEVELS[recordType?.key ?? ""] ?? [])
+        ).map((l) => l.key),
+      ),
+    [recordType?.key],
+  );
   const displayFields = useMemo(
     () =>
       fields.filter(
@@ -295,9 +326,23 @@ export const EoRecordDetailPage: React.FC = () => {
             values.record_kind !== "decision"
           ) &&
           !(taskPlanOnly.has(f.key) && !values.parent_plan) &&
+          !progressKeys.has(f.key) &&
           !(isDirective && EO_CLOSURE_KEYS.has(f.key)),
       ),
-    [fields, values, taskPlanOnly, isDirective],
+    [fields, values, taskPlanOnly, isDirective, progressKeys],
+  );
+  const filledFields = useMemo(
+    () =>
+      displayFields.filter((f) => {
+        const v = values[f.key];
+        return (
+          v !== undefined &&
+          v !== null &&
+          v !== "" &&
+          !(Array.isArray(v) && v.length === 0)
+        );
+      }),
+    [displayFields, values],
   );
   const closureFields = useMemo(
     () => (isDirective ? fields.filter((f) => EO_CLOSURE_KEYS.has(f.key)) : []),
@@ -434,11 +479,17 @@ export const EoRecordDetailPage: React.FC = () => {
     record.reference;
 
   const tabClass = (key: TabKey) =>
-    `inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap px-3 py-2.5 text-sm font-medium border-b-2 -mb-px transition-colors ${
+    `inline-flex shrink-0 items-center gap-1.5 relative whitespace-nowrap px-2.5 py-3 text-sm transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-500 ${
       tab === key
-        ? "border-blue-600 text-blue-600 dark:text-blue-400"
-        : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+        ? "font-medium text-blue-600 dark:text-blue-400 after:absolute after:inset-x-2.5 after:bottom-0 after:h-0.5 after:rounded-full after:bg-blue-600 dark:after:bg-blue-400"
+        : "text-slate-600 dark:text-slate-400 enabled:hover:text-slate-900 dark:enabled:hover:text-slate-200"
     }`;
+  const tabDivider = (
+    <span
+      aria-hidden="true"
+      className="mx-2 h-4 w-px shrink-0 bg-slate-200 dark:bg-slate-700"
+    />
+  );
 
   return (
     <div className="space-y-4">
@@ -459,22 +510,25 @@ export const EoRecordDetailPage: React.FC = () => {
       </div>
 
       {/* Header */}
-      <div className="rounded-lg border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 px-5 py-4">
+      <div className="rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 shadow-xs px-5 py-4">
         <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
-          <div className="flex-1 min-w-0">
-            <div className="flex flex-wrap items-center gap-3 mb-1">
-              <h1 className="text-lg font-semibold text-slate-900 dark:text-white truncate">
-                {subject}
-              </h1>
-              <EoStateBadge
-                state={
-                  record.state_id ? stateMap.get(record.state_id) : undefined
-                }
-              />
+          <div className="flex min-w-0 flex-1 items-start gap-3.5">
+            <EoTypeIcon typeKey={recordType?.key} />
+            <div className="min-w-0">
+              <p className="text-xs font-medium text-slate-500 dark:text-slate-400 tabular-nums">
+                {record.reference}
+              </p>
+              <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1">
+                <h1 className="min-w-0 break-words text-xl font-semibold text-slate-900 dark:text-white">
+                  {subject}
+                </h1>
+                <EoStateBadge
+                  state={
+                    record.state_id ? stateMap.get(record.state_id) : undefined
+                  }
+                />
+              </div>
             </div>
-            <p className="text-sm text-slate-500 dark:text-slate-400 tabular-nums">
-              {record.reference}
-            </p>
           </div>
 
           <div className="flex flex-col items-stretch sm:items-end gap-1.5 flex-shrink-0">
@@ -595,19 +649,21 @@ export const EoRecordDetailPage: React.FC = () => {
             )}
           </div>
         </div>
-        <EoRecordFacts
-          record={record}
-          state={record.state_id ? stateMap.get(record.state_id) : undefined}
-          stateMap={stateMap}
-          typeById={typeById}
-        />
-        <EoProgressSummary
-          typeKey={recordType?.key}
-          values={values}
-          fields={fields.filter(
-            (f) => !(taskPlanOnly.has(f.key) && !values.parent_plan),
-          )}
-        />
+        <div className="mt-4 flex flex-wrap items-start gap-x-10 gap-y-4 border-t border-slate-100 dark:border-slate-700/60 pt-4">
+          <EoRecordFacts
+            record={record}
+            state={record.state_id ? stateMap.get(record.state_id) : undefined}
+            stateMap={stateMap}
+            typeById={typeById}
+          />
+          <EoProgressSummary
+            typeKey={recordType?.key}
+            values={values}
+            fields={fields.filter(
+              (f) => !(taskPlanOnly.has(f.key) && !values.parent_plan),
+            )}
+          />
+        </div>
       </div>
 
       {archived && (
@@ -639,8 +695,15 @@ export const EoRecordDetailPage: React.FC = () => {
       )}
 
       {/* Tabs */}
-      <div className="rounded-lg border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 overflow-hidden">
-        <div className="flex items-center gap-1 overflow-x-auto scrollbar-hide border-b border-slate-200 dark:border-slate-700/60 px-3">
+      <div className="rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 shadow-xs overflow-hidden">
+        <div
+          className="flex items-center overflow-x-auto scrollbar-hide border-b border-slate-200 dark:border-slate-700/60 px-2.5"
+          onClick={(e) =>
+            (e.target as HTMLElement)
+              .closest("button")
+              ?.scrollIntoView({ block: "nearest", inline: "nearest" })
+          }
+        >
           <button
             onClick={() => setTab("details")}
             className={tabClass("details")}
@@ -653,14 +716,15 @@ export const EoRecordDetailPage: React.FC = () => {
           >
             {t("eo.detail.tabs.attachments", "Attachments")}
             {attachmentCount > 0 && (
-              <span className="inline-flex min-w-[1.25rem] justify-center items-center px-1.5 rounded-full bg-slate-500/10 text-xs tabular-nums">
+              <span className="text-xs tabular-nums opacity-70">
                 {attachmentCount}
               </span>
             )}
           </button>
+          {(childTabs.length > 0 || closureFields.length > 0) && tabDivider}
           {childTabs.length > 0 && (
             <div
-              className="flex shrink-0 items-center gap-1"
+              className="flex shrink-0 items-center"
               role="group"
               aria-label={t("eo.detail.tabs.childGroup", "Child records")}
             >
@@ -705,6 +769,7 @@ export const EoRecordDetailPage: React.FC = () => {
               {t("eo.detail.tabs.closure", "Closure Requirements")}
             </button>
           )}
+          {tabDivider}
           <button
             onClick={() => setTab("hierarchy")}
             className={tabClass("hierarchy")}
@@ -717,7 +782,7 @@ export const EoRecordDetailPage: React.FC = () => {
           >
             {t("eo.detail.tabs.history", "History")}
             {typeof historyTotal === "number" && historyTotal > 0 && (
-              <span className="inline-flex min-w-[1.25rem] justify-center items-center px-1.5 rounded-full bg-slate-500/10 text-xs tabular-nums">
+              <span className="text-xs tabular-nums opacity-70">
                 {historyTotal}
               </span>
             )}
@@ -815,7 +880,7 @@ export const EoRecordDetailPage: React.FC = () => {
                       "label",
                     ) || field.key}
                   </dt>
-                  <dd>
+                  <dd className="text-sm">
                     <EoFieldValue
                       field={field}
                       value={values[field.key]}
@@ -842,7 +907,7 @@ export const EoRecordDetailPage: React.FC = () => {
               {record?.parent_record_id && (
                 <EoParentLink parentId={record.parent_record_id} />
               )}
-              {displayFields.map((field) => (
+              {(showEmpty ? displayFields : filledFields).map((field) => (
                 <div
                   key={field.key}
                   className={
@@ -855,7 +920,7 @@ export const EoRecordDetailPage: React.FC = () => {
                       "label",
                     ) || field.key}
                   </dt>
-                  <dd>
+                  <dd className="text-sm">
                     <EoFieldValue
                       field={field}
                       value={values[field.key]}
@@ -870,6 +935,21 @@ export const EoRecordDetailPage: React.FC = () => {
                 </p>
               )}
             </dl>
+            {filledFields.length < displayFields.length && (
+              <button
+                type="button"
+                aria-expanded={showEmpty}
+                onClick={() => setShowEmpty((v) => !v)}
+                className="mt-5 text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline"
+              >
+                {showEmpty
+                  ? t("eo.detail.hideEmpty", "Hide empty fields")
+                  : t("eo.detail.showEmpty", {
+                      n: displayFields.length - filledFields.length,
+                      defaultValue: "Show empty fields ({{n}})",
+                    })}
+              </button>
+            )}
           </div>
         ) : activeChild ? (
           <EoChildTypePanel

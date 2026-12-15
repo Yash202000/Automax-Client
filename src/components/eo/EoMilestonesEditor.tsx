@@ -151,7 +151,7 @@ export const EoMilestonesEditor: React.FC<EoMilestonesEditorProps> = ({
   };
 
   return (
-    <div className="rounded-lg border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 p-4 lg:p-5 space-y-3">
+    <div className="rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 shadow-xs p-4 lg:p-5 space-y-3">
       <div className="flex flex-wrap items-baseline gap-2">
         <h3 className="text-sm font-semibold text-[hsl(var(--foreground))]">
           {label}

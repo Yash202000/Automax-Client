@@ -25,24 +25,26 @@ export const EoAssignmentReceiptStatus: React.FC<EoAssignmentReceiptProps> = ({
   if (receiptDate === null || receiptDate === undefined || receiptDate === "") {
     return (
       <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 dark:bg-amber-900/20 px-2.5 py-0.5 text-xs font-medium text-amber-800 dark:text-amber-300">
-        {t("eo.detail.receiptPending", "⚠ Pending Receipt")}
+        {t("eo.detail.receiptPending", "Pending Receipt")}
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 dark:bg-emerald-900/20 px-2.5 py-0.5 text-xs font-medium text-emerald-800 dark:text-emerald-300">
-      {t("eo.detail.receiptReceived", "✓ Received")}{" "}
-      {dateField ? (
-        <EoFieldValue
-          field={dateField}
-          value={receiptDate}
-          compact
-          recordId={assignment.id}
-        />
-      ) : (
-        String(receiptDate)
-      )}
-    </span>
+    <div className="text-sm text-slate-700 dark:text-slate-300">
+      {t("eo.detail.receiptReceived", "Received")}
+      <div className="text-xs text-slate-500 dark:text-slate-400 [&_span]:text-xs [&_span]:text-slate-500 dark:[&_span]:text-slate-400">
+        {dateField ? (
+          <EoFieldValue
+            field={dateField}
+            value={receiptDate}
+            compact
+            recordId={assignment.id}
+          />
+        ) : (
+          String(receiptDate)
+        )}
+      </div>
+    </div>
   );
 };
 

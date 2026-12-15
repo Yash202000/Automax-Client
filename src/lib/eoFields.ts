@@ -394,7 +394,11 @@ export function registerColumnFields(
   // the register — in a cell with no room for them and no record context.
   return fields
     .filter(
-      (f) => !skip.has(f.key) && f.kind !== "file" && f.kind !== "multi_file",
+      (f) =>
+        !skip.has(f.key) &&
+        f.kind !== "long_text" &&
+        f.kind !== "file" &&
+        f.kind !== "multi_file",
     )
     .slice(0, max);
 }

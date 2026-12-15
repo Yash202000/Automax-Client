@@ -513,15 +513,15 @@ export const EoTransitionModal: React.FC<EoTransitionModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
-      <div className="bg-white dark:bg-slate-800 rounded-lg shadow-2xl w-full max-w-lg mx-4 max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+      <div className="eo-fields bg-white dark:bg-slate-800 rounded-lg shadow-xl w-full max-w-lg mx-4 max-h-[90vh] overflow-y-auto">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-700/60">
           <div>
             <h3 className="text-lg font-semibold text-slate-900 dark:text-white">
               {title ?? t("eo.transition.title", "Move record")}
             </h3>
-            <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5 truncate max-w-[300px]">
+            <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5 break-words">
               {recordName}
             </p>
           </div>
@@ -645,9 +645,7 @@ export const EoTransitionModal: React.FC<EoTransitionModalProps> = ({
                   <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-3">
                     {t("eo.transition.chooseLabel", "Transition")}
                   </label>
-                  <div
-                    className={`grid gap-3 ${runnable.length <= 2 ? "grid-cols-1" : "grid-cols-2"}`}
-                  >
+                  <div className="space-y-2">
                     {runnable.map((tr) => {
                       const color = getTransitionColor(tr);
                       const isSelected = selectedTransitionId === tr.id;
@@ -656,17 +654,20 @@ export const EoTransitionModal: React.FC<EoTransitionModalProps> = ({
                           key={tr.id}
                           type="button"
                           onClick={() => selectTransition(tr.id)}
-                          className={`flex flex-col items-center gap-1.5 p-3 rounded-lg border-2 text-sm font-medium transition-all ${
+                          className={`flex w-full items-center justify-between gap-3 px-4 py-3 rounded-lg border text-start text-sm font-medium transition-colors ${
                             isSelected
                               ? colorClasses[color].selected
                               : colorClasses[color].default
                           }`}
                         >
-                          <ArrowRight className="w-4 h-4 rtl:-rotate-180" />
                           {localize(
                             tr as unknown as Record<string, unknown>,
                             "name",
                           ) || tr.code}
+                          <ArrowRight
+                            className="w-4 h-4 shrink-0 rtl:-rotate-180"
+                            aria-hidden="true"
+                          />
                         </button>
                       );
                     })}

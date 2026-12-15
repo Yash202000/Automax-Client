@@ -1,6 +1,6 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { Search, X } from "lucide-react";
+import { ChevronDown, Search, X } from "lucide-react";
 import { useLocalizedField } from "../../hooks/useLocalizedField";
 import type { EoRecordFilter, EoRecordType } from "../../types/eoRecord";
 
@@ -17,7 +17,7 @@ interface EoRecordFiltersProps {
 const PRIORITIES = ["critical", "high", "medium", "low"];
 
 const inputClass =
-  "w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none";
+  "w-full h-10 px-3 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none";
 
 export const EoRecordFilters: React.FC<EoRecordFiltersProps> = ({
   filters,
@@ -81,7 +81,7 @@ export const EoRecordFilters: React.FC<EoRecordFiltersProps> = ({
 
       {/* Record type */}
       {showTypeFilter && (
-        <div className="min-w-[200px]">
+        <div className="relative min-w-[200px]">
           <label htmlFor="eo-filter-type" className="sr-only">
             {t("eo.filters.recordType", "Type")}
           </label>
@@ -89,7 +89,7 @@ export const EoRecordFilters: React.FC<EoRecordFiltersProps> = ({
             id="eo-filter-type"
             value={typeValue}
             onChange={(e) => updateFilter("record_type_id", e.target.value)}
-            className={inputClass}
+            className={`${inputClass} appearance-none ltr:pr-9 rtl:pl-9`}
           >
             <option value="">{t("eo.filters.allTypes", "All types")}</option>
             {recordTypes.map((rt) => (
@@ -99,11 +99,15 @@ export const EoRecordFilters: React.FC<EoRecordFiltersProps> = ({
               </option>
             ))}
           </select>
+          <ChevronDown
+            className="pointer-events-none absolute ltr:right-3 rtl:left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400"
+            aria-hidden="true"
+          />
         </div>
       )}
 
       {/* Priority */}
-      <div className="min-w-[150px]">
+      <div className="relative min-w-[150px]">
         <label htmlFor="eo-filter-priority" className="sr-only">
           {t("common.priority")}
         </label>
@@ -111,7 +115,7 @@ export const EoRecordFilters: React.FC<EoRecordFiltersProps> = ({
           id="eo-filter-priority"
           value={priorityValue}
           onChange={(e) => updateFilter("priority", e.target.value)}
-          className={inputClass}
+          className={`${inputClass} appearance-none ltr:pr-9 rtl:pl-9`}
         >
           <option value="">
             {t("eo.filters.allPriorities", "All priorities")}
@@ -122,13 +126,17 @@ export const EoRecordFilters: React.FC<EoRecordFiltersProps> = ({
             </option>
           ))}
         </select>
+        <ChevronDown
+          className="pointer-events-none absolute ltr:right-3 rtl:left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400"
+          aria-hidden="true"
+        />
       </div>
 
       {hasActiveFilters && (
         <button
           type="button"
           onClick={clearFilters}
-          className="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-slate-600 dark:text-slate-300 border border-slate-300 dark:border-slate-600 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
+          className="inline-flex items-center gap-1.5 h-10 px-3 text-sm font-medium text-slate-600 dark:text-slate-300 border border-slate-300 dark:border-slate-600 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
         >
           <X className="w-4 h-4" />
           {t("common.clear", "Clear")}
