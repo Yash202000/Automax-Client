@@ -6086,6 +6086,9 @@
       "allRecords": "كل السجلات",
       "executiveTracker": "المتابع التنفيذي",
       "recordTypes": "السجلات",
+      "collapse": "طي القائمة",
+      "expand": "توسيع القائمة",
+      "correspondence": "المراسلات",
       "noRegisters": "لم يتم منحك أي سجلات. اطلب من المسؤول منحك صلاحية على نوع سجل."
     },
     "tracker": {
