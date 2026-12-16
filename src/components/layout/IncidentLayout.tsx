@@ -431,7 +431,7 @@ export const IncidentLayout: React.FC = () => {
               {({ isActive }) => (
                 <>
                   {isActive && (
-                    <div className="absolute strat-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-primary-foreground rounded-e-full" />
+                    <div className="absolute start-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-primary-foreground rounded-e-full" />
                   )}
                   <FileText size={20} className="flex-shrink-0" />
                   {!collapsed && (
