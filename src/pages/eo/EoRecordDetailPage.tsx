@@ -284,12 +284,17 @@ export const EoRecordDetailPage: React.FC = () => {
               "eo.detail.planBlocked.draft",
               "The decision is still a draft. Move it to Send for plan preparation before adding a plan.",
             )
-          : block === "state"
+          : block === "rejected"
             ? t(
-                "eo.detail.planBlocked.state",
-                "A plan can be added only while the decision is in Send to Plan Adding.",
+                "eo.detail.planBlocked.rejected",
+                "The plan was rejected. Open it, edit it and resubmit it. A new plan is not needed.",
               )
-            : undefined;
+            : block === "state"
+              ? t(
+                  "eo.detail.planBlocked.state",
+                  "A plan can be added only while the decision is in Send to Plan Adding.",
+                )
+              : undefined;
 
   // Counted from the saved ids, so the badge needs no file read.
   const attachmentCount = useMemo(
@@ -376,8 +381,13 @@ export const EoRecordDetailPage: React.FC = () => {
     ? transitions.find((tr) => tr.code === EO_OBSTACLE_ACTION_CODE)
     : undefined;
   const showMove =
-    !isObstacle ||
-    transitions.some((tr) => tr.code !== EO_OBSTACLE_ACTION_CODE);
+    (!isObstacle ||
+      transitions.some((tr) => tr.code !== EO_OBSTACLE_ACTION_CODE)) &&
+    !(
+      recordType?.key === "eo_execution_plan" &&
+      recordStateCode === "rejected" &&
+      transitions.every((tr) => tr.code === "resubmit")
+    );
   const directObstacles = useEoChildren(
     isDirective ? (record?.id ?? "") : "",
     1,
@@ -400,16 +410,18 @@ export const EoRecordDetailPage: React.FC = () => {
   const taskPlan = useEoTaskPlanState(
     recordType?.key === "eo_task" ? record : undefined,
   );
+  const isRejectedPlan =
+    recordType?.key === "eo_execution_plan" && recordStateCode === "rejected";
   const editLockedReason =
     recordType?.key === "eo_task" && taskPlan.code === "submitted"
       ? t(
           "eo.detail.editLocked.taskPlanSubmitted",
           "The plan of this task has been submitted for approval, so the task cannot be edited until the plan is approved or returned.",
         )
-      : recordType?.key === "eo_task" && taskPlan.code === "rejected"
+      : recordType?.key === "eo_task" && recordStateCode === "rejected"
         ? t(
             "eo.detail.editLocked.taskPlanRejected",
-            "The plan of this task was rejected and is kept read-only. Add the task to the new plan version instead.",
+            "This task belongs to a plan that was replaced by a newer version, so it is read-only.",
           )
         : recordType?.key === "eo_execution_plan" &&
             recordStateCode === "submitted"
@@ -417,34 +429,20 @@ export const EoRecordDetailPage: React.FC = () => {
               "eo.detail.editLocked.planSubmitted",
               "This plan has been submitted for approval, so it cannot be edited until it is approved or rejected.",
             )
-          : recordType?.key === "eo_execution_plan" &&
-              recordStateCode === "rejected"
+          : isRejectedPlan && values.is_active === false
             ? t(
-                "eo.detail.editLocked.planRejected",
-                "This plan was rejected and is kept read-only. Add a new plan version from the decision instead.",
+                "eo.detail.editLocked.planReplaced",
+                "This plan was replaced by a newer version and is kept read-only.",
               )
-            : null;
-  const isRejectedPlan =
-    recordType?.key === "eo_execution_plan" && recordStateCode === "rejected";
-  const planVersions = useEoChildren(
-    isRejectedPlan ? (record?.parent_record_id ?? "") : "",
-    1,
-    recordType?.id,
-  ).data?.data;
-  const resubmitPath =
-    isRejectedPlan &&
-    record?.parent_record_id &&
-    !archived &&
-    canEoRecordType("eo_execution_plan", "create") &&
-    hasPermission("eo:plans:resubmit") &&
-    planVersions &&
-    [...planVersions].sort((a, b) =>
-      String(b.created_at).localeCompare(String(a.created_at)),
-    )[0]?.id === record.id
-      ? `/eo/eo_execution_plan/new?parent=${encodeURIComponent(
-          record.parent_record_id,
-        )}&link=eo_execution_plan_parent`
-      : null;
+            : isRejectedPlan && !hasPermission("eo:plans:resubmit")
+              ? t(
+                  "eo.detail.editLocked.planRejected",
+                  "This plan was rejected. Only a user with the Resubmit Rejected Plan permission can edit and resubmit it.",
+                )
+              : null;
+  const resubmitStep = isRejectedPlan
+    ? transitions.find((tr) => tr.code === "resubmit")
+    : undefined;
   // POST /eo-records/:id/transition asks for eo:transition AND the type's
   // UPDATE code — a transition is a write. There is no eo:<key>:transition.
   const canTransition =
@@ -612,19 +610,6 @@ export const EoRecordDetailPage: React.FC = () => {
                     )}
                   </button>
                 ))}
-              {resubmitPath && (
-                <Link
-                  to={resubmitPath}
-                  title={t(
-                    "eo.detail.resubmitPlanHint",
-                    "Opens a new version of this plan filled in with its details. Change what the rejection asked for, save it and submit it for approval.",
-                  )}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition-colors"
-                >
-                  <RotateCcw className="w-4 h-4" />
-                  {t("eo.detail.resubmitPlan", "Resubmit")}
-                </Link>
-              )}
               {canUpdate && typeKey && editLockedReason && (
                 <button
                   type="button"
@@ -645,6 +630,23 @@ export const EoRecordDetailPage: React.FC = () => {
                   <Pencil className="w-4 h-4" />
                   {t("common.edit")}
                 </Link>
+              )}
+              {canTransition && resubmitStep && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPresetTransition(resubmitStep.id);
+                    setShowTransitions(true);
+                  }}
+                  title={t(
+                    "eo.detail.resubmitPlanHint",
+                    "Sends this plan back for approval. Edit the plan and its tasks first.",
+                  )}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition-colors"
+                >
+                  <RotateCcw className="w-4 h-4" aria-hidden="true" />
+                  {t("eo.detail.resubmitPlan", "Resubmit")}
+                </button>
               )}
             </div>
             {canTransition && showMove && noMoves && (
@@ -909,7 +911,6 @@ export const EoRecordDetailPage: React.FC = () => {
             <EoClosureReview
               record={record}
               recordName={`${record.reference} — ${subject}`}
-              stateCode={recordStateCode}
               fields={fields}
               assignments={obstaclesAcross.assignments}
               assignmentFields={assignmentFields}
@@ -1043,15 +1044,22 @@ export const EoRecordDetailPage: React.FC = () => {
           presetTransitionId={presetTransition}
           title={
             presetTransition
-              ? t("eo.obstacle.recordAction", "Record Corrective Action")
+              ? isObstacle
+                ? t("eo.obstacle.recordAction", "Record Corrective Action")
+                : t("eo.detail.resubmitPlan", "Resubmit")
               : undefined
           }
           successMessage={
             presetTransition
-              ? t(
-                  "eo.obstacle.actionSaved",
-                  "Action recorded. The obstacle is closed.",
-                )
+              ? isObstacle
+                ? t(
+                    "eo.obstacle.actionSaved",
+                    "Action recorded. The obstacle is closed.",
+                  )
+                : t(
+                    "eo.detail.planResubmitted",
+                    "The plan was sent back for approval.",
+                  )
               : undefined
           }
           isOpen={showTransitions}

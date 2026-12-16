@@ -1,6 +1,13 @@
 import React, { useState, useRef, useEffect, useMemo } from "react";
 import { BrandLogo } from "@/components/common/BrandLogo";
-import { Outlet, NavLink, Navigate, useNavigate, Link } from "react-router-dom";
+import {
+  Outlet,
+  NavLink,
+  Navigate,
+  useNavigate,
+  useLocation,
+  Link,
+} from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   FileText,
@@ -36,6 +43,27 @@ import { NotificationBell } from "../common/NotificationBell";
 
 const COLLAPSED_KEY = "eo_sidebar_collapsed";
 
+const CLOSED_GROUPS_KEY = "eo_sidebar_closed_groups";
+
+const readClosedGroups = (): string[] => {
+  try {
+    const saved = JSON.parse(localStorage.getItem(CLOSED_GROUPS_KEY) ?? "[]");
+    return Array.isArray(saved) ? saved : [];
+  } catch {
+    return [];
+  }
+};
+
+const DIRECTIVE_KEY = "eo_directive";
+
+const DIRECTIVE_CHILD_KEYS = new Set([
+  "eo_execution_plan",
+  "eo_assignment",
+  "eo_task",
+  "eo_obstacle",
+  "eo_support_request",
+]);
+
 const CORRESPONDENCE_KEYS = new Set([
   "eo_incoming_correspondence",
   "eo_referral",
@@ -64,6 +92,8 @@ export const EoLayout: React.FC = () => {
   const [collapsed, setCollapsed] = useState(
     () => localStorage.getItem(COLLAPSED_KEY) === "1",
   );
+  const [closedGroups, setClosedGroups] = useState(readClosedGroups);
+  const { pathname } = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [isLangOpen, setIsLangOpen] = useState(false);
@@ -154,11 +184,20 @@ export const EoLayout: React.FC = () => {
     localStorage.setItem(COLLAPSED_KEY, next ? "1" : "0");
   };
 
+  const toggleGroup = (key: string) => {
+    const next = closedGroups.includes(key)
+      ? closedGroups.filter((k) => k !== key)
+      : [...closedGroups, key];
+    setClosedGroups(next);
+    localStorage.setItem(CLOSED_GROUPS_KEY, JSON.stringify(next));
+  };
+
   const navItem = (
     to: string,
     label: string,
     Icon: React.ElementType,
     compact: boolean,
+    extraClass = "",
   ) => (
     <NavLink
       key={to}
@@ -169,7 +208,7 @@ export const EoLayout: React.FC = () => {
       className={({ isActive }) =>
         `flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-blue-400 ${
           compact ? "justify-center" : ""
-        } ${
+        } ${extraClass} ${
           isActive
             ? "bg-white/10 font-medium text-white"
             : "text-slate-300 hover:bg-white/5 hover:text-white"
@@ -193,6 +232,77 @@ export const EoLayout: React.FC = () => {
       types: navTypes.filter((rt) => CORRESPONDENCE_KEYS.has(rt.key)),
     },
   ].filter((group) => group.types.length > 0);
+
+  const typeLabel = (rt: (typeof navTypes)[number]) =>
+    localize(rt as unknown as Record<string, unknown>, "name") || rt.name;
+
+  const isTypeActive = (rt: (typeof navTypes)[number]) =>
+    pathname === `/eo/${rt.key}` || pathname.startsWith(`/eo/${rt.key}/`);
+
+  const typeItem = (
+    rt: (typeof navTypes)[number],
+    compact: boolean,
+    extraClass = "",
+  ) =>
+    navItem(
+      `/eo/${rt.key}`,
+      typeLabel(rt),
+      EO_TYPE_ICONS[rt.key] ?? FileText,
+      compact,
+      extraClass,
+    );
+
+  const renderTypes = (types: typeof navTypes, compact: boolean) => {
+    const children = types.filter((rt) => DIRECTIVE_CHILD_KEYS.has(rt.key));
+    const nested =
+      !compact &&
+      children.length > 0 &&
+      types.some((rt) => rt.key === DIRECTIVE_KEY);
+    if (!nested) return types.map((rt) => typeItem(rt, compact));
+
+    const open = !closedGroups.includes(DIRECTIVE_KEY);
+    return types
+      .filter((rt) => !DIRECTIVE_CHILD_KEYS.has(rt.key))
+      .map((rt) => {
+        if (rt.key !== DIRECTIVE_KEY) return typeItem(rt, compact);
+        const toggleText = open
+          ? t("eo.nav.hideItems", "Hide items under {{name}}", {
+              name: typeLabel(rt),
+            })
+          : t("eo.nav.showItems", "Show items under {{name}}", {
+              name: typeLabel(rt),
+            });
+        return (
+          <div key={rt.key}>
+            <div className="relative">
+              {typeItem(
+                rt,
+                compact,
+                `pe-10 ${!open && children.some(isTypeActive) ? "!text-white" : ""}`,
+              )}
+              <button
+                type="button"
+                onClick={() => toggleGroup(DIRECTIVE_KEY)}
+                aria-expanded={open}
+                aria-label={toggleText}
+                title={toggleText}
+                className="absolute inset-y-0 end-0 flex w-9 items-center justify-center rounded-md text-slate-400 transition-colors hover:bg-white/5 hover:text-white focus-visible:outline-2 focus-visible:outline-blue-400"
+              >
+                <ChevronDown
+                  className={`h-4 w-4 transition-transform ${open ? "" : "ltr:-rotate-90 rtl:rotate-90"}`}
+                  aria-hidden="true"
+                />
+              </button>
+            </div>
+            {open && (
+              <div className="ms-5 mt-0.5 space-y-0.5 border-s border-white/10 ps-2">
+                {children.map((child) => typeItem(child, compact))}
+              </div>
+            )}
+          </div>
+        );
+      });
+  };
 
   const toggleLabel = collapsed
     ? t("eo.nav.expand", "Expand menu")
@@ -240,15 +350,7 @@ export const EoLayout: React.FC = () => {
               </p>
             )}
             <div className="space-y-0.5">
-              {group.types.map((rt) =>
-                navItem(
-                  `/eo/${rt.key}`,
-                  localize(rt as unknown as Record<string, unknown>, "name") ||
-                    rt.name,
-                  EO_TYPE_ICONS[rt.key] ?? FileText,
-                  compact,
-                ),
-              )}
+              {renderTypes(group.types, compact)}
             </div>
           </div>
         ))}

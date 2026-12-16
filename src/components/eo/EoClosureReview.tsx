@@ -1,14 +1,11 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Check, X } from "lucide-react";
 import type { UseQueryResult } from "@tanstack/react-query";
-import { useEoTransitions } from "../../hooks/useEoRecords";
 import { useLocalizedField } from "../../hooks/useLocalizedField";
 import { eoTransitionBlock } from "../../lib/eoBlocking";
 import { flattenRecordValues } from "../../lib/eoFields";
 import { eoPercentOf } from "../../lib/eoProgress";
-import { EoBlockedReason } from "./EoBlockedReason";
 import { EoFieldValue } from "./EoFieldValue";
 import { EoProgressMeter } from "./EoProgressSummary";
 import { EoStateBadge } from "./EoStateBadge";
@@ -20,10 +17,9 @@ import type {
   EoWorkflowState,
 } from "../../types/eoRecord";
 
-const VERIFY_CODE = "verify";
-const NOT_VERIFIED_CODE = "mark_not_verified";
 const APPROVE_CODE = "close";
 const REJECT_CODE = "reject_closure";
+const ASSIGNMENT_DONE_CODES = new Set(["completed", "verified"]);
 const REVIEW_FIELD_KEYS = [
   "implementation_outcome",
   "final_deliverables",
@@ -39,35 +35,20 @@ interface AssignmentSectionProps {
   assignment: EoRecord;
   state?: EoWorkflowState;
   fields: EoFieldDefinition[];
-  reviewing: boolean;
 }
 
 const AssignmentSection: React.FC<AssignmentSectionProps> = ({
   assignment,
   state,
   fields,
-  reviewing,
 }) => {
   const { t } = useTranslation();
   const localize = useLocalizedField();
-  const [step, setStep] = useState<EoAvailableTransition | null>(null);
-  const transitionsQuery = useEoTransitions(reviewing ? assignment.id : "");
-  const transitions = transitionsQuery.data?.data ?? [];
-  const verify = transitions.find((tr) => tr.code === VERIFY_CODE);
-  const fail = transitions.find((tr) => tr.code === NOT_VERIFIED_CODE);
-  const verifyBlock = verify ? eoTransitionBlock(verify) : null;
-
   const values = flattenRecordValues(assignment);
-  const verified = state?.code === "verified";
-  const failed = !verified && values.verification_result === "not_verified";
   const field = (key: string) => fields.find((f) => f.key === key);
   const labelOf = (f: EoFieldDefinition) =>
     localize(f as unknown as Record<string, unknown>, "label") || f.key;
   const bodyField = field("assigned_body");
-  const note =
-    typeof values.verification_note === "string"
-      ? values.verification_note.trim()
-      : "";
   const name =
     localize(assignment as unknown as Record<string, unknown>, "subject") ||
     assignment.subject_en ||
@@ -89,23 +70,7 @@ const AssignmentSection: React.FC<AssignmentSectionProps> = ({
             >
               {assignment.reference}
             </Link>
-            {verified ? (
-              <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
-                <Check className="w-3.5 h-3.5" aria-hidden="true" />
-                {t("eo.closure.verified", "Verified")}
-              </span>
-            ) : failed ? (
-              <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300">
-                <X className="w-3.5 h-3.5" aria-hidden="true" />
-                {t("eo.closure.notVerified", "Not Verified")}
-              </span>
-            ) : state?.code === "completed" && reviewing ? (
-              <span className="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-slate-100 text-slate-700 dark:bg-slate-700/60 dark:text-slate-200">
-                {t("eo.closure.notReviewed", "Not reviewed yet")}
-              </span>
-            ) : (
-              <EoStateBadge state={state} />
-            )}
+            <EoStateBadge state={state} />
           </div>
           <div className="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-slate-600 dark:text-slate-300">
             {name && <span className="break-words">{name}</span>}
@@ -144,69 +109,6 @@ const AssignmentSection: React.FC<AssignmentSectionProps> = ({
           );
         })}
       </dl>
-
-      {(verified || failed) && note && (
-        <p className="px-4 pb-4 text-sm text-slate-700 dark:text-slate-300 break-words">
-          <span className="font-medium">
-            {t("eo.closure.note", "Executive Office note")}:
-          </span>{" "}
-          {note}
-        </p>
-      )}
-
-      {(verify || fail) && (
-        <div className="flex flex-wrap items-center gap-2 px-4 py-3 border-t border-slate-200 dark:border-slate-700/60">
-          {verify && (
-            <button
-              type="button"
-              disabled={!!verifyBlock}
-              onClick={() => setStep(verify)}
-              className={plainButton}
-            >
-              <Check
-                className="w-4 h-4 text-emerald-600 dark:text-emerald-400"
-                aria-hidden="true"
-              />
-              {t("eo.closure.markVerified", "Mark Verified")}
-            </button>
-          )}
-          {fail && !failed && (
-            <button
-              type="button"
-              onClick={() => setStep(fail)}
-              className={plainButton}
-            >
-              <X
-                className="w-4 h-4 text-rose-600 dark:text-rose-400"
-                aria-hidden="true"
-              />
-              {t("eo.closure.markNotVerified", "Mark Not Verified")}
-            </button>
-          )}
-          {verifyBlock && (
-            <EoBlockedReason block={verifyBlock} className="basis-full" />
-          )}
-        </div>
-      )}
-
-      {step && (
-        <EoTransitionModal
-          recordId={assignment.id}
-          recordName={`${assignment.reference}${name ? ` — ${name}` : ""}`}
-          transitions={transitions}
-          transitionsQuery={transitionsQuery}
-          fields={fields}
-          presetTransitionId={step.id}
-          title={
-            step.code === VERIFY_CODE
-              ? t("eo.closure.markVerified", "Mark Verified")
-              : t("eo.closure.markNotVerified", "Mark Not Verified")
-          }
-          successMessage={t("eo.closure.saved", "Verification saved")}
-          isOpen
-          onClose={() => setStep(null)}
-        />
-      )}
     </section>
   );
 };
@@ -214,7 +116,6 @@ const AssignmentSection: React.FC<AssignmentSectionProps> = ({
 interface EoClosureReviewProps {
   record: EoRecord;
   recordName: string;
-  stateCode?: string;
   fields: EoFieldDefinition[];
   assignments: EoRecord[];
   assignmentFields: EoFieldDefinition[];
@@ -229,7 +130,6 @@ interface EoClosureReviewProps {
 export const EoClosureReview: React.FC<EoClosureReviewProps> = ({
   record,
   recordName,
-  stateCode,
   fields,
   assignments,
   assignmentFields,
@@ -246,14 +146,13 @@ export const EoClosureReview: React.FC<EoClosureReviewProps> = ({
       numeric: true,
     }),
   );
-  const verifiedCount = assignments.filter(
-    (a) => stateOf(a)?.code === "verified",
+  const doneCount = assignments.filter((a) =>
+    ASSIGNMENT_DONE_CODES.has(stateOf(a)?.code ?? ""),
   ).length;
-  const allVerified =
-    assignments.length > 0 && verifiedCount === assignments.length;
+  const allDone = assignments.length > 0 && doneCount === assignments.length;
   const approve = transitions.find((tr) => tr.code === APPROVE_CODE);
   const reject = transitions.find((tr) => tr.code === REJECT_CODE);
-  const canApprove = !!approve && allVerified && !eoTransitionBlock(approve);
+  const canApprove = !!approve && allDone && !eoTransitionBlock(approve);
 
   return (
     <div className="space-y-4">
@@ -276,9 +175,9 @@ export const EoClosureReview: React.FC<EoClosureReviewProps> = ({
         </h2>
         <span className="text-sm text-slate-600 dark:text-slate-300 tabular-nums">
           {t("eo.closure.count", {
-            done: verifiedCount,
+            done: doneCount,
             total: assignments.length,
-            defaultValue: "{{done}} of {{total}} verified",
+            defaultValue: "{{done}} of {{total}} completed",
           })}
         </span>
       </div>
@@ -289,7 +188,6 @@ export const EoClosureReview: React.FC<EoClosureReviewProps> = ({
           assignment={a}
           state={stateOf(a)}
           fields={assignmentFields}
-          reviewing={stateCode === "completed"}
         />
       ))}
 
@@ -302,7 +200,7 @@ export const EoClosureReview: React.FC<EoClosureReviewProps> = ({
             >
               {t(
                 "eo.closure.approveLocked",
-                "Closure can be approved once every assignment is Verified.",
+                "Closure can be approved once every assignment is Completed.",
               )}
             </p>
           )}
