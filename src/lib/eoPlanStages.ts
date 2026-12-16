@@ -1,3 +1,5 @@
+export const EO_PLAN_POINT_KEYS = new Set(["key_deliverables", "targets"]);
+
 export interface EoPlanStageRow {
   stage: string;
   weeks: string;

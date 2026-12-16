@@ -1,6 +1,9 @@
 import React, { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { usePermissions } from "../../hooks/usePermissions";
 import { EoMilestonesEditor } from "./EoMilestonesEditor";
+import { EoPointsEditor } from "./EoPointsEditor";
+import { EO_PLAN_POINT_KEYS } from "../../lib/eoPlanStages";
 import { useNavigate } from "react-router-dom";
 import { AlertCircle, Loader2, Lock, Save } from "lucide-react";
 import { toast } from "sonner";
@@ -182,6 +185,7 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
   const { t } = useTranslation();
   const navigate = useNavigate();
   const localize = useLocalizedField();
+  const { hasPermission } = usePermissions();
   const { fields: typeFields, isLoading } = useEoEffectiveFields(recordType.id);
   const taskPlanOnly = useEoTaskPlanOnlyKeys(
     recordType.key,
@@ -364,7 +368,10 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
       const code = taskPlan.code;
       if (
         !code ||
-        !["submitted", "approved", "rejected", "closed"].includes(code)
+        !(
+          ["submitted", "approved", "closed"].includes(code) ||
+          (code === "rejected" && taskStateCode === "rejected")
+        )
       )
         return new Set<string>();
       return new Set([
@@ -376,14 +383,27 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
     }
     if (recordType.key === "eo_execution_plan") {
       const code = planCodeOf(record.state_id);
-      if (code === "submitted" || code === "rejected")
+      if (
+        code === "submitted" ||
+        (code === "rejected" &&
+          (persisted.is_active === false ||
+            !hasPermission("eo:plans:resubmit")))
+      )
         return new Set(fields.map((f) => f.key));
       if (code === "approved" || code === "closed")
         return new Set(EO_PLAN_HEADER_KEYS);
     }
     return new Set<string>();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [record, recordType.key, taskPlan.code, planStates, persisted, fields]);
+  }, [
+    record,
+    recordType.key,
+    taskPlan.code,
+    taskStateCode,
+    planStates,
+    persisted,
+    fields,
+  ]);
   const decisionPlans = useEoChildren(
     planTask && !record ? (parentRecord?.parent_record_id ?? "") : "",
     1,
@@ -709,6 +729,28 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
       );
     }
     if (
+      recordType.key === "eo_execution_plan" &&
+      EO_PLAN_POINT_KEYS.has(field.key)
+    ) {
+      return (
+        <div key={field.key} className="md:col-span-2">
+          <EoPointsEditor
+            label={
+              localize(field as unknown as Record<string, unknown>, "label") ||
+              field.key
+            }
+            value={form[field.key]}
+            onChange={(v) => handleChange(field.key, v)}
+            error={errors[field.key]}
+            disabled={isSubmitting || isDisabledKey(field.key)}
+            required={
+              !isDisabledKey(field.key) && field.required_mode !== "never"
+            }
+          />
+        </div>
+      );
+    }
+    if (
       recordType.key === "eo_task" &&
       field.key === "milestone" &&
       milestoneOptions.length === 0
@@ -727,7 +769,7 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
                 )
               : t(
                   "eo.form.milestone.none",
-                  "This plan has no stages yet. Add them on the plan while it is a draft.",
+                  "This plan has no stages yet. Add them on the plan before it is submitted.",
                 )}
           </p>
           {errors[field.key] && (
@@ -864,7 +906,7 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
             ? taskPlan.code === "rejected"
               ? t(
                   "eo.form.frozen.taskPlanRejected",
-                  "The plan of this task was rejected, so the task is read-only.",
+                  "This task belongs to a plan that was replaced by a newer version, so it is read-only.",
                 )
               : t(
                   "eo.form.frozen.task",
@@ -876,10 +918,15 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
                   "This plan has been submitted for approval, so it is read-only until it is approved or rejected.",
                 )
               : planCodeOf(record?.state_id) === "rejected"
-                ? t(
-                    "eo.form.frozen.planRejected",
-                    "This plan was rejected and is kept read-only. Add a new plan version from the decision instead.",
-                  )
+                ? persisted.is_active === false
+                  ? t(
+                      "eo.form.frozen.planReplaced",
+                      "This plan was replaced by a newer version and is kept read-only.",
+                    )
+                  : t(
+                      "eo.form.frozen.planRejected",
+                      "This plan was rejected. Only a user with the Resubmit Rejected Plan permission can edit and resubmit it.",
+                    )
                 : t(
                     "eo.form.frozen.planApproved",
                     "This plan has been approved, so its header is read-only.",
