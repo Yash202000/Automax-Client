@@ -21,6 +21,8 @@ interface Props {
   searchEnabled: boolean;
   // eslint-disable-next-line no-unused-vars
   onSearchEnabledChange: (_enabled: boolean) => void;
+  // Save / Cancel row at the bottom of the card.
+  actions?: React.ReactNode;
 }
 
 const inputClass =
@@ -33,6 +35,7 @@ export function MapConfigCard({
   disabled,
   searchEnabled,
   onSearchEnabledChange,
+  actions,
 }: Props) {
   const { t } = useTranslation();
   const set =
@@ -145,6 +148,7 @@ export function MapConfigCard({
           />
         </div>
       </div>
+      {actions}
     </div>
   );
 }
