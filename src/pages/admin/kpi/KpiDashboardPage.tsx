@@ -579,9 +579,9 @@ export const KpiDashboardPage: React.FC = () => {
                             {s.avg_achievement.toFixed(1)}
                           </td>
                           <td className="py-2 px-2 text-right">
-                            <span
-                              className={`tabular-nums font-medium ${s.avg_pct >= 80 ? "text-green-600" : s.avg_pct >= 60 ? "text-amber-600" : "text-red-600"}`}
-                            >
+                            {/* Share of the dimension's segmented Actual —
+                                not an achievement score, so no RAG colour. */}
+                            <span className="tabular-nums font-medium text-slate-700 dark:text-slate-300">
                               {s.avg_pct.toFixed(1)}%
                             </span>
                           </td>
