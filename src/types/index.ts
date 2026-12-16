@@ -831,6 +831,9 @@ export type IncidentFormField =
   | "notes"
   | "street"
   | "additional_location_details"
+  | "report_region"
+  | "report_city"
+  | "report_address"
   | `lookup:${string}`; // Dynamic lookup category required fields
 
 // Workflow types
@@ -1287,6 +1290,9 @@ export interface Incident {
   notes?: string;
   street?: string;
   additional_location_details?: string;
+  report_region?: string;
+  report_city?: string;
+  report_address?: string;
   concerned_authority?: LookupValue;
   linked_incident?: { id: string; incident_number: string };
   previous_reports?: { id: string; incident_number: string }[];
@@ -1536,6 +1542,9 @@ export interface IncidentCreateRequest {
   notes?: string;
   street?: string;
   additional_location_details?: string;
+  report_region?: string;
+  report_city?: string;
+  report_address?: string;
   /** Publishes this draft: the incident is created as usual and the draft removed. */
   draft_id?: string;
 }
@@ -1573,6 +1582,9 @@ export interface IncidentUpdateRequest {
   notes?: string;
   street?: string;
   additional_location_details?: string;
+  report_region?: string;
+  report_city?: string;
+  report_address?: string;
   reporter_national_id?: string;
   reporter_nationality_id?: string;
   reporter_gender?: string;
