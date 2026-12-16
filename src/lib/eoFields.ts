@@ -251,6 +251,8 @@ export const EO_HIJRI_DATE_KEYS = new Set([
   "origin_date",
   "due_date",
   "approval_date",
+  "plan_start",
+  "plan_submission_date",
 ]);
 
 export function eoHijriDate(value: unknown, language: string): string {
