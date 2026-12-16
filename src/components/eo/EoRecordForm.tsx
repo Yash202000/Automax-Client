@@ -58,6 +58,10 @@ const EO_CREATE_AT_STATE_KEYS = new Set([
   "eo_execution_plan:milestones",
   "eo_task:owner",
 ]);
+const EO_ZERO_START_KEYS = new Set([
+  "eo_task:planned_percent",
+  "eo_task:completion_rate",
+]);
 const EO_TASK_FROZEN_KEYS = [
   "subject_ar",
   "subject_en",
@@ -554,22 +558,11 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
       }
     }
 
-    // Cross-field: due_date must be strictly after origin_date, and
-    // origin_date may not be in the past. Only fires on types that declare
-    // these fields (Directive, today). String compare is safe here because
+    // Cross-field: due_date must be strictly after origin_date. Only fires on
+    // types that declare these fields (Directive, today). String compare is safe here because
     // the date input emits ISO YYYY-MM-DD, which sorts lexicographically.
     const hasOrigin = editable.some((f) => f.key === "origin_date");
     const hasDue = editable.some((f) => f.key === "due_date");
-    if (hasOrigin) {
-      const origin = form?.origin_date;
-      const today = new Date().toISOString().slice(0, 10);
-      if (typeof origin === "string" && origin && origin < today) {
-        next.origin_date = t(
-          "eo.create.errors.originNotPast",
-          "Origin date cannot be in the past",
-        );
-      }
-    }
     if (hasOrigin && hasDue) {
       const origin = form?.origin_date;
       const due = form?.due_date;
@@ -604,6 +597,10 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
         : v;
     return JSON.stringify(norm(a)) === JSON.stringify(norm(b));
   };
+
+  const neverFilled = (key: string, old: unknown) =>
+    isEmptyValue(old) ||
+    (EO_ZERO_START_KEYS.has(`${recordType.key}:${key}`) && Number(old) === 0);
 
   const submitValues = async (values: EoValues) => {
     try {
@@ -665,6 +662,10 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
             "Nothing has changed, so there is nothing to save.",
           ),
         );
+        return;
+      }
+      if (changes.every((c) => neverFilled(c.field.key, c.old))) {
+        await submitValues(payload);
         return;
       }
       setReason("");

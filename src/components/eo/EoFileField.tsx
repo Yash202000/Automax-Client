@@ -16,6 +16,7 @@ import { AttachmentDropzone } from "../attachments/AttachmentUpload";
 import {
   useEoDocumentaStatus,
   useEoFileActions,
+  useEoRecordFiles,
   useUploadEoRecordFile,
 } from "../../hooks/useEoRecords";
 import type { EoFilePreviewState } from "../../hooks/useEoRecords";
@@ -40,6 +41,16 @@ const formatSize = (bytes: number): string =>
   bytes >= 1024 * 1024
     ? `${(bytes / (1024 * 1024)).toFixed(1)} MB`
     : `${Math.max(1, Math.round(bytes / 1024))} KB`;
+
+const useSavedFileMeta = (recordId: string | undefined, ids: string[]) => {
+  const { data } = useEoRecordFiles(ids.length > 0 ? recordId : undefined);
+  return (fileId: string): EoFileMeta | undefined => {
+    const file = data?.find((f) => f.id.toLowerCase() === fileId.toLowerCase());
+    return file?.file_name
+      ? { name: file.file_name, size: file.file_size }
+      : undefined;
+  };
+};
 
 const extChip = (name: string): string =>
   getFileExtension(name).toUpperCase().slice(0, 4) || "FILE";
@@ -216,15 +227,14 @@ interface EoFileLinksProps {
 /**
  * The saved attachments of one field, as things a person can open.
  *
- * A record stores only the Documenta file id and there is no list-files
- * route, so a page that has not just uploaded the file knows no name for it —
- * hence "Attachment 1" plus the id's first characters, which is still an
- * identity a reader can match against Documenta.
+ * Names come from GET /eo-records/:id/files. A file that route cannot name is
+ * shown as "Attachment 1" plus the id's first characters.
  */
 export const EoFileLinks: React.FC<EoFileLinksProps> = ({ recordId, ids }) => {
   const { t } = useTranslation();
   const { download, openPreview, closePreview, preview, busyId } =
     useEoFileActions(recordId);
+  const savedMeta = useSavedFileMeta(recordId, ids);
 
   if (ids.length === 0) return null;
 
@@ -240,35 +250,45 @@ export const EoFileLinks: React.FC<EoFileLinksProps> = ({ recordId, ids }) => {
 
   return (
     <div className="flex flex-col gap-2">
-      {ids.map((fileId, index) => (
-        <EoFileRow
-          key={fileId}
-          name={t("eo.file.numbered", "Attachment {{n}}", { n: index + 1 })}
-          detail={fileId.slice(0, 8)}
-          busy={busyId === fileId}
-        >
-          <button
-            type="button"
-            onClick={() => openPreview(fileId)}
-            disabled={busyId === fileId}
-            title={t("eo.file.preview", "Preview")}
-            aria-label={t("eo.file.preview", "Preview")}
-            className={iconButtonClasses}
+      {ids.map((fileId, index) => {
+        const known = savedMeta(fileId);
+        return (
+          <EoFileRow
+            key={fileId}
+            name={
+              known?.name ??
+              t("eo.file.numbered", "Attachment {{n}}", { n: index + 1 })
+            }
+            detail={
+              known && known.size > 0
+                ? formatSize(known.size)
+                : fileId.slice(0, 8)
+            }
+            busy={busyId === fileId}
           >
-            <Eye className="w-4 h-4" />
-          </button>
-          <button
-            type="button"
-            onClick={() => download(fileId)}
-            disabled={busyId === fileId}
-            title={t("eo.file.download", "Download")}
-            aria-label={t("eo.file.download", "Download")}
-            className={iconButtonClasses}
-          >
-            <Download className="w-4 h-4" />
-          </button>
-        </EoFileRow>
-      ))}
+            <button
+              type="button"
+              onClick={() => openPreview(fileId, known?.name)}
+              disabled={busyId === fileId}
+              title={t("eo.file.preview", "Preview")}
+              aria-label={t("eo.file.preview", "Preview")}
+              className={iconButtonClasses}
+            >
+              <Eye className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => download(fileId, known?.name)}
+              disabled={busyId === fileId}
+              title={t("eo.file.download", "Download")}
+              aria-label={t("eo.file.download", "Download")}
+              className={iconButtonClasses}
+            >
+              <Download className="w-4 h-4" />
+            </button>
+          </EoFileRow>
+        );
+      })}
       {preview && (
         <EoFilePreviewFrame preview={preview} onClose={closePreview} />
       )}
@@ -363,6 +383,8 @@ export const EoFileField: React.FC<EoFileFieldProps> = ({
   const [meta, setMeta] = useState<Record<string, EoFileMeta>>({});
   const [uploading, setUploading] = useState<PendingUpload[]>([]);
   const [failed, setFailed] = useState<FailedUpload[]>([]);
+
+  const savedMeta = useSavedFileMeta(recordId, persistedIds);
 
   const ids = toFileIdList(value);
   const saved = new Set(persistedIds);
@@ -563,7 +585,7 @@ export const EoFileField: React.FC<EoFileFieldProps> = ({
       ))}
 
       {ids.map((fileId, index) => {
-        const known = meta[fileId];
+        const known = meta[fileId] ?? savedMeta(fileId);
         const isSaved = saved.has(fileId);
         return (
           <EoFileRow
@@ -576,7 +598,10 @@ export const EoFileField: React.FC<EoFileFieldProps> = ({
             busy={busyId === fileId}
             detail={
               isSaved
-                ? [known && formatSize(known.size), fileId.slice(0, 8)]
+                ? [
+                    known && known.size > 0 && formatSize(known.size),
+                    !known && fileId.slice(0, 8),
+                  ]
                     .filter(Boolean)
                     .join(" · ")
                 : [
