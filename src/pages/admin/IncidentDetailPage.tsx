@@ -284,6 +284,10 @@ export const IncidentDetailPage: React.FC = () => {
     window.APP_CONFIG?.CLIENT === "VD2" ||
     import.meta.env.VITE_CLIENT === "VD2";
 
+  const isEPMCL =
+    window.APP_CONFIG?.CLIENT === "EPMCL" ||
+    import.meta.env.VITE_CLIENT === "EPMCL";
+
   const canViewReports =
     isSuperAdmin || hasPermission(PERMISSIONS.REPORTS_VIEW);
   const canShareIncident =
@@ -4731,7 +4735,7 @@ export const IncidentDetailPage: React.FC = () => {
                   incident.reporter_phone) && (
                   <div className="pt-2 border-t border-[hsl(var(--border))]">
                     <label className="text-xs font-medium text-[hsl(var(--muted-foreground))] uppercase tracking-wider">
-                      {isVd2
+                      {isVd2 || isEPMCL
                         ? t("incidents.reporter")
                         : t(
                             "incidents.callerInformation",
@@ -4802,7 +4806,7 @@ export const IncidentDetailPage: React.FC = () => {
                 )}
 
               {/* Reporter - compact */}
-              {!isVd2 && !incident.reporter_hidden ? (
+              {!isVd2 && !isEPMCL && !incident.reporter_hidden ? (
                 <div className="pt-2 border-t border-[hsl(var(--border))]">
                   <label className="text-xs font-medium text-[hsl(var(--muted-foreground))] uppercase tracking-wider">
                     {t("incidents.reporter")}
