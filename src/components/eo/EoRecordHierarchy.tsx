@@ -11,7 +11,7 @@ import {
 import { useEoRecordTree } from "../../hooks/useEoTracker";
 import { useLocalizedField } from "../../hooks/useLocalizedField";
 import { EoStateBadge } from "./EoStateBadge";
-import { GoalProgressBar } from "../goals/GoalProgressBar";
+import { EoProgressMeter } from "./EoProgressSummary";
 import type { EoWorkflowState } from "../../types/eoRecord";
 import type { EoTreeNode } from "../../types/eoTracker";
 
@@ -21,8 +21,8 @@ interface EoRecordHierarchyProps {
 }
 
 const headerCell =
-  "px-4 py-3 ltr:text-left rtl:text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider";
-const bodyCell = "px-4 py-3 text-sm text-slate-700 dark:text-slate-300";
+  "px-4 py-2.5 ltr:text-left rtl:text-right text-xs font-medium text-slate-500 dark:text-slate-400";
+const bodyCell = "px-4 py-2.5 text-sm text-slate-700 dark:text-slate-300";
 
 // due_date is a date sent as midnight UTC, so print the UTC day.
 const formatDate = (value: string | null | undefined, lang: string) => {
@@ -58,7 +58,7 @@ const TreeRow: React.FC<{
         data-depth={node.depth}
         className="border-b border-slate-100 dark:border-slate-700/30 hover:bg-slate-50 dark:hover:bg-slate-700/20"
       >
-        <td className="px-4 py-3 min-w-[280px]">
+        <td className="px-4 py-2.5 min-w-[280px]">
           <div
             className="flex items-start gap-1.5"
             style={{ paddingInlineStart: `${node.depth * 24}px` }}
@@ -118,7 +118,7 @@ const TreeRow: React.FC<{
         <td className={`${bodyCell} whitespace-nowrap`}>
           {formatDate(node.due_date, i18n.language)}
         </td>
-        <td className="px-4 py-3 whitespace-nowrap">
+        <td className="px-4 py-2.5 whitespace-nowrap">
           {state ? (
             <EoStateBadge state={state} />
           ) : (
@@ -127,13 +127,13 @@ const TreeRow: React.FC<{
             </span>
           )}
         </td>
-        <td className="px-4 py-3 w-40">
+        <td className="px-4 py-2.5 w-40">
           {node.completion_rate == null ? (
             <span className="text-sm text-slate-500 dark:text-slate-400">
               —
             </span>
           ) : (
-            <GoalProgressBar progress={node.completion_rate} size="sm" />
+            <EoProgressMeter value={node.completion_rate} />
           )}
         </td>
       </tr>
@@ -165,7 +165,7 @@ export const EoRecordHierarchy: React.FC<EoRecordHierarchyProps> = ({
     return (
       <div
         role="alert"
-        className="rounded-xl border border-red-300 dark:border-red-700/60 bg-red-50 dark:bg-red-900/20 p-4"
+        className="rounded-lg border border-red-300 dark:border-red-700/60 bg-red-50 dark:bg-red-900/20 p-4"
       >
         <div className="flex items-start gap-3">
           <AlertCircle className="w-5 h-5 mt-0.5 text-red-600 dark:text-red-400 flex-shrink-0" />
@@ -196,7 +196,7 @@ export const EoRecordHierarchy: React.FC<EoRecordHierarchyProps> = ({
   return (
     <div className="space-y-4">
       {tree.truncated && (
-        <div className="flex items-start gap-2 rounded-lg border border-amber-300 dark:border-amber-700/60 bg-amber-50 dark:bg-amber-900/20 px-4 py-3 text-sm text-amber-900 dark:text-amber-200">
+        <div className="flex items-start gap-2 rounded-lg border border-amber-300 dark:border-amber-700/60 bg-amber-50 dark:bg-amber-900/20 px-4 py-2.5 text-sm text-amber-900 dark:text-amber-200">
           <AlertTriangle className="w-4 h-4 mt-0.5 flex-shrink-0" />
           {t(
             "eo.detail.hierarchy.truncated",

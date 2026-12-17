@@ -5,13 +5,19 @@ import type { UseQueryResult } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { X, ArrowRight, AlertCircle, Loader2, RotateCw } from "lucide-react";
 import { toast } from "sonner";
-import { eoKeys, useExecuteEoTransition } from "../../hooks/useEoRecords";
+import {
+  eoKeys,
+  useEoRecord,
+  useExecuteEoTransition,
+} from "../../hooks/useEoRecords";
 import { useLocalizedField } from "../../hooks/useLocalizedField";
 import {
   eoErrorMessage,
   eoFieldErrorMap,
   eoRefusalMessage,
   isStampedField,
+  eoFieldRequiredNow,
+  flattenRecordValues,
 } from "../../lib/eoFields";
 import {
   eoBlockedRefusal,
@@ -58,6 +64,9 @@ interface EoTransitionModalProps {
   editPath?: string;
   usersOfBody?: Record<string, string | null>;
   defaults?: EoValues;
+  presetTransitionId?: string;
+  title?: string;
+  successMessage?: string;
   isOpen: boolean;
   onClose: () => void;
 }
@@ -115,14 +124,18 @@ export const EoTransitionModal: React.FC<EoTransitionModalProps> = ({
   editPath,
   usersOfBody,
   defaults,
+  presetTransitionId,
+  title,
+  successMessage,
   isOpen,
   onClose,
 }) => {
   const { t } = useTranslation();
   const localize = useLocalizedField();
-  const [selectedTransitionId, setSelectedTransitionId] = useState<
-    string | null
-  >(null);
+  const [chosenTransitionId, setSelectedTransitionId] = useState<string | null>(
+    null,
+  );
+  const selectedTransitionId = presetTransitionId ?? chosenTransitionId;
   const [comment, setComment] = useState("");
   const [values, setValues] = useState<EoValues>({});
   const [files, setFiles] = useState<string[]>([]);
@@ -172,9 +185,10 @@ export const EoTransitionModal: React.FC<EoTransitionModalProps> = ({
         .map((tr) => ({ tr, block: eoTransitionBlock(tr) }))
         .filter(
           (entry): entry is { tr: EoAvailableTransition; block: EoBlock } =>
-            entry.block !== null,
+            entry.block !== null &&
+            (!presetTransitionId || entry.tr.id === presetTransitionId),
         ),
-    [transitions],
+    [transitions, presetTransitionId],
   );
 
   const selectedTransition = useMemo(
@@ -207,7 +221,9 @@ export const EoTransitionModal: React.FC<EoTransitionModalProps> = ({
    */
   const changeFields = useMemo<EoChangeField[]>(() => {
     const changes = selectedTransition?.field_changes ?? [];
+    const auto = new Set(selectedTransition?.auto_field_keys ?? []);
     return [...changes]
+      .filter((change) => !auto.has(change.field_name))
       .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
       .map((change) => ({ change, field: fieldByKey.get(change.field_name) }))
       .filter(
@@ -215,6 +231,22 @@ export const EoTransitionModal: React.FC<EoTransitionModalProps> = ({
           !!entry.field && !isStampedField(entry.field),
       );
   }, [selectedTransition, fieldByKey]);
+
+  const storedRecord = useEoRecord(recordId).data?.data;
+  const storedValues = useMemo(
+    () => (storedRecord ? flattenRecordValues(storedRecord) : {}),
+    [storedRecord],
+  );
+  const isChangeRequired = (
+    change: TransitionFieldChange,
+    field: EoFieldDefinition,
+  ): boolean =>
+    !!change.is_required ||
+    eoFieldRequiredNow(
+      field,
+      { ...storedValues, ...values },
+      selectedTransition?.to_state_id,
+    );
 
   const commentMin = selectedTransition?.comment_min_length ?? 0;
   const commentFieldKey = selectedTransition?.comment_field_key ?? "";
@@ -280,14 +312,16 @@ export const EoTransitionModal: React.FC<EoTransitionModalProps> = ({
     setSelectedTransitionId(id);
     // Each transition declares its own fields; carrying the previous one's
     // answers over would post keys the new transition does not declare.
-    const declared = new Set(
-      (transitions.find((tr) => tr.id === id)?.field_changes ?? []).map(
-        (c) => c.field_name,
-      ),
+    const changes = transitions.find((tr) => tr.id === id)?.field_changes ?? [];
+    const declared = new Set(changes.map((c) => c.field_name));
+    const stored = Object.fromEntries(
+      changes
+        .filter((c) => c.is_required)
+        .map((c) => [c.field_name, storedValues[c.field_name]]),
     );
     setValues(
       Object.fromEntries(
-        Object.entries(defaults ?? {}).filter(
+        Object.entries({ ...stored, ...(defaults ?? {}) }).filter(
           ([k, v]) =>
             declared.has(k) && v !== undefined && v !== null && v !== "",
         ),
@@ -322,7 +356,11 @@ export const EoTransitionModal: React.FC<EoTransitionModalProps> = ({
     // reader's own language rather than in the server's English.
     const missing: Record<string, string> = {};
     for (const { change, field } of changeFields) {
-      if (change.is_required && isBlank(values[field.key])) {
+      if (
+        isChangeRequired(change, field) &&
+        isBlank(values[field.key]) &&
+        (change.is_required || isBlank(storedValues[field.key]))
+      ) {
         missing[field.key] = t(
           "eo.transition.fieldRequired",
           "This value is required for this transition.",
@@ -369,7 +407,9 @@ export const EoTransitionModal: React.FC<EoTransitionModalProps> = ({
       { id: recordId, data },
       {
         onSuccess: () => {
-          toast.success(t("eo.transition.success", "Record moved"));
+          toast.success(
+            successMessage ?? t("eo.transition.success", "Record moved"),
+          );
           handleClose();
         },
         onError: (error: unknown) => {
@@ -476,15 +516,15 @@ export const EoTransitionModal: React.FC<EoTransitionModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
-      <div className="bg-white dark:bg-slate-800 rounded-xl shadow-2xl w-full max-w-lg mx-4 max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+      <div className="eo-fields bg-white dark:bg-slate-800 rounded-lg shadow-xl w-full max-w-lg mx-4 max-h-[90vh] overflow-y-auto">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-700/60">
           <div>
             <h3 className="text-lg font-semibold text-slate-900 dark:text-white">
-              {t("eo.transition.title", "Move record")}
+              {title ?? t("eo.transition.title", "Move record")}
             </h3>
-            <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5 truncate max-w-[300px]">
+            <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5 break-words">
               {recordName}
             </p>
           </div>
@@ -540,7 +580,7 @@ export const EoTransitionModal: React.FC<EoTransitionModalProps> = ({
             ) : transitionsQuery.isError ? (
               <div
                 role="alert"
-                className="rounded-xl border border-red-300 dark:border-red-700/60 bg-red-50 dark:bg-red-900/20 p-4"
+                className="rounded-lg border border-red-300 dark:border-red-700/60 bg-red-50 dark:bg-red-900/20 p-4"
               >
                 <div className="flex items-start gap-3">
                   <AlertCircle
@@ -603,14 +643,12 @@ export const EoTransitionModal: React.FC<EoTransitionModalProps> = ({
                 </div>
               )}
 
-              {runnable.length > 0 && (
+              {runnable.length > 0 && !presetTransitionId && (
                 <div>
                   <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-3">
                     {t("eo.transition.chooseLabel", "Transition")}
                   </label>
-                  <div
-                    className={`grid gap-3 ${runnable.length <= 2 ? "grid-cols-1" : "grid-cols-2"}`}
-                  >
+                  <div className="space-y-2">
                     {runnable.map((tr) => {
                       const color = getTransitionColor(tr);
                       const isSelected = selectedTransitionId === tr.id;
@@ -619,17 +657,20 @@ export const EoTransitionModal: React.FC<EoTransitionModalProps> = ({
                           key={tr.id}
                           type="button"
                           onClick={() => selectTransition(tr.id)}
-                          className={`flex flex-col items-center gap-1.5 p-3 rounded-lg border-2 text-sm font-medium transition-all ${
+                          className={`flex w-full items-center justify-between gap-3 px-4 py-3 rounded-lg border text-start text-sm font-medium transition-colors ${
                             isSelected
                               ? colorClasses[color].selected
                               : colorClasses[color].default
                           }`}
                         >
-                          <ArrowRight className="w-4 h-4 rtl:-rotate-180" />
                           {localize(
                             tr as unknown as Record<string, unknown>,
                             "name",
                           ) || tr.code}
+                          <ArrowRight
+                            className="w-4 h-4 shrink-0 rtl:-rotate-180"
+                            aria-hidden="true"
+                          />
                         </button>
                       );
                     })}
@@ -706,7 +747,7 @@ export const EoTransitionModal: React.FC<EoTransitionModalProps> = ({
                         ? t("eo.transition.rejectionReasonPlaceholder", {
                             min: commentMin,
                             defaultValue:
-                              "Enter the reason for rejecting the plan (minimum {{min}} characters)",
+                              "Enter the reason for rejection (minimum {{min}} characters)",
                           })
                         : commentMin > 0
                           ? t("eo.transition.commentMinPlaceholder", {
@@ -779,6 +820,26 @@ export const EoTransitionModal: React.FC<EoTransitionModalProps> = ({
                       "This step needs the following",
                     )}
                   </p>
+                  {(selectedTransition?.auto_field_keys ?? []).map((key) => {
+                    const autoField = fieldByKey.get(key);
+                    if (!autoField) return null;
+                    return (
+                      <div
+                        key={key}
+                        className="rounded-lg border border-blue-200 dark:border-blue-800/60 bg-blue-50 dark:bg-blue-950/30 px-3 py-2 text-sm text-blue-800 dark:text-blue-300"
+                      >
+                        {t("eo.transition.autoFilled", {
+                          field:
+                            localize(
+                              autoField as unknown as Record<string, unknown>,
+                              "label",
+                            ) || autoField.key,
+                          defaultValue:
+                            "{{field}} is filled in automatically when you confirm.",
+                        })}
+                      </div>
+                    );
+                  })}
                   {changeFields.map(({ change, field }) => (
                     <EoFieldInput
                       key={field.key}
@@ -789,9 +850,9 @@ export const EoTransitionModal: React.FC<EoTransitionModalProps> = ({
                         ...field,
                         label: change.label || field.label,
                         label_ar: change.label_ar || field.label_ar,
-                        required_mode: change.is_required
+                        required_mode: isChangeRequired(change, field)
                           ? "always"
-                          : field.required_mode,
+                          : "never",
                       }}
                       value={values[field.key]}
                       onChange={handleValueChange}

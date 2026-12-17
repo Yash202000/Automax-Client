@@ -3,6 +3,13 @@ import type { EoValues } from "../types/eoRecord";
 const EO_ASSIGNMENT_KEY = "eo_assignment";
 const OWNING_BODY_KEY = "owning_body_id";
 const ORG_UNIT_MANAGER_KEY = "org_unit_manager";
+const POINT_OF_CONTACT_KEY = "point_of_contact";
+
+export const EO_DIRECTIVE_PEOPLE_KEYS = [
+  ORG_UNIT_MANAGER_KEY,
+  "assigned_user_id",
+  POINT_OF_CONTACT_KEY,
+];
 
 const asId = (v: unknown): string | null =>
   typeof v === "string" && v ? v : null;
@@ -23,6 +30,7 @@ export const eoUserBodyKeys = (
     ? {
         assigned_user_id: OWNING_BODY_KEY,
         [ORG_UNIT_MANAGER_KEY]: OWNING_BODY_KEY,
+        [POINT_OF_CONTACT_KEY]: OWNING_BODY_KEY,
       }
     : { assigned_user_id: OWNING_BODY_KEY };
 };
@@ -58,12 +66,14 @@ export const eoAssignmentPeople = (
 };
 
 const EO_PLAN_KEY = "eo_execution_plan";
-const PLAN_OPEN_PARENT_STATES = new Set([
-  "send_to_plan_adding",
-  "plan_rejected",
-]);
+const PLAN_OPEN_PARENT_STATES = new Set(["send_to_plan_adding"]);
 
-export type EoPlanCreateBlock = "directive" | "noPlan" | "draft" | "state";
+export type EoPlanCreateBlock =
+  | "directive"
+  | "noPlan"
+  | "draft"
+  | "rejected"
+  | "state";
 
 export const eoPlanCreateBlock = (
   childTypeKey: string,
@@ -75,6 +85,7 @@ export const eoPlanCreateBlock = (
   if (parentValues.plan_required === "no_need") return "noPlan";
   if (parentStateCode && PLAN_OPEN_PARENT_STATES.has(parentStateCode))
     return null;
+  if (parentStateCode === "plan_rejected") return "rejected";
   return parentStateCode === "draft" ? "draft" : "state";
 };
 

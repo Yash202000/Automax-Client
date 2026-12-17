@@ -244,6 +244,11 @@
 }
 
 @layer components {
+  :root:not(.dark) .eo-fields {
+    --background: 0 0% 100%;
+    --border: 213 27% 84%;
+  }
+
   /* Gradient backgrounds for modern UI */
   .gradient-primary {
     background: linear-gradient(

@@ -38,7 +38,7 @@ export const EoRecordTree: React.FC<Props> = ({
 
   if (error) {
     return (
-      <div className="rounded-xl border border-red-300 dark:border-red-700/60 bg-red-50 dark:bg-red-900/20 p-4 flex items-center gap-3">
+      <div className="rounded-lg border border-red-300 dark:border-red-700/60 bg-red-50 dark:bg-red-900/20 p-4 flex items-center gap-3">
         <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400" />
         <p className="text-sm text-red-800 dark:text-red-300">
           {t(
@@ -52,7 +52,7 @@ export const EoRecordTree: React.FC<Props> = ({
 
   if (!root) {
     return (
-      <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/40 py-12 text-center">
+      <div className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/40 py-12 text-center">
         <FolderTree className="w-6 h-6 mx-auto mb-2 text-slate-300 dark:text-slate-600" />
         <p className="text-sm text-slate-500 dark:text-slate-400">
           {t("eo.tree.empty", "No descendants to show.")}
@@ -62,7 +62,7 @@ export const EoRecordTree: React.FC<Props> = ({
   }
 
   return (
-    <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/40 p-4">
+    <div className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/40 p-4">
       <div className="flex items-center justify-between mb-3 text-xs text-slate-500 dark:text-slate-400">
         <span>
           {t("eo.tree.totalNodes", "Nodes")}: {totalNodes ?? 1}

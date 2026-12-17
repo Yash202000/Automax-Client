@@ -1,5 +1,6 @@
 import React, { useMemo } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import { EoTypeIcon } from "../../components/eo/EoTypeIcon";
 import { useTranslation } from "react-i18next";
 import { ArrowLeft, AlertCircle, Archive } from "lucide-react";
 import { toast } from "sonner";
@@ -11,6 +12,7 @@ import {
 import { useLocalizedField } from "../../hooks/useLocalizedField";
 import { usePermissions } from "../../hooks/usePermissions";
 import { EoRecordForm } from "../../components/eo/EoRecordForm";
+import { eoObstacleClosed } from "../../lib/eoObstacle";
 import type { EoValues } from "../../types/eoRecord";
 
 export const EoRecordEditPage: React.FC = () => {
@@ -59,7 +61,7 @@ export const EoRecordEditPage: React.FC = () => {
 
   if (!record || !recordType) {
     return (
-      <div className="rounded-xl border border-red-300 dark:border-red-700/60 bg-red-50 dark:bg-red-900/20 p-6">
+      <div className="rounded-lg border border-red-300 dark:border-red-700/60 bg-red-50 dark:bg-red-900/20 p-6">
         <div className="flex items-center gap-3">
           <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400" />
           <p className="text-sm text-red-800 dark:text-red-300">
@@ -79,19 +81,27 @@ export const EoRecordEditPage: React.FC = () => {
    * `recordType` is a fact, so `canEoRecordType` is answering about a real
    * key and not about `undefined`.
    */
-  if (record.archived) {
+  const obstacleClosed = eoObstacleClosed(recordType.key, record);
+  if (record.archived || obstacleClosed) {
     return (
-      <div className="space-y-6 animate-fade-in">
-        <div className="rounded-xl border border-amber-300 dark:border-amber-700/60 bg-amber-50 dark:bg-amber-900/20 p-6">
+      <div className="space-y-4">
+        <div className="rounded-lg border border-amber-300 dark:border-amber-700/60 bg-amber-50 dark:bg-amber-900/20 p-6">
           <div className="flex items-center gap-3">
             <Archive className="w-5 h-5 text-amber-600 dark:text-amber-400" />
             <div>
               <h3 className="text-sm font-medium text-amber-800 dark:text-amber-300">
-                {t("eo.detail.archivedTitle")}
+                {record.archived
+                  ? t("eo.detail.archivedTitle")
+                  : t(
+                      "eo.obstacle.closedHint",
+                      "This obstacle is closed and read-only.",
+                    )}
               </h3>
-              <p className="mt-1 text-sm text-amber-700 dark:text-amber-400">
-                {t("eo.detail.archivedHint")}
-              </p>
+              {record.archived && (
+                <p className="mt-1 text-sm text-amber-700 dark:text-amber-400">
+                  {t("eo.detail.archivedHint")}
+                </p>
+              )}
               <Link
                 to={`/eo/${typeKey ?? recordType.key}/${record.id}`}
                 className="mt-2 inline-block text-sm font-medium text-amber-800 dark:text-amber-300 underline"
@@ -105,19 +115,29 @@ export const EoRecordEditPage: React.FC = () => {
     );
   }
 
-  if (!canEoRecordType(recordType.key, "update")) {
+  if (!canEoRecordType(recordType.key, "update") || record.edit_blocked) {
     return (
-      <div className="space-y-6 animate-fade-in">
-        <div className="rounded-xl border border-amber-300 dark:border-amber-700/60 bg-amber-50 dark:bg-amber-900/20 p-6">
+      <div className="space-y-4">
+        <div className="rounded-lg border border-amber-300 dark:border-amber-700/60 bg-amber-50 dark:bg-amber-900/20 p-6">
           <div className="flex items-center gap-3">
             <AlertCircle className="w-5 h-5 text-amber-600 dark:text-amber-400" />
             <div>
               <h3 className="text-sm font-medium text-amber-800 dark:text-amber-300">
-                {t("eo.edit.forbidden", "You cannot edit records of this type")}
+                {record.edit_blocked
+                  ? t(
+                      "eo.detail.ownerOnly",
+                      "Only the task owner can start, edit or report on this task.",
+                    )
+                  : t(
+                      "eo.edit.forbidden",
+                      "You cannot edit records of this type",
+                    )}
               </h3>
-              <p className="mt-1 text-sm text-amber-700 dark:text-amber-400">
-                {t("eo.noTypeAccessHint")}
-              </p>
+              {!record.edit_blocked && (
+                <p className="mt-1 text-sm text-amber-700 dark:text-amber-400">
+                  {t("eo.noTypeAccessHint")}
+                </p>
+              )}
             </div>
           </div>
         </div>
@@ -133,7 +153,7 @@ export const EoRecordEditPage: React.FC = () => {
     record.reference;
 
   return (
-    <div className="space-y-6 animate-fade-in">
+    <div className="space-y-4">
       <div className="flex items-center gap-2 text-sm">
         <Link
           to={detailPath}
@@ -144,13 +164,16 @@ export const EoRecordEditPage: React.FC = () => {
         </Link>
       </div>
 
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-          {t("eo.edit.title", "Edit record")}
-        </h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-          {subject}
-        </p>
+      <div className="flex items-center gap-3">
+        <EoTypeIcon typeKey={typeKey} />
+        <div className="min-w-0">
+          <h1 className="text-xl font-semibold text-slate-900 dark:text-white">
+            {t("eo.edit.title", "Edit record")}
+          </h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400">
+            {subject}
+          </p>
+        </div>
       </div>
 
       <EoRecordForm

@@ -5,6 +5,7 @@ import {
   useParams,
   useSearchParams,
 } from "react-router-dom";
+import { EoTypeIcon } from "../../components/eo/EoTypeIcon";
 import { useTranslation } from "react-i18next";
 import { ArrowLeft, AlertCircle, Link2 } from "lucide-react";
 import { toast } from "sonner";
@@ -30,22 +31,12 @@ import {
   type EoPlanStageRow,
 } from "../../lib/eoPlanStages";
 import { flattenRecordValues } from "../../lib/eoFields";
+import { EO_OBSTACLE_TYPE_KEY, eoTakesObstacle } from "../../lib/eoObstacle";
 import type { EoValues } from "../../types/eoRecord";
 
 const EO_PLAN_TYPE_KEY = "eo_execution_plan";
 const EO_STAGE_TYPE_KEY = "eo_execution_plan_stage";
 const EO_STAGE_LINK_KEY = "eo_execution_plan_stage_parent";
-const EO_PLAN_COPY_SKIP = new Set([
-  "rejection_reason",
-  "approving_body",
-  "approved_by",
-  "approval_date",
-  "change_reason",
-  "version",
-  "is_active",
-  "supersedes",
-]);
-const EO_PLAN_COPY_SKIP_KINDS = new Set(["file", "multi_file", "auto_number"]);
 
 export const EoRecordCreatePage: React.FC = () => {
   const { t } = useTranslation();
@@ -104,20 +95,39 @@ export const EoRecordCreatePage: React.FC = () => {
     recordType?.key === "eo_task" &&
     hasParent &&
     parentTypeKey === EO_PLAN_TYPE_KEY;
-  const assignmentTypeId = (typesQuery.data?.data ?? []).find(
+  const obstacleFromDecision =
+    recordType?.key === EO_OBSTACLE_TYPE_KEY &&
+    hasParent &&
+    parentTypeKey === "eo_directive";
+  const picksAssignment = taskFromPlan || obstacleFromDecision;
+  const assignmentType = (typesQuery.data?.data ?? []).find(
     (rt) => rt.key === "eo_assignment",
-  )?.id;
+  );
+  const assignmentTypeId = assignmentType?.id;
+  const assignmentStates = useEoWorkflowStates(
+    obstacleFromDecision ? assignmentType?.workflow_id : undefined,
+  ).data?.data;
   const planAssignmentsQuery = useEoChildren(
-    taskFromPlan ? (parentRecord?.parent_record_id ?? "") : "",
+    taskFromPlan
+      ? (parentRecord?.parent_record_id ?? "")
+      : obstacleFromDecision
+        ? parentId
+        : "",
     1,
     assignmentTypeId,
   );
-  const planAssignments = planAssignmentsQuery.data?.data ?? [];
+  const planAssignments = (planAssignmentsQuery.data?.data ?? []).filter(
+    (a) =>
+      !obstacleFromDecision ||
+      eoTakesObstacle(
+        assignmentStates?.find((st) => st.id === a.state_id)?.code,
+      ),
+  );
   const [chosenAssignment, setChosenAssignment] = useState("");
   const assignmentId =
     chosenAssignment ||
     (planAssignments.length === 1 ? planAssignments[0].id : "");
-  const assignmentRecord = useEoRecord(taskFromPlan ? assignmentId : "").data
+  const assignmentRecord = useEoRecord(picksAssignment ? assignmentId : "").data
     ?.data;
   const [assignmentError, setAssignmentError] = useState<string>();
 
@@ -135,79 +145,6 @@ export const EoRecordCreatePage: React.FC = () => {
   ]);
   const [stageError, setStageError] = useState<string | undefined>();
 
-  const planRedo =
-    recordType?.key === EO_PLAN_TYPE_KEY &&
-    hasParent &&
-    !!parentTypeKey &&
-    parentTypeKey !== EO_PLAN_TYPE_KEY;
-  const priorPlansQuery = useEoChildren(
-    planRedo ? parentId : "",
-    1,
-    recordType?.id,
-  );
-  const planStatesQuery = useEoWorkflowStates(
-    planRedo ? recordType?.workflow_id : undefined,
-  );
-  const rejectedPlan = useMemo(() => {
-    const states = planStatesQuery.data?.data;
-    const latest = [...(priorPlansQuery.data?.data ?? [])].sort((a, b) =>
-      String(b.created_at).localeCompare(String(a.created_at)),
-    )[0];
-    if (!latest || !states) return undefined;
-    return states.find((st) => st.id === latest.state_id)?.code === "rejected"
-      ? latest
-      : undefined;
-  }, [priorPlansQuery.data, planStatesQuery.data]);
-  const rejectedStagesQuery = useEoChildren(
-    rejectedPlan && withStages ? rejectedPlan.id : "",
-    1,
-    stageType?.id,
-  );
-  const rejectedValues = useMemo(() => {
-    if (!rejectedPlan) return undefined;
-    const stored = flattenRecordValues(rejectedPlan);
-    const out: EoValues = {};
-    for (const f of createFields) {
-      if (
-        f.provenance !== "user" ||
-        EO_PLAN_COPY_SKIP.has(f.key) ||
-        EO_PLAN_COPY_SKIP_KINDS.has(f.kind)
-      )
-        continue;
-      const v = stored[f.key];
-      if (v !== undefined && v !== null && v !== "") out[f.key] = v;
-    }
-    return out;
-  }, [rejectedPlan, createFields]);
-  const [stageSeed, setStageSeed] = useState<string | null>(null);
-  const rejectedStages = rejectedStagesQuery.isPlaceholderData
-    ? undefined
-    : rejectedStagesQuery.data?.data;
-  if (rejectedPlan && rejectedStages && stageSeed !== rejectedPlan.id) {
-    setStageSeed(rejectedPlan.id);
-    const rows = [...rejectedStages]
-      .sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)))
-      .map((st) => {
-        const v = flattenRecordValues(st);
-        return {
-          stage: String(v.stage ?? st.subject_en ?? ""),
-          weeks:
-            v.weeks === undefined || v.weeks === null ? "" : String(v.weeks),
-          body: typeof v.body === "string" ? v.body : "",
-          output: typeof v.output === "string" ? v.output : "",
-        };
-      });
-    if (rows.length > 0) setStageRows(rows);
-  }
-  const queryPending = (q: {
-    isLoading: boolean;
-    isPlaceholderData: boolean;
-  }) => q.isLoading || q.isPlaceholderData;
-  const copyLoading =
-    planRedo &&
-    (queryPending(priorPlansQuery) ||
-      planStatesQuery.isLoading ||
-      (!!rejectedPlan && withStages && queryPending(rejectedStagesQuery)));
   const [savingStages, setSavingStages] = useState(false);
 
   const validateStages = (): boolean => {
@@ -303,11 +240,13 @@ export const EoRecordCreatePage: React.FC = () => {
     staged: Record<string, File[]> = {},
   ) => {
     if (!recordType) return;
-    if (taskFromPlan && !assignmentId) {
-      const msg = t(
-        "eo.create.chooseAssignment",
-        "Choose the assignment this task belongs to.",
-      );
+    if (picksAssignment && !assignmentId) {
+      const msg = obstacleFromDecision
+        ? t("eo.obstacle.chooseAssignment", "Choose the blocked assignment.")
+        : t(
+            "eo.create.chooseAssignment",
+            "Choose the assignment this task belongs to.",
+          );
       setAssignmentError(msg);
       toast.error(msg);
       return;
@@ -316,7 +255,7 @@ export const EoRecordCreatePage: React.FC = () => {
       record_type_id: recordType.id,
       ...(hasParent
         ? {
-            parent_record_id: taskFromPlan ? assignmentId : parentId,
+            parent_record_id: picksAssignment ? assignmentId : parentId,
             parent_link_type_key: parentLinkKey,
           }
         : {}),
@@ -368,7 +307,7 @@ export const EoRecordCreatePage: React.FC = () => {
 
   if (!recordType) {
     return (
-      <div className="rounded-xl border border-red-300 dark:border-red-700/60 bg-red-50 dark:bg-red-900/20 p-6">
+      <div className="rounded-lg border border-red-300 dark:border-red-700/60 bg-red-50 dark:bg-red-900/20 p-6">
         <div className="flex items-center gap-3">
           <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400" />
           <p className="text-sm text-red-800 dark:text-red-300">
@@ -390,8 +329,8 @@ export const EoRecordCreatePage: React.FC = () => {
    */
   if (!canEoRecordType(recordType.key, "create")) {
     return (
-      <div className="space-y-6 animate-fade-in">
-        <div className="rounded-xl border border-amber-300 dark:border-amber-700/60 bg-amber-50 dark:bg-amber-900/20 p-6">
+      <div className="space-y-4">
+        <div className="rounded-lg border border-amber-300 dark:border-amber-700/60 bg-amber-50 dark:bg-amber-900/20 p-6">
           <div className="flex items-center gap-3">
             <AlertCircle className="w-5 h-5 text-amber-600 dark:text-amber-400" />
             <div>
@@ -416,7 +355,7 @@ export const EoRecordCreatePage: React.FC = () => {
     recordType.name;
 
   return (
-    <div className="space-y-6 animate-fade-in">
+    <div className="space-y-4">
       <div className="flex items-center gap-2 text-sm">
         <Link
           to={`/eo/${recordType.key}`}
@@ -427,23 +366,18 @@ export const EoRecordCreatePage: React.FC = () => {
         </Link>
       </div>
 
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
+      <div className="flex items-center gap-3">
+        <EoTypeIcon typeKey={typeKey} />
+        <h1 className="text-xl font-semibold text-slate-900 dark:text-white">
           {t("eo.create.title", {
             type: typeName,
             defaultValue: `New ${typeName}`,
           })}
         </h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-          {t(
-            "eo.create.subtitle",
-            "Fields are defined by the record type and may be required at later stages too.",
-          )}
-        </p>
       </div>
 
-      {hasParent && (
-        <div className="rounded-xl border border-blue-300 dark:border-blue-700/60 bg-blue-50 dark:bg-blue-900/20 p-4">
+      {hasParent && !obstacleFromDecision && (
+        <div className="rounded-lg border border-blue-300 dark:border-blue-700/60 bg-blue-50 dark:bg-blue-900/20 p-4">
           <div className="flex items-start gap-3">
             <Link2
               className="w-5 h-5 mt-0.5 text-blue-600 dark:text-blue-400 flex-shrink-0"
@@ -460,8 +394,8 @@ export const EoRecordCreatePage: React.FC = () => {
         </div>
       )}
 
-      {taskFromPlan && (
-        <div className="rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 p-6">
+      {picksAssignment && (
+        <div className="eo-fields rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 shadow-xs p-4 lg:p-5">
           <span className="block text-sm font-medium text-[hsl(var(--foreground))] mb-2">
             {t("eo.create.assignment", "Assignment")}
             <span className="text-red-500 ms-0.5">*</span>
@@ -489,90 +423,76 @@ export const EoRecordCreatePage: React.FC = () => {
             error={assignmentError}
           />
           <p className="mt-1 text-xs text-[hsl(var(--muted-foreground))]">
-            {!planAssignmentsQuery.isLoading && planAssignments.length === 0
+            {obstacleFromDecision
               ? t(
-                  "eo.create.noAssignments",
-                  "This decision has no assignments yet. Add one before adding tasks.",
+                  "eo.obstacle.assignmentHint",
+                  "Only assignments that are Active or already in Obstacles are listed.",
                 )
-              : t(
-                  "eo.create.assignmentHint",
-                  "The task is filed under this assignment and linked to this plan.",
-                )}
+              : !planAssignmentsQuery.isLoading && planAssignments.length === 0
+                ? t(
+                    "eo.create.noAssignments",
+                    "This decision has no assignments yet. Add one before adding tasks.",
+                  )
+                : t(
+                    "eo.create.assignmentHint",
+                    "The task is filed under this assignment and linked to this plan.",
+                  )}
           </p>
         </div>
       )}
 
-      {rejectedPlan && !copyLoading && (
-        <div
-          role="status"
-          className="rounded-xl border border-blue-200 dark:border-blue-800/60 bg-blue-50 dark:bg-blue-950/30 p-4 text-sm text-blue-800 dark:text-blue-300"
-        >
-          {t("eo.create.planFromRejected", {
-            reference: rejectedPlan.reference,
-            defaultValue:
-              "This new version is filled in from the rejected plan {{reference}}. Change what the rejection asked for and save.",
-          })}
-        </div>
-      )}
-
-      {copyLoading ? (
-        <div className="flex items-center justify-center py-20">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
-        </div>
-      ) : (
-        <EoRecordForm
-          recordType={recordType}
-          initialValues={
-            recordType.key === "eo_directive" &&
-            (presetKind === "directive" || presetKind === "decision")
-              ? { record_kind: presetKind }
-              : taskFromPlan
-                ? { parent_plan: parentId }
-                : rejectedValues
-          }
-          parentRecord={
-            taskFromPlan
-              ? assignmentRecord
-              : hasParent
-                ? parentRecord
-                : undefined
-          }
-          parentTypeKey={
-            taskFromPlan
-              ? assignmentRecord
-                ? "eo_assignment"
-                : undefined
-              : hasParent
-                ? parentTypeKey
-                : undefined
-          }
-          extraSection={
-            withStages ? (
-              <EoPlanStagesEditor
-                rows={stageRows}
-                onChange={(rows) => {
-                  setStageRows(rows);
-                  setStageError(undefined);
-                }}
-                error={stageError}
-                disabled={createRecord.isPending || savingStages}
-              />
-            ) : undefined
-          }
-          validateExtra={validateStages}
-          submitLabel={t("eo.create.submit", "Create record")}
-          isSubmitting={createRecord.isPending || savingStages}
-          onSubmit={handleSubmit}
-          cancelTo={
-            // Cancelling a child create returns to the record it was started
-            // from, not to the child type's register, which the user was never
-            // on and has no reason to land in.
-            hasParent && parentTypeKey
-              ? `/eo/${parentTypeKey}/${parentId}`
-              : `/eo/${recordType.key}`
-          }
-        />
-      )}
+      <EoRecordForm
+        recordType={recordType}
+        initialValues={
+          recordType.key === "eo_directive" &&
+          (presetKind === "directive" || presetKind === "decision")
+            ? { record_kind: presetKind }
+            : taskFromPlan
+              ? { parent_plan: parentId }
+              : undefined
+        }
+        parentRecord={
+          picksAssignment
+            ? assignmentRecord
+            : hasParent
+              ? parentRecord
+              : undefined
+        }
+        parentTypeKey={
+          picksAssignment
+            ? assignmentRecord
+              ? "eo_assignment"
+              : undefined
+            : hasParent
+              ? parentTypeKey
+              : undefined
+        }
+        extraSection={
+          withStages ? (
+            <EoPlanStagesEditor
+              rows={stageRows}
+              onChange={(rows) => {
+                setStageRows(rows);
+                setStageError(undefined);
+              }}
+              error={stageError}
+              disabled={createRecord.isPending || savingStages}
+            />
+          ) : undefined
+        }
+        validateExtra={validateStages}
+        submitLabel={t("eo.create.submit", "Create record")}
+        isSubmitting={createRecord.isPending || savingStages}
+        onSubmit={handleSubmit}
+        cancelTo={
+          // Cancelling a child create returns to the record it was started
+          // from, not to the child type's register, which the user was never
+          // on and has no reason to land in.
+          hasParent && parentTypeKey
+            ? `/eo/${parentTypeKey}/${parentId}`
+            : `/eo/${recordType.key}`
+        }
+      />
     </div>
   );
 };

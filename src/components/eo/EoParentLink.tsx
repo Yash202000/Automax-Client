@@ -91,8 +91,8 @@ export const EoParentLink: React.FC<EoParentLinkProps> = ({ parentId }) => {
   }
 
   return (
-    <div className="md:col-span-2">
-      <dt className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">
+    <div className="col-span-full">
+      <dt className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">
         <span className="inline-flex items-center gap-1.5">
           <CornerLeftUp
             className="w-3.5 h-3.5 rtl:-scale-x-100"

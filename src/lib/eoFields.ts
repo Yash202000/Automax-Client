@@ -17,6 +17,7 @@ const EO_FIELD_PARTNERS: Record<string, string> = {
   org_unit_manager: "owning_body_id",
   supporting_user: "assigned_body",
   planned_percent: "completion_rate",
+  point_of_contact: "assigned_user_id",
 };
 
 export function eoFieldPairKey(key: string): string {
@@ -214,6 +215,10 @@ const EO_STAMPED_FIELD_KINDS: Record<string, string[]> = {
   approval_date: ["date"],
   verified_by: ["user", "user_date"],
   verified_on: ["date"],
+  actioned_by: ["user"],
+  actioned_on: ["date"],
+  office_action: ["long_text"],
+  resolved_on: ["date"],
   receipt_date: ["date"],
   rejection_reason: ["long_text"],
 };
@@ -247,6 +252,8 @@ export const EO_HIJRI_DATE_KEYS = new Set([
   "origin_date",
   "due_date",
   "approval_date",
+  "plan_start",
+  "plan_submission_date",
 ]);
 
 export function eoHijriDate(value: unknown, language: string): string {
@@ -390,7 +397,11 @@ export function registerColumnFields(
   // the register — in a cell with no room for them and no record context.
   return fields
     .filter(
-      (f) => !skip.has(f.key) && f.kind !== "file" && f.kind !== "multi_file",
+      (f) =>
+        !skip.has(f.key) &&
+        f.kind !== "long_text" &&
+        f.kind !== "file" &&
+        f.kind !== "multi_file",
     )
     .slice(0, max);
 }
@@ -742,4 +753,52 @@ export function eoFieldDestructiveChanges(
     });
   }
   return out;
+}
+
+const eoRuleText = (v: unknown): string =>
+  v === null || v === undefined
+    ? ""
+    : typeof v === "object" && "id" in (v as Record<string, unknown>)
+      ? String((v as Record<string, unknown>).id)
+      : String(v);
+
+export function eoRuleHolds(
+  rule: string | undefined,
+  values: Record<string, unknown>,
+): boolean {
+  const text = (rule ?? "").trim();
+  if (text === "true") return true;
+  let m = text.match(/^(\w+)\s*(==|!=)\s*"([^"]*)"$/);
+  if (m) {
+    const same = eoRuleText(values[m[1]]) === m[3];
+    return m[2] === "==" ? same : !same;
+  }
+  m = text.match(/^(\w+)\s+in\s+\[(.*)\]$/);
+  if (m) {
+    const options = [...m[2].matchAll(/"([^"]*)"/g)].map((x) => x[1]);
+    return options.includes(eoRuleText(values[m[1]]));
+  }
+  m = text.match(/^(\w+)\s+matches\s+"\\\\S"$/);
+  if (m) return /\S/.test(eoRuleText(values[m[1]]));
+  return false;
+}
+
+export function eoFieldRequiredNow(
+  field: Pick<
+    EoFieldDefinition,
+    "required_mode" | "required_rule" | "required_at_state_ids"
+  >,
+  values: Record<string, unknown>,
+  stateId?: string | null,
+): boolean {
+  switch (field.required_mode) {
+    case "always":
+      return true;
+    case "at_state":
+      return !!stateId && (field.required_at_state_ids ?? []).includes(stateId);
+    case "conditional":
+      return eoRuleHolds(field.required_rule, values);
+    default:
+      return false;
+  }
 }

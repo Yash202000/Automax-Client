@@ -251,9 +251,9 @@ export const EoRecordFacts: React.FC<EoRecordFactsProps> = ({
   };
 
   return (
-    <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-700/40 flex flex-wrap gap-x-8 gap-y-3 text-sm">
+    <div className="flex flex-wrap gap-x-10 gap-y-3 text-sm">
       <div className="min-w-0">
-        <div className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+        <div className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">
           {assigneeLabel}
         </div>
         <div
@@ -311,7 +311,7 @@ export const EoRecordFacts: React.FC<EoRecordFactsProps> = ({
 
       {record.due_date && (
         <div className="min-w-0">
-          <div className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+          <div className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">
             {t("eo.header.due", "Due")}
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -341,7 +341,7 @@ export const EoRecordFacts: React.FC<EoRecordFactsProps> = ({
 
       {summary && (
         <div className="min-w-0" data-testid="eo-referral-summary">
-          <div className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+          <div className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">
             {t("eo.header.referrals", "Referrals")}
           </div>
           {summary.total === 0 ? (

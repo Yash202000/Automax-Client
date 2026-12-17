@@ -366,7 +366,7 @@ export const EoRecordAttachments: React.FC<EoRecordAttachmentsProps> = ({
       {editableFields.length > 0 && (
         <div className="space-y-2">
           {!documenta.available && (
-            <div className="flex items-start gap-2.5 px-4 py-3 rounded-xl border border-amber-300 bg-amber-50 dark:border-amber-500/40 dark:bg-amber-500/10">
+            <div className="flex items-start gap-2.5 px-4 py-3 rounded-lg border border-amber-300 bg-amber-50 dark:border-amber-500/40 dark:bg-amber-500/10">
               <TriangleAlert className="w-4 h-4 mt-0.5 shrink-0 text-amber-600 dark:text-amber-400" />
               <div className="text-start min-w-0">
                 <p className="text-sm font-medium text-amber-800 dark:text-amber-300">
@@ -633,7 +633,7 @@ const EoAttachmentCard: React.FC<{
     };
 
   return (
-    <div className="relative rounded-xl overflow-hidden border border-[hsl(var(--border))] bg-[hsl(var(--card))] shadow-lg group">
+    <div className="relative rounded-lg overflow-hidden border border-[hsl(var(--border))] bg-[hsl(var(--card))] shadow-lg group">
       <div
         role="button"
         tabIndex={0}

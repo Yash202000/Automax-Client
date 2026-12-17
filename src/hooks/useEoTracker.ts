@@ -1,4 +1,5 @@
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
+import { eoLiveQuery } from "../lib/eoLive";
 import { eoTrackerApi } from "../api/eoTracker";
 import type { EoTrackerListFilter } from "../types/eoTracker";
 
@@ -19,6 +20,7 @@ export const eoTrackerKeys = {
 export const useEoTrackerList = (filter: EoTrackerListFilter) =>
   useQuery({
     queryKey: eoTrackerKeys.list(filter),
+    ...eoLiveQuery,
     queryFn: () => eoTrackerApi.list(filter),
     placeholderData: keepPreviousData,
   });
@@ -26,6 +28,7 @@ export const useEoTrackerList = (filter: EoTrackerListFilter) =>
 export const useEoRecordTracker = (recordId: string | undefined) =>
   useQuery({
     queryKey: eoTrackerKeys.record(recordId ?? ""),
+    ...eoLiveQuery,
     queryFn: () => eoTrackerApi.getForRecord(recordId as string),
     enabled: !!recordId,
   });
@@ -33,6 +36,7 @@ export const useEoRecordTracker = (recordId: string | undefined) =>
 export const useEoRecordTree = (recordId: string | undefined, depth = 6) =>
   useQuery({
     queryKey: eoTrackerKeys.tree(recordId ?? "", depth),
+    ...eoLiveQuery,
     queryFn: () => eoTrackerApi.getTree(recordId as string, depth),
     enabled: !!recordId,
   });

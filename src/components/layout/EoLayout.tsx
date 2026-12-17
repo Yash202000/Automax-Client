@@ -1,10 +1,19 @@
 import React, { useState, useRef, useEffect, useMemo } from "react";
 import { BrandLogo } from "@/components/common/BrandLogo";
-import { Outlet, NavLink, Navigate, useNavigate, Link } from "react-router-dom";
+import {
+  Outlet,
+  NavLink,
+  Navigate,
+  useNavigate,
+  useLocation,
+  Link,
+} from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
-  ChevronLeft,
+  FileText,
   LogOut,
+  PanelLeftClose,
+  PanelLeftOpen,
   Home,
   Menu,
   X,
@@ -28,8 +37,45 @@ import { usePermissions } from "../../hooks/usePermissions";
 import { useLicense, useLicenseInfo } from "../../hooks/useLicense";
 import { useEoRecordTypes } from "../../hooks/useEoRecords";
 import { useLocalizedField } from "../../hooks/useLocalizedField";
+import { EO_TYPE_ICONS } from "../../lib/eoTypeIcons";
 import ThemeToggle from "../common/ThemeToggle";
 import { NotificationBell } from "../common/NotificationBell";
+
+const COLLAPSED_KEY = "eo_sidebar_collapsed";
+
+const CLOSED_GROUPS_KEY = "eo_sidebar_closed_groups";
+
+const readClosedGroups = (): string[] => {
+  try {
+    const saved = JSON.parse(localStorage.getItem(CLOSED_GROUPS_KEY) ?? "[]");
+    return Array.isArray(saved) ? saved : [];
+  } catch {
+    return [];
+  }
+};
+
+const DIRECTIVE_KEY = "eo_directive";
+
+const DIRECTIVE_CHILD_KEYS = new Set([
+  "eo_execution_plan",
+  "eo_assignment",
+  "eo_task",
+  "eo_obstacle",
+  "eo_support_request",
+]);
+
+const CORRESPONDENCE_KEYS = new Set([
+  "eo_incoming_correspondence",
+  "eo_referral",
+  "eo_outgoing_reply",
+]);
+
+const REGISTER_ORDER = Object.keys(EO_TYPE_ICONS);
+
+const registerRank = (key: string): number => {
+  const i = REGISTER_ORDER.indexOf(key);
+  return i === -1 ? REGISTER_ORDER.length : i;
+};
 
 /**
  * Shell for the Executive Office module, modelled on GoalLayout.
@@ -43,7 +89,11 @@ import { NotificationBell } from "../common/NotificationBell";
  */
 export const EoLayout: React.FC = () => {
   const { t } = useTranslation();
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(
+    () => localStorage.getItem(COLLAPSED_KEY) === "1",
+  );
+  const [closedGroups, setClosedGroups] = useState(readClosedGroups);
+  const { pathname } = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [isLangOpen, setIsLangOpen] = useState(false);
@@ -80,7 +130,11 @@ export const EoLayout: React.FC = () => {
       (typesQuery.data?.data ?? [])
         .filter((rt) => !rt.is_abstract && rt.is_active)
         .filter((rt) => canEoRecordType(rt.key, "view"))
-        .sort((a, b) => a.name.localeCompare(b.name)),
+        .sort(
+          (a, b) =>
+            registerRank(a.key) - registerRank(b.key) ||
+            a.name.localeCompare(b.name),
+        ),
     [typesQuery.data, canEoRecordType],
   );
 
@@ -124,112 +178,210 @@ export const EoLayout: React.FC = () => {
     navigate("/login");
   };
 
-  const navLinkClass = (isActive: boolean) =>
-    `group relative flex items-center ${collapsed ? "justify-center" : ""} px-3 py-2.5 rounded-xl transition-all duration-200 ${
-      isActive
-        ? "bg-gradient-to-r from-primary to-accent text-white shadow-lg shadow-blue-500/20"
-        : "text-slate-400 hover:text-white hover:bg-white/5"
-    }`;
+  const toggleCollapsed = () => {
+    const next = !collapsed;
+    setCollapsed(next);
+    localStorage.setItem(COLLAPSED_KEY, next ? "1" : "0");
+  };
+
+  const toggleGroup = (key: string) => {
+    const next = closedGroups.includes(key)
+      ? closedGroups.filter((k) => k !== key)
+      : [...closedGroups, key];
+    setClosedGroups(next);
+    localStorage.setItem(CLOSED_GROUPS_KEY, JSON.stringify(next));
+  };
 
   const navItem = (
     to: string,
     label: string,
     Icon: React.ElementType,
-    end = false,
+    compact: boolean,
+    extraClass = "",
   ) => (
     <NavLink
       key={to}
       to={to}
-      end={end}
+      title={compact ? label : undefined}
+      aria-label={compact ? label : undefined}
       onClick={() => setMobileMenuOpen(false)}
-      className={({ isActive }) => navLinkClass(isActive)}
+      className={({ isActive }) =>
+        `flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-blue-400 ${
+          compact ? "justify-center" : ""
+        } ${extraClass} ${
+          isActive
+            ? "bg-white/10 font-medium text-white"
+            : "text-slate-300 hover:bg-white/5 hover:text-white"
+        }`
+      }
     >
-      {({ isActive }) => (
-        <>
-          {isActive && (
-            <div className="absolute start-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-white rounded-e-full" />
-          )}
-          <Icon size={20} className="flex-shrink-0" />
-          {!collapsed && (
-            <span className="ms-3 font-medium text-sm truncate">{label}</span>
-          )}
-        </>
-      )}
+      <Icon className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
+      {!compact && <span className="truncate">{label}</span>}
     </NavLink>
   );
 
-  const SidebarContent = () => (
-    <div className="flex flex-col h-full">
+  const navGroups = [
+    {
+      key: "registers",
+      label: t("eo.nav.recordTypes", "Registers"),
+      types: navTypes.filter((rt) => !CORRESPONDENCE_KEYS.has(rt.key)),
+    },
+    {
+      key: "correspondence",
+      label: t("eo.nav.correspondence", "Correspondence"),
+      types: navTypes.filter((rt) => CORRESPONDENCE_KEYS.has(rt.key)),
+    },
+  ].filter((group) => group.types.length > 0);
+
+  const typeLabel = (rt: (typeof navTypes)[number]) =>
+    localize(rt as unknown as Record<string, unknown>, "name") || rt.name;
+
+  const isTypeActive = (rt: (typeof navTypes)[number]) =>
+    pathname === `/eo/${rt.key}` || pathname.startsWith(`/eo/${rt.key}/`);
+
+  const typeItem = (
+    rt: (typeof navTypes)[number],
+    compact: boolean,
+    extraClass = "",
+  ) =>
+    navItem(
+      `/eo/${rt.key}`,
+      typeLabel(rt),
+      EO_TYPE_ICONS[rt.key] ?? FileText,
+      compact,
+      extraClass,
+    );
+
+  const renderTypes = (types: typeof navTypes, compact: boolean) => {
+    const children = types.filter((rt) => DIRECTIVE_CHILD_KEYS.has(rt.key));
+    const nested =
+      !compact &&
+      children.length > 0 &&
+      types.some((rt) => rt.key === DIRECTIVE_KEY);
+    if (!nested) return types.map((rt) => typeItem(rt, compact));
+
+    const open = !closedGroups.includes(DIRECTIVE_KEY);
+    return types
+      .filter((rt) => !DIRECTIVE_CHILD_KEYS.has(rt.key))
+      .map((rt) => {
+        if (rt.key !== DIRECTIVE_KEY) return typeItem(rt, compact);
+        const toggleText = open
+          ? t("eo.nav.hideItems", "Hide items under {{name}}", {
+              name: typeLabel(rt),
+            })
+          : t("eo.nav.showItems", "Show items under {{name}}", {
+              name: typeLabel(rt),
+            });
+        return (
+          <div key={rt.key}>
+            <div className="relative">
+              {typeItem(
+                rt,
+                compact,
+                `pe-10 ${!open && children.some(isTypeActive) ? "!text-white" : ""}`,
+              )}
+              <button
+                type="button"
+                onClick={() => toggleGroup(DIRECTIVE_KEY)}
+                aria-expanded={open}
+                aria-label={toggleText}
+                title={toggleText}
+                className="absolute inset-y-0 end-0 flex w-9 items-center justify-center rounded-md text-slate-400 transition-colors hover:bg-white/5 hover:text-white focus-visible:outline-2 focus-visible:outline-blue-400"
+              >
+                <ChevronDown
+                  className={`h-4 w-4 transition-transform ${open ? "" : "ltr:-rotate-90 rtl:rotate-90"}`}
+                  aria-hidden="true"
+                />
+              </button>
+            </div>
+            {open && (
+              <div className="ms-5 mt-0.5 space-y-0.5 border-s border-white/10 ps-2">
+                {children.map((child) => typeItem(child, compact))}
+              </div>
+            )}
+          </div>
+        );
+      });
+  };
+
+  const toggleLabel = collapsed
+    ? t("eo.nav.expand", "Expand menu")
+    : t("eo.nav.collapse", "Collapse menu");
+  const ToggleIcon = collapsed ? PanelLeftOpen : PanelLeftClose;
+
+  const renderSidebar = (compact: boolean, withToggle: boolean) => (
+    <div className="flex h-full flex-col">
       <div
-        className={`h-[70px] flex items-center ${collapsed ? "justify-center px-2" : "px-5"} border-b border-white/5`}
+        className={`flex h-14 shrink-0 items-center border-b border-white/10 ${compact ? "justify-center px-2" : "px-5"}`}
       >
-        <BrandLogo className={collapsed ? "h-8 w-auto" : "h-10 w-auto"} />
+        <BrandLogo className={compact ? "h-8 w-auto" : "h-9 w-auto"} />
       </div>
 
-      <button
-        onClick={() => setCollapsed(!collapsed)}
-        className={`hidden lg:flex absolute top-[75px] ${collapsed ? "start-[60px]" : "start-[248px]"} z-50 w-6 h-6 bg-slate-800 border border-slate-700 rounded-full items-center justify-center text-slate-400 hover:text-white hover:bg-slate-700 transition-all shadow-lg`}
+      <nav
+        aria-label={t("eo.nav.section", "Executive Office")}
+        className="flex-1 overflow-y-auto px-2 py-3"
       >
-        <ChevronLeft
-          className={`w-3.5 h-3.5 transition-transform ${collapsed ? "rotate-180 rtl:rotate-180" : "rtl:-rotate-180"}`}
-        />
-      </button>
-
-      <nav className="flex-1 py-6 px-3 overflow-y-auto">
-        {!collapsed && (
-          <p className="px-3 mb-3 text-[10px] font-semibold text-slate-500 uppercase tracking-wider">
-            {t("eo.nav.section", "Executive Office")}
-          </p>
-        )}
-        <div className="space-y-1">
+        <div className="space-y-0.5">
           {navItem(
             "/eo/my-assigned",
             t("eo.nav.myAssigned", "My assigned"),
             UserCircle,
+            compact,
           )}
           {navItem(
             "/eo/records",
             t("eo.nav.allRecords", "All records"),
             Layers,
-            true,
+            compact,
           )}
           {navItem(
             "/eo/executive-tracker",
             t("eo.nav.executiveTracker", "Executive Tracker"),
             LineChart,
-            true,
+            compact,
           )}
         </div>
 
-        {(navTypes.length > 0 || noRegisters) && (
-          <>
-            {!collapsed && (
-              <p className="px-3 mt-6 mb-3 text-[10px] font-semibold text-slate-500 uppercase tracking-wider">
-                {t("eo.nav.recordTypes", "Registers")}
+        {navGroups.map((group) => (
+          <div key={group.key} className="mt-3 border-t border-white/10 pt-3">
+            {!compact && (
+              <p className="px-3 pb-1.5 text-xs text-slate-400">
+                {group.label}
               </p>
             )}
-            <div className="space-y-1 mt-2">
-              {navTypes.map((rt) =>
-                navItem(
-                  `/eo/${rt.key}`,
-                  localize(rt as unknown as Record<string, unknown>, "name") ||
-                    rt.name,
-                  Briefcase,
-                  true,
-                ),
-              )}
-              {noRegisters && !collapsed && (
-                <p className="px-3 py-2 text-xs text-slate-500 leading-relaxed">
-                  {t(
-                    "eo.nav.noRegisters",
-                    "No registers have been granted to you. Ask an administrator for access to a record type.",
-                  )}
-                </p>
-              )}
+            <div className="space-y-0.5">
+              {renderTypes(group.types, compact)}
             </div>
-          </>
+          </div>
+        ))}
+        {noRegisters && !compact && (
+          <p className="mt-3 border-t border-white/10 px-3 pt-3 text-xs leading-relaxed text-slate-400">
+            {t(
+              "eo.nav.noRegisters",
+              "No registers have been granted to you. Ask an administrator for access to a record type.",
+            )}
+          </p>
         )}
       </nav>
+
+      {withToggle && (
+        <div className="shrink-0 border-t border-white/10 p-2">
+          <button
+            type="button"
+            onClick={toggleCollapsed}
+            aria-expanded={!collapsed}
+            aria-label={toggleLabel}
+            title={compact ? toggleLabel : undefined}
+            className={`flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm text-slate-400 transition-colors hover:bg-white/5 hover:text-white focus-visible:outline-2 focus-visible:outline-blue-400 ${compact ? "justify-center" : ""}`}
+          >
+            <ToggleIcon
+              className="h-[18px] w-[18px] shrink-0 rtl:-scale-x-100"
+              aria-hidden="true"
+            />
+            {!compact && <span className="truncate">{toggleLabel}</span>}
+          </button>
+        </div>
+      )}
     </div>
   );
 
@@ -242,9 +394,9 @@ export const EoLayout: React.FC = () => {
     <div className="flex h-screen bg-background">
       {/* Desktop sidebar */}
       <aside
-        className={`${collapsed ? "w-[72px]" : "w-[264px]"} bg-sidebar transition-all duration-300 flex-col hidden lg:flex relative overflow-y-auto`}
+        className={`${collapsed ? "w-16" : "w-60"} shrink-0 bg-sidebar transition-[width] duration-200 flex-col hidden lg:flex`}
       >
-        <SidebarContent />
+        {renderSidebar(collapsed, true)}
       </aside>
 
       {/* Mobile overlay */}
@@ -257,20 +409,21 @@ export const EoLayout: React.FC = () => {
 
       {/* Mobile sidebar */}
       <aside
-        className={`fixed inset-y-0 start-0 w-[264px] bg-slate-900 z-50 transform transition-transform duration-300 lg:hidden overflow-y-auto ${mobileMenuOpen ? "translate-x-0" : "ltr:-translate-x-full rtl:translate-x-full"}`}
+        className={`fixed inset-y-0 start-0 w-60 bg-sidebar z-50 transform transition-transform duration-300 lg:hidden overflow-y-auto ${mobileMenuOpen ? "translate-x-0" : "ltr:-translate-x-full rtl:translate-x-full"}`}
       >
         <button
           onClick={() => setMobileMenuOpen(false)}
-          className="absolute top-4 end-4 p-2 text-slate-400 hover:text-white"
+          aria-label={t("common.close", "Close")}
+          className="absolute top-2.5 end-3 p-2 text-slate-400 hover:text-white"
         >
           <X size={20} />
         </button>
-        <SidebarContent />
+        {renderSidebar(false, false)}
       </aside>
 
       {/* Main content */}
       <div className="flex-1 flex flex-col overflow-hidden">
-        <header className="h-[70px] bg-white dark:bg-sidebar border-b border-slate-200/80 dark:border-white/5 flex items-center justify-between px-4 lg:px-8 sticky top-0 z-30 shadow-sm">
+        <header className="h-14 bg-white dark:bg-sidebar border-b border-slate-200/80 dark:border-white/5 flex items-center justify-between px-4 lg:px-6 sticky top-0 z-30">
           <div className="flex items-center gap-4">
             <button
               onClick={() => setMobileMenuOpen(true)}
@@ -419,10 +572,8 @@ export const EoLayout: React.FC = () => {
         </header>
 
         <main className="flex-1 overflow-y-auto bg-background">
-          <div className="p-4 lg:p-8">
-            <div className="max-w-7xl mx-auto">
-              <Outlet />
-            </div>
+          <div className="p-4 lg:px-6 lg:py-5">
+            <Outlet />
           </div>
         </main>
       </div>

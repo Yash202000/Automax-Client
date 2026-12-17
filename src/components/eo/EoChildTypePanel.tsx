@@ -1,6 +1,8 @@
 import React, { useMemo, useState } from "react";
 import { EoProgressMeter } from "./EoProgressSummary";
 import { EoTaskProgressCards } from "./EoTaskProgressCards";
+import { EoObstacleLog } from "./EoObstacleLog";
+import { EO_OBSTACLE_TYPE_KEY } from "../../lib/eoObstacle";
 import { eoPercentOf, eoProgressOf } from "../../lib/eoProgress";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -67,15 +69,16 @@ export const EoChildTypePanel: React.FC<EoChildTypePanelProps> = ({
   const isAssignments = childType.key === EO_ASSIGNMENT_TYPE_KEY;
   const isPlans = childType.key === "eo_execution_plan";
   const isTasks = childType.key === "eo_task";
+  const isObstacles = childType.key === EO_OBSTACLE_TYPE_KEY;
   const assignmentTypeId = useMemo(
     () => [...typeById.values()].find((rt) => rt.key === "eo_assignment")?.id,
     [typeById],
   );
   const across = useEoTasksAcross(
-    isTasks ? taskScope?.decisionId : undefined,
+    isTasks || isObstacles ? taskScope?.decisionId : undefined,
     assignmentTypeId,
     childType.id,
-    taskScope?.planId,
+    isTasks ? taskScope?.planId : undefined,
   );
   const { fields: childFields } = useEoEffectiveFields(
     isAssignments ? childType.id : undefined,
@@ -85,6 +88,13 @@ export const EoChildTypePanel: React.FC<EoChildTypePanelProps> = ({
   const typeName =
     localize(childType as unknown as Record<string, unknown>, "name") ||
     childType.name;
+
+  const addLabel = isObstacles
+    ? t("eo.obstacle.report", "Report obstacle")
+    : t("eo.detail.addChildOfType", {
+        name: typeName,
+        defaultValue: "Add {{name}}",
+      });
 
   // Defensive: if the server ignores the type filter, still show only this type.
   const children = useMemo(
@@ -114,7 +124,7 @@ export const EoChildTypePanel: React.FC<EoChildTypePanelProps> = ({
     typeof childrenTotal !== "number";
 
   return (
-    <div className="p-6" id="eo-children-panel" data-child-type={childType.key}>
+    <div className="p-5" id="eo-children-panel" data-child-type={childType.key}>
       {canCreate && (
         <div className="flex items-center justify-end gap-3 mb-4">
           {linkType.blocks_parent_closure && (
@@ -134,10 +144,7 @@ export const EoChildTypePanel: React.FC<EoChildTypePanelProps> = ({
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 text-sm font-medium text-slate-700 dark:text-slate-200 opacity-50 cursor-not-allowed"
             >
               <Plus className="w-4 h-4" aria-hidden="true" />
-              {t("eo.detail.addChildOfType", {
-                name: typeName,
-                defaultValue: "Add {{name}}",
-              })}
+              {addLabel}
             </button>
           ) : (
             <Link
@@ -147,10 +154,7 @@ export const EoChildTypePanel: React.FC<EoChildTypePanelProps> = ({
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors"
             >
               <Plus className="w-4 h-4" aria-hidden="true" />
-              {t("eo.detail.addChildOfType", {
-                name: typeName,
-                defaultValue: "Add {{name}}",
-              })}
+              {addLabel}
             </Link>
           )}
         </div>
@@ -168,7 +172,7 @@ export const EoChildTypePanel: React.FC<EoChildTypePanelProps> = ({
             // rows already on screen keeps the rows and says so.
             <div
               role="alert"
-              className="rounded-xl border border-red-300 dark:border-red-700/60 bg-red-50 dark:bg-red-900/20 p-4 mb-4"
+              className="rounded-lg border border-red-300 dark:border-red-700/60 bg-red-50 dark:bg-red-900/20 p-4 mb-4"
             >
               <div className="flex items-start gap-3">
                 <AlertCircle
@@ -214,10 +218,12 @@ export const EoChildTypePanel: React.FC<EoChildTypePanelProps> = ({
             // Only ever reached on a SUCCESSFUL read whose TOTAL is
             // zero: a childless record is `{data: [], total_items: 0}`.
             <p className="text-sm text-slate-600 dark:text-slate-300 py-6 text-center">
-              {t("eo.detail.noChildrenOfType", {
-                name: typeName,
-                defaultValue: "No {{name}} records yet.",
-              })}
+              {isObstacles
+                ? t("eo.obstacle.none", "No obstacles have been reported.")
+                : t("eo.detail.noChildrenOfType", {
+                    name: typeName,
+                    defaultValue: "No {{name}} records yet.",
+                  })}
             </p>
           )}
 
@@ -252,7 +258,7 @@ export const EoChildTypePanel: React.FC<EoChildTypePanelProps> = ({
             // panel either, which says the same thing in silence.
             <div
               role="alert"
-              className="rounded-xl border border-amber-300 dark:border-amber-700/60 bg-amber-50 dark:bg-amber-900/20 p-4"
+              className="rounded-lg border border-amber-300 dark:border-amber-700/60 bg-amber-50 dark:bg-amber-900/20 p-4"
             >
               <div className="flex items-start gap-3">
                 <AlertCircle
@@ -287,55 +293,59 @@ export const EoChildTypePanel: React.FC<EoChildTypePanelProps> = ({
             <EoTaskProgressCards tasks={scopedTasks} stateMap={stateMap} />
           )}
 
-          {!isTasks && children.length > 0 && (
+          {isObstacles && scopedTasks.length > 0 && (
+            <EoObstacleLog
+              obstacles={scopedTasks}
+              obstacleTypeId={childType.id}
+              assignments={across.assignments}
+              stateMap={stateMap}
+            />
+          )}
+
+          {!isTasks && !isObstacles && children.length > 0 && (
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead>
                   <tr className="bg-slate-50 dark:bg-slate-800">
-                    <th className="px-4 py-3 ltr:text-left rtl:text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                    <th className="px-4 py-2.5 ltr:text-left rtl:text-right text-xs font-medium text-slate-500 dark:text-slate-400">
                       {t("eo.table.reference", "Reference")}
                     </th>
-                    <th className="px-4 py-3 ltr:text-left rtl:text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                    <th className="px-4 py-2.5 ltr:text-left rtl:text-right text-xs font-medium text-slate-500 dark:text-slate-400">
                       {isTasks
                         ? t("eo.table.taskName", "Task")
                         : t("eo.table.subject", "Subject")}
                     </th>
-                    {!isTasks && (
-                      <th className="px-4 py-3 ltr:text-left rtl:text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                        {t("eo.table.type", "Type")}
-                      </th>
-                    )}
-                    <th className="px-4 py-3 ltr:text-left rtl:text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                    <th className="px-4 py-2.5 ltr:text-left rtl:text-right text-xs font-medium text-slate-500 dark:text-slate-400">
                       {t("eo.table.state", "State")}
                     </th>
                     {isTasks && (
                       <>
-                        <th className="px-4 py-3 ltr:text-left rtl:text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider min-w-[10rem]">
+                        <th className="px-4 py-2.5 ltr:text-left rtl:text-right text-xs font-medium text-slate-500 dark:text-slate-400 min-w-[10rem]">
                           {t("eo.detail.plannedPercent", "Planned %")}
                         </th>
-                        <th className="px-4 py-3 ltr:text-left rtl:text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider min-w-[10rem]">
+                        <th className="px-4 py-2.5 ltr:text-left rtl:text-right text-xs font-medium text-slate-500 dark:text-slate-400 min-w-[10rem]">
                           {t("eo.detail.actualPercent", "Actual %")}
                         </th>
                       </>
                     )}
                     {(isPlans || isAssignments) && (
-                      <th className="px-4 py-3 ltr:text-left rtl:text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider min-w-[10rem]">
+                      <th className="px-4 py-2.5 ltr:text-left rtl:text-right text-xs font-medium text-slate-500 dark:text-slate-400 min-w-[10rem]">
                         {isPlans
                           ? t("eo.progress.plan", "Plan %")
                           : t("eo.progress.assignment", "Assignment %")}
                       </th>
                     )}
                     {isPlans && (
-                      <th className="px-4 py-3 ltr:text-left rtl:text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                      <th className="px-4 py-2.5 ltr:text-left rtl:text-right text-xs font-medium text-slate-500 dark:text-slate-400">
                         {t("eo.detail.planVersion", "Version")}
                       </th>
                     )}
                     {isAssignments && (
                       <>
-                        <th className="px-4 py-3 ltr:text-left rtl:text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                        <th className="px-4 py-2.5 ltr:text-left rtl:text-right text-xs font-medium text-slate-500 dark:text-slate-400">
                           {t("eo.detail.assignedBody", "Body")}
                         </th>
-                        <th className="px-4 py-3 ltr:text-left rtl:text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                        <th className="px-4 py-2.5 ltr:text-left rtl:text-right text-xs font-medium text-slate-500 dark:text-slate-400">
                           {t("eo.detail.receipt", "Receipt")}
                         </th>
                       </>
@@ -369,15 +379,15 @@ export const EoChildTypePanel: React.FC<EoChildTypePanelProps> = ({
                         key={child.id}
                         className="border-b border-slate-100 dark:border-slate-700/30"
                       >
-                        <td className="px-4 py-3">
+                        <td className="px-4 py-2.5">
                           <Link
                             to={`/eo/${childType?.key ?? "records"}/${child.id}`}
-                            className="text-sm font-semibold text-blue-600 dark:text-blue-400 hover:underline tabular-nums"
+                            className="text-sm font-semibold whitespace-nowrap text-blue-600 dark:text-blue-400 hover:underline tabular-nums"
                           >
                             {child.reference || child.id.slice(0, 8)}
                           </Link>
                         </td>
-                        <td className="px-4 py-3 text-sm text-slate-900 dark:text-white">
+                        <td className="px-4 py-2.5 text-sm text-slate-900 dark:text-white">
                           {localize(
                             child as unknown as Record<string, unknown>,
                             "subject",
@@ -390,20 +400,7 @@ export const EoChildTypePanel: React.FC<EoChildTypePanelProps> = ({
                               : "") ||
                             "-"}
                         </td>
-                        {!isTasks && (
-                          <td className="px-4 py-3 text-sm text-slate-700 dark:text-slate-300">
-                            {childType
-                              ? localize(
-                                  childType as unknown as Record<
-                                    string,
-                                    unknown
-                                  >,
-                                  "name",
-                                ) || childType.name
-                              : "-"}
-                          </td>
-                        )}
-                        <td className="px-4 py-3">
+                        <td className="px-4 py-2.5">
                           <EoStateBadge
                             state={
                               child.state_id
@@ -417,7 +414,7 @@ export const EoChildTypePanel: React.FC<EoChildTypePanelProps> = ({
                             return (
                               <td
                                 key={key}
-                                className="px-4 py-3 text-sm text-slate-700 dark:text-slate-300"
+                                className="px-4 py-2.5 text-sm text-slate-700 dark:text-slate-300"
                               >
                                 <EoProgressMeter
                                   value={eoPercentOf(childValues[key])}
@@ -426,7 +423,7 @@ export const EoChildTypePanel: React.FC<EoChildTypePanelProps> = ({
                             );
                           })}
                         {(isPlans || isAssignments) && (
-                          <td className="px-4 py-3 text-sm text-slate-700 dark:text-slate-300">
+                          <td className="px-4 py-2.5 text-sm text-slate-700 dark:text-slate-300">
                             <EoProgressMeter
                               value={eoProgressOf(
                                 isPlans ? "eo_execution_plan" : "eo_assignment",
@@ -436,7 +433,7 @@ export const EoChildTypePanel: React.FC<EoChildTypePanelProps> = ({
                           </td>
                         )}
                         {isPlans && (
-                          <td className="px-4 py-3 text-sm text-slate-700 dark:text-slate-300">
+                          <td className="px-4 py-2.5 text-sm text-slate-700 dark:text-slate-300">
                             <div>
                               {t("eo.detail.planVersionN", {
                                 n: String(childValues.version ?? "-"),
@@ -460,7 +457,7 @@ export const EoChildTypePanel: React.FC<EoChildTypePanelProps> = ({
                         )}
                         {isAssignments && (
                           <>
-                            <td className="px-4 py-3 text-sm text-slate-700 dark:text-slate-300">
+                            <td className="px-4 py-2.5 text-sm text-slate-700 dark:text-slate-300">
                               {bodyField ? (
                                 <EoFieldValue
                                   field={bodyField}
@@ -472,7 +469,7 @@ export const EoChildTypePanel: React.FC<EoChildTypePanelProps> = ({
                                 "-"
                               )}
                             </td>
-                            <td className="px-4 py-3">
+                            <td className="px-4 py-2.5">
                               <div className="flex flex-wrap items-center gap-2">
                                 <EoAssignmentReceiptStatus
                                   assignment={child}

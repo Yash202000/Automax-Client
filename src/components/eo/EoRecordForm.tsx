@@ -1,6 +1,9 @@
 import React, { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { usePermissions } from "../../hooks/usePermissions";
 import { EoMilestonesEditor } from "./EoMilestonesEditor";
+import { EoPointsEditor } from "./EoPointsEditor";
+import { EO_PLAN_POINT_KEYS } from "../../lib/eoPlanStages";
 import { useNavigate } from "react-router-dom";
 import { AlertCircle, Loader2, Lock, Save } from "lucide-react";
 import { toast } from "sonner";
@@ -10,6 +13,7 @@ import {
   type EoPendingChange,
 } from "./EoChangeReasonModal";
 import {
+  EO_DIRECTIVE_PEOPLE_KEYS,
   eoBodyHeadKeys,
   eoMilestoneNames,
   eoUserBodyKeys,
@@ -34,6 +38,7 @@ import {
   eoFieldErrorMap,
   flattenRecordValues,
   inheritedSourceTypeKey,
+  eoFieldRequiredNow,
   isEmptyValue,
   isReadOnlyField,
   isStampedField,
@@ -50,9 +55,17 @@ import type {
 } from "../../types/eoRecord";
 import type { Department } from "../../types";
 
+const EO_LEAD_FIELD: Record<string, string> = {
+  eo_directive: "record_kind",
+  eo_obstacle: "obstacle_type",
+};
 const EO_CREATE_AT_STATE_KEYS = new Set([
   "eo_execution_plan:milestones",
   "eo_task:owner",
+]);
+const EO_ZERO_START_KEYS = new Set([
+  "eo_task:planned_percent",
+  "eo_task:completion_rate",
 ]);
 const EO_TASK_FROZEN_KEYS = [
   "subject_ar",
@@ -139,6 +152,7 @@ const isScheduledDue = (field: EoFieldDefinition): boolean =>
 const LATE_REASON_KEYS = new Set(["delay_reason", "corrective_action"]);
 
 const REPORT_ONLY_KEYS = new Set([
+  "action_taken",
   "noncoop_request",
   "noncoop_contact",
   "noncoop_status",
@@ -154,7 +168,12 @@ const REPORT_ONLY_KEYS = new Set([
   "he_direction_recorded_at",
 ]);
 
-const CLOSURE_KEYS = new Set(["closure_notes", "completion_evidence"]);
+const CLOSURE_KEYS = new Set([
+  "closure_notes",
+  "completion_evidence",
+  "implementation_outcome",
+  "final_deliverables",
+]);
 
 const isReasonField = (field: EoFieldDefinition): boolean =>
   field.required_mode === "never" &&
@@ -175,6 +194,7 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
   const { t } = useTranslation();
   const navigate = useNavigate();
   const localize = useLocalizedField();
+  const { hasPermission } = usePermissions();
   const { fields: typeFields, isLoading } = useEoEffectiveFields(recordType.id);
   const taskPlanOnly = useEoTaskPlanOnlyKeys(
     recordType.key,
@@ -270,16 +290,22 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
       ),
     [fields, record, planHidden, taskPlanOnly, errors, recordType.key],
   );
-  const ordered = useMemo(
-    () =>
-      recordType.key === "eo_directive"
-        ? [
-            ...displayed.filter((f) => f.key === "record_kind"),
-            ...displayed.filter((f) => f.key !== "record_kind"),
-          ]
-        : displayed,
-    [displayed, recordType.key],
-  );
+  const ordered = useMemo(() => {
+    const leadKey = EO_LEAD_FIELD[recordType.key];
+    const led = leadKey
+      ? [
+          ...displayed.filter((f) => f.key === leadKey),
+          ...displayed.filter((f) => f.key !== leadKey),
+        ]
+      : displayed;
+    if (recordType.key !== "eo_directive") return led;
+    const people = EO_DIRECTIVE_PEOPLE_KEYS.flatMap((key) =>
+      led.filter((f) => f.key === key),
+    );
+    const rest = led.filter((f) => !EO_DIRECTIVE_PEOPLE_KEYS.includes(f.key));
+    const at = rest.findIndex((f) => f.key === "owning_body_id") + 1;
+    return [...rest.slice(0, at), ...people, ...rest.slice(at)];
+  }, [displayed, recordType.key]);
 
   /**
    * What the server currently stores, as opposed to what the form holds. Only
@@ -325,8 +351,20 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
     isTaskRecord &&
     fields.some((f) => f.key === "completion_rate") &&
     (!record || taskDecisionCode !== "active");
+  const taskStates = useEoWorkflowStates(
+    isTaskRecord && record ? recordType.workflow_id : undefined,
+  ).data?.data;
+  const taskStateCode = taskStates?.find(
+    (st) => st.id === record?.state_id,
+  )?.code;
+  const taskEntryLocked =
+    isTaskRecord && (!record || taskStateCode !== "in_progress");
+  const taskNotStarted = taskEntryLocked && taskStateCode === "open";
+  const taskEnded = taskEntryLocked && !!taskStateCode && !taskNotStarted;
   const isDisabledKey = (key: string) =>
-    frozenKeys.has(key) || (progressLocked && key === "completion_rate");
+    frozenKeys.has(key) ||
+    (progressLocked && key === "completion_rate") ||
+    (taskEntryLocked && (key === "completion_rate" || key === "evidence"));
   const planTypeId = planType?.id;
   const planStates = useEoWorkflowStates(
     record &&
@@ -345,7 +383,10 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
       const code = taskPlan.code;
       if (
         !code ||
-        !["submitted", "approved", "rejected", "closed"].includes(code)
+        !(
+          ["submitted", "approved", "closed"].includes(code) ||
+          (code === "rejected" && taskStateCode === "rejected")
+        )
       )
         return new Set<string>();
       return new Set([
@@ -357,14 +398,27 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
     }
     if (recordType.key === "eo_execution_plan") {
       const code = planCodeOf(record.state_id);
-      if (code === "submitted" || code === "rejected")
+      if (
+        code === "submitted" ||
+        (code === "rejected" &&
+          (persisted.is_active === false ||
+            !hasPermission("eo:plans:resubmit")))
+      )
         return new Set(fields.map((f) => f.key));
       if (code === "approved" || code === "closed")
         return new Set(EO_PLAN_HEADER_KEYS);
     }
     return new Set<string>();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [record, recordType.key, taskPlan.code, planStates, persisted, fields]);
+  }, [
+    record,
+    recordType.key,
+    taskPlan.code,
+    taskStateCode,
+    planStates,
+    persisted,
+    fields,
+  ]);
   const decisionPlans = useEoChildren(
     planTask && !record ? (parentRecord?.parent_record_id ?? "") : "",
     1,
@@ -459,7 +513,12 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
       value !== form?.owning_body_id;
     setForm((prev) => ({
       ...(prev ?? {}),
-      ...(clearsDelegate ? { assigned_user_id: "" } : {}),
+      ...(clearsDelegate
+        ? {
+            assigned_user_id: "",
+            ...(bodyKeyOf.point_of_contact ? { point_of_contact: "" } : {}),
+          }
+        : {}),
       [key]: value,
       ...(headKey ? { [headKey]: head ?? "" } : {}),
       ...(clearsPlan ? { plan_required: "" } : {}),
@@ -515,22 +574,11 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
       }
     }
 
-    // Cross-field: due_date must be strictly after origin_date, and
-    // origin_date may not be in the past. Only fires on types that declare
-    // these fields (Directive, today). String compare is safe here because
+    // Cross-field: due_date must be strictly after origin_date. Only fires on
+    // types that declare these fields (Directive, today). String compare is safe here because
     // the date input emits ISO YYYY-MM-DD, which sorts lexicographically.
     const hasOrigin = editable.some((f) => f.key === "origin_date");
     const hasDue = editable.some((f) => f.key === "due_date");
-    if (hasOrigin) {
-      const origin = form?.origin_date;
-      const today = new Date().toISOString().slice(0, 10);
-      if (typeof origin === "string" && origin && origin < today) {
-        next.origin_date = t(
-          "eo.create.errors.originNotPast",
-          "Origin date cannot be in the past",
-        );
-      }
-    }
     if (hasOrigin && hasDue) {
       const origin = form?.origin_date;
       const due = form?.due_date;
@@ -565,6 +613,10 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
         : v;
     return JSON.stringify(norm(a)) === JSON.stringify(norm(b));
   };
+
+  const neverFilled = (key: string, old: unknown) =>
+    isEmptyValue(old) ||
+    (EO_ZERO_START_KEYS.has(`${recordType.key}:${key}`) && Number(old) === 0);
 
   const submitValues = async (values: EoValues) => {
     try {
@@ -628,6 +680,10 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
         );
         return;
       }
+      if (changes.every((c) => neverFilled(c.field.key, c.old))) {
+        await submitValues(payload);
+        return;
+      }
       setReason("");
       setReasonError(undefined);
       setPendingPayload(payload);
@@ -682,6 +738,31 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
             onChange={(v) => handleChange(field.key, v)}
             error={errors[field.key]}
             disabled={isSubmitting || isDisabledKey(field.key)}
+            required={
+              !isDisabledKey(field.key) && field.required_mode !== "never"
+            }
+          />
+        </div>
+      );
+    }
+    if (
+      recordType.key === "eo_execution_plan" &&
+      EO_PLAN_POINT_KEYS.has(field.key)
+    ) {
+      return (
+        <div key={field.key} className="md:col-span-2">
+          <EoPointsEditor
+            label={
+              localize(field as unknown as Record<string, unknown>, "label") ||
+              field.key
+            }
+            value={form[field.key]}
+            onChange={(v) => handleChange(field.key, v)}
+            error={errors[field.key]}
+            disabled={isSubmitting || isDisabledKey(field.key)}
+            required={
+              !isDisabledKey(field.key) && field.required_mode !== "never"
+            }
           />
         </div>
       );
@@ -697,7 +778,7 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
             {localize(field as unknown as Record<string, unknown>, "label") ||
               field.key}
           </span>
-          <p className="px-4 py-2.5 rounded-xl border-2 border-dashed border-[hsl(var(--border))] text-sm text-[hsl(var(--muted-foreground))]">
+          <p className="px-4 py-2.5 rounded-lg border border-dashed border-[hsl(var(--border))] text-sm text-[hsl(var(--muted-foreground))]">
             {!milestonePlanId
               ? t(
                   "eo.form.milestone.choosePlan",
@@ -705,7 +786,7 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
                 )
               : t(
                   "eo.form.milestone.none",
-                  "This plan has no stages yet. Add them on the plan while it is a draft.",
+                  "This plan has no stages yet. Add them on the plan before it is submitted.",
                 )}
           </p>
           {errors[field.key] && (
@@ -726,15 +807,25 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
     return (
       <div key={field.key} className={wide ? "md:col-span-2" : ""}>
         <EoFieldInput
-          field={
-            recordType.key === "eo_task" && field.key === "milestone"
+          field={{
+            ...(recordType.key === "eo_task" && field.key === "milestone"
               ? {
                   ...field,
-                  kind: "dropdown",
+                  kind: "dropdown" as const,
                   config: { ...field.config, options: milestoneOptions },
                 }
-              : field
-          }
+              : field),
+            required_mode:
+              !locked &&
+              !isDisabledKey(field.key) &&
+              eoFieldRequiredNow(
+                field,
+                { ...persisted, ...(form ?? {}) },
+                record?.state_id,
+              )
+                ? "always"
+                : "never",
+          }}
           value={value}
           onChange={locked ? () => undefined : handleChange}
           error={errors[field.key]}
@@ -771,7 +862,7 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
     return (
       <div
         key={`pair:${unit[0].key}`}
-        className="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-6"
+        className="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4"
       >
         {unit.map((f) => renderField(f, false))}
       </div>
@@ -782,9 +873,9 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
   );
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
+    <form onSubmit={handleSubmit} className="space-y-4">
       {orphanErrors.length > 0 && (
-        <div className="rounded-xl border border-red-300 dark:border-red-700/60 bg-red-50 dark:bg-red-900/20 p-4">
+        <div className="rounded-lg border border-red-300 dark:border-red-700/60 bg-red-50 dark:bg-red-900/20 p-4">
           <div className="flex items-start gap-3">
             <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
             <ul className="text-sm text-red-700 dark:text-red-300 space-y-1">
@@ -796,37 +887,47 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
         </div>
       )}
 
-      {progressLocked && (
+      {(progressLocked || taskNotStarted || taskEnded) && (
         <div
           role="status"
-          className="rounded-xl border border-blue-200 dark:border-blue-800/60 bg-blue-50 dark:bg-blue-950/30 p-4 text-sm text-blue-800 dark:text-blue-300"
+          className="rounded-lg border border-blue-200 dark:border-blue-800/60 bg-blue-50 dark:bg-blue-950/30 px-4 py-3 text-sm text-blue-800 dark:text-blue-300"
         >
-          {record
+          {taskNotStarted
             ? t(
-                "eo.form.progressLocked.notActive",
-                "Actual % can be updated only while the decision is Active.",
+                "eo.form.progressLocked.notStarted",
+                "Start the task first. Actual % and completion evidence can be entered after that.",
               )
-            : t(
-                "eo.form.progressLocked.create",
-                "Actual % starts at 0. It can be updated once the decision is Active.",
-              )}
+            : taskEnded
+              ? t(
+                  "eo.form.progressLocked.ended",
+                  "This task is no longer in progress, so Actual % and completion evidence are locked.",
+                )
+              : record
+                ? t(
+                    "eo.form.progressLocked.notActive",
+                    "Actual % can be updated only while the decision is Active.",
+                  )
+                : t(
+                    "eo.form.progressLocked.create",
+                    "Actual % starts at 0. It can be updated once the task is started and the decision is Active.",
+                  )}
         </div>
       )}
 
       {frozenKeys.size > 0 && (
         <div
           role="status"
-          className="rounded-xl border border-amber-300 dark:border-amber-700/60 bg-amber-50 dark:bg-amber-900/20 p-4 text-sm text-amber-800 dark:text-amber-300"
+          className="rounded-lg border border-amber-300 dark:border-amber-700/60 bg-amber-50 dark:bg-amber-900/20 px-4 py-3 text-sm text-amber-800 dark:text-amber-300"
         >
           {recordType.key === "eo_task"
             ? taskPlan.code === "rejected"
               ? t(
                   "eo.form.frozen.taskPlanRejected",
-                  "The plan of this task was rejected, so the task is read-only.",
+                  "This task belongs to a plan that was replaced by a newer version, so it is read-only.",
                 )
               : t(
                   "eo.form.frozen.task",
-                  "The plan of this task has been submitted, so its fields are read-only. Actual % and evidence can still be updated.",
+                  "The plan of this task has been submitted, so its fields are read-only. Actual % and evidence can be updated only while the task is In progress.",
                 )
             : planCodeOf(record?.state_id) === "submitted"
               ? t(
@@ -834,10 +935,15 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
                   "This plan has been submitted for approval, so it is read-only until it is approved or rejected.",
                 )
               : planCodeOf(record?.state_id) === "rejected"
-                ? t(
-                    "eo.form.frozen.planRejected",
-                    "This plan was rejected and is kept read-only. Add a new plan version from the decision instead.",
-                  )
+                ? persisted.is_active === false
+                  ? t(
+                      "eo.form.frozen.planReplaced",
+                      "This plan was replaced by a newer version and is kept read-only.",
+                    )
+                  : t(
+                      "eo.form.frozen.planRejected",
+                      "This plan was rejected. Only a user with the Resubmit Rejected Plan permission can edit and resubmit it.",
+                    )
                 : t(
                     "eo.form.frozen.planApproved",
                     "This plan has been approved, so its header is read-only.",
@@ -846,8 +952,8 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
       )}
 
       {lockedFields.length > 0 && (
-        <div className="rounded-xl border-2 border-blue-200 dark:border-blue-800/60 bg-blue-50 dark:bg-blue-950/30 p-6">
-          <div className="flex items-center gap-2 mb-4 text-sm font-semibold uppercase tracking-wide text-blue-700 dark:text-blue-300">
+        <div className="eo-fields rounded-lg border border-slate-200 dark:border-slate-700/60 bg-slate-50 dark:bg-slate-800/40 p-4 lg:p-5">
+          <div className="flex items-center gap-2 mb-3 text-sm font-medium text-slate-600 dark:text-slate-300">
             <Lock className="w-4 h-4" aria-hidden="true" />
             {parentRecord?.reference
               ? t("eo.form.carriedOverFrom", {
@@ -859,14 +965,14 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
                   "Carried over from the directive — read only",
                 )}
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
             {groupFieldPairs(lockedFields).map(renderUnit)}
           </div>
         </div>
       )}
 
-      <div className="rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 p-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="eo-fields rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 shadow-xs p-4 lg:p-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
           {groupFieldPairs(openFields).map(renderUnit)}
         </div>
       </div>

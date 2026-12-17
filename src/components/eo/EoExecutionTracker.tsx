@@ -13,9 +13,9 @@ const STATUS_STYLES: Record<EoTrackerStatus, string> = {
   not_started:
     "bg-slate-100 text-slate-700 dark:bg-slate-700/40 dark:text-slate-200",
   in_progress:
-    "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300",
-  overdue: "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300",
-  done: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300",
+    "bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300",
+  overdue: "bg-rose-50 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300",
+  done: "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300",
 };
 
 const formatDate = (iso?: string | null) =>
@@ -68,7 +68,7 @@ export const EoExecutionTracker: React.FC<Props> = ({
 
   if (error) {
     return (
-      <div className="rounded-xl border border-red-300 dark:border-red-700/60 bg-red-50 dark:bg-red-900/20 p-4 flex items-center gap-3">
+      <div className="rounded-lg border border-red-300 dark:border-red-700/60 bg-red-50 dark:bg-red-900/20 p-4 flex items-center gap-3">
         <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400" />
         <p className="text-sm text-red-800 dark:text-red-300">
           {t(
@@ -82,7 +82,7 @@ export const EoExecutionTracker: React.FC<Props> = ({
 
   if (!rows.length) {
     return (
-      <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/40 py-16 text-center">
+      <div className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/40 py-16 text-center">
         <FileText className="w-6 h-6 mx-auto mb-2 text-slate-300 dark:text-slate-600" />
         <p className="text-sm text-slate-500 dark:text-slate-400">
           {emptyMessage || t("eo.tracker.empty", "No commitments to show yet.")}
@@ -92,31 +92,31 @@ export const EoExecutionTracker: React.FC<Props> = ({
   }
 
   return (
-    <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/40 overflow-hidden">
+    <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/40 shadow-xs overflow-hidden">
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
-          <thead className="bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+          <thead className="bg-slate-50 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
             <tr>
-              <th className="text-left font-semibold px-4 py-3">
+              <th className="ltr:text-left rtl:text-right text-xs font-medium px-4 py-2.5">
                 {t("eo.tracker.col.reference", "Reference")}
               </th>
-              <th className="text-left font-semibold px-4 py-3">
+              <th className="ltr:text-left rtl:text-right text-xs font-medium px-4 py-2.5">
                 {t("eo.tracker.col.subject", "Subject")}
               </th>
-              <th className="text-left font-semibold px-4 py-3">
+              <th className="ltr:text-left rtl:text-right text-xs font-medium px-4 py-2.5">
                 {t("eo.tracker.col.body", "Body")}
               </th>
-              <th className="text-left font-semibold px-4 py-3">
+              <th className="ltr:text-left rtl:text-right text-xs font-medium px-4 py-2.5">
                 {t("eo.tracker.col.responsible", "Responsible")}
               </th>
-              <th className="text-left font-semibold px-4 py-3">
+              <th className="ltr:text-left rtl:text-right text-xs font-medium px-4 py-2.5">
                 {t("eo.tracker.col.due", "Due date")}
               </th>
-              <th className="text-left font-semibold px-4 py-3">
+              <th className="ltr:text-left rtl:text-right text-xs font-medium px-4 py-2.5">
                 {t("eo.tracker.col.status", "Status")}
               </th>
               {!hideOrigin && (
-                <th className="text-left font-semibold px-4 py-3">
+                <th className="ltr:text-left rtl:text-right text-xs font-medium px-4 py-2.5">
                   {t("eo.tracker.col.comesFrom", "Record")}
                 </th>
               )}
@@ -172,13 +172,17 @@ export const EoExecutionTracker: React.FC<Props> = ({
                     >
                       {row.reference}
                     </Link>
-                    <div className="text-xs text-slate-400">{typeName}</div>
+                    <div className="text-xs text-slate-500 dark:text-slate-400">
+                      {typeName}
+                    </div>
                   </td>
                   <td className="px-4 py-3 text-slate-700 dark:text-slate-200 max-w-md">
                     <div className="truncate" title={subject}>
                       {subject}
                     </div>
-                    <div className="text-xs text-slate-400">{stateName}</div>
+                    <div className="text-xs text-slate-500 dark:text-slate-400">
+                      {stateName}
+                    </div>
                   </td>
                   <td className="px-4 py-3 text-slate-600 dark:text-slate-300">
                     {bodyName}
@@ -189,7 +193,7 @@ export const EoExecutionTracker: React.FC<Props> = ({
                   <td className="px-4 py-3 text-slate-600 dark:text-slate-300 whitespace-nowrap">
                     {formatDate(row.due_date)}
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="px-4 py-2.5">
                     <span
                       className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${STATUS_STYLES[rowStatus(row)]}`}
                     >
@@ -212,7 +216,7 @@ export const EoExecutionTracker: React.FC<Props> = ({
                         "—"
                       )}
                       {row.comes_from && (
-                        <div className="text-xs text-slate-400">
+                        <div className="text-xs text-slate-500 dark:text-slate-400">
                           {originName}
                         </div>
                       )}

@@ -1,10 +1,13 @@
 import { useEffect, useRef } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { useAuthStore } from "../stores/authStore";
 import { authApi } from "../api/auth";
+import { EO_CHANGED_EVENT, refreshEoLive } from "../lib/eoLive";
 
 export const useGlobalWebSocket = () => {
   const { user, token, isAuthenticated, setUser } = useAuthStore();
+  const queryClient = useQueryClient();
   const wsRef = useRef<WebSocket | null>(null);
 
   useEffect(() => {
@@ -18,6 +21,7 @@ export const useGlobalWebSocket = () => {
 
     let isComponentMounted = true;
     let reconnectTimeout: number | null = null;
+    let eoRefreshTimeout: number | null = null;
     let reconnectAttempts = 0;
     const maxReconnectAttempts = 5;
 
@@ -60,6 +64,14 @@ export const useGlobalWebSocket = () => {
 
         try {
           const message = JSON.parse(event.data);
+          if (message.type === EO_CHANGED_EVENT) {
+            if (eoRefreshTimeout) return;
+            eoRefreshTimeout = window.setTimeout(() => {
+              eoRefreshTimeout = null;
+              void refreshEoLive(queryClient);
+            }, 300);
+            return;
+          }
           if (message.type === "permissions_changed") {
             authApi
               .getProfile()
@@ -103,10 +115,13 @@ export const useGlobalWebSocket = () => {
       if (reconnectTimeout) {
         clearTimeout(reconnectTimeout);
       }
+      if (eoRefreshTimeout) {
+        clearTimeout(eoRefreshTimeout);
+      }
       if (wsRef.current) {
         wsRef.current.close(1000, "Unmounting");
         wsRef.current = null;
       }
     };
-  }, [isAuthenticated, token, user?.id, setUser]);
+  }, [isAuthenticated, token, user?.id, setUser, queryClient]);
 };

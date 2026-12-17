@@ -6175,6 +6175,33 @@
     "uploadFailed": "Upload failed. Please try again."
   },
   "eo": {
+    "closure": {
+      "assignments": "Assignments",
+      "count": "{{done}} of {{total}} completed",
+      "completion": "Completion",
+      "approve": "Approve Closure",
+      "reject": "Reject Closure",
+      "approveLocked": "Closure can be approved once every assignment is Completed.",
+      "approved": "Closure approved. The record is closed.",
+      "rejected": "Closure rejected. The record is Active again.",
+      "closedOn": "Closure date"
+    },
+    "obstacle": {
+      "report": "Report obstacle",
+      "none": "No obstacles have been reported.",
+      "reason": "Reason",
+      "impact": "Impact",
+      "raisedOn": "Raised on",
+      "actionTaken": "Action Taken",
+      "actionDate": "Action Date",
+      "recordAction": "Record Corrective Action",
+      "actionSaved": "Action recorded. The obstacle is closed.",
+      "closedHint": "This obstacle is closed and read-only.",
+      "noneActive": "An obstacle can be reported once an assignment is Active.",
+      "notActive": "An obstacle can be reported only while this assignment is Active.",
+      "chooseAssignment": "Choose the blocked assignment.",
+      "assignmentHint": "Only assignments that are Active or already in Obstacles are listed."
+    },
     "changeReason": {
       "title": "Review your changes",
       "subtitle": "Tell us why you are making these changes. The reason is saved in the record's history.",
@@ -6223,6 +6250,11 @@
       "allRecords": "All records",
       "executiveTracker": "Executive Tracker",
       "recordTypes": "Registers",
+      "collapse": "Collapse menu",
+      "expand": "Expand menu",
+      "correspondence": "Correspondence",
+      "hideItems": "Hide items under {{name}}",
+      "showItems": "Show items under {{name}}",
       "noRegisters": "No registers have been granted to you. Ask an administrator for access to a record type."
     },
     "tracker": {
@@ -6313,18 +6345,21 @@
       "selectUser": "Select a user",
       "progressLocked": {
         "notActive": "Actual % can be updated only while the decision is Active.",
-        "create": "Actual % starts at 0. It can be updated once the decision is Active."
+        "ended": "This task is no longer in progress, so Actual % and completion evidence are locked.",
+        "notStarted": "Start the task first. Actual % and completion evidence can be entered after that.",
+        "create": "Actual % starts at 0. It can be updated once the task is started and the decision is Active."
       },
       "frozen": {
-        "task": "The plan of this task has been submitted, so its fields are read-only. Actual % and evidence can still be updated.",
+        "task": "The plan of this task has been submitted, so its fields are read-only. Actual % and evidence can be updated only while the task is In progress.",
         "planApproved": "This plan has been approved, so its header is read-only.",
         "planSubmitted": "This plan has been submitted for approval, so it is read-only until it is approved or rejected.",
-        "planRejected": "This plan was rejected and is kept read-only. Add a new plan version from the decision instead.",
-        "taskPlanRejected": "The plan of this task was rejected, so the task is read-only."
+        "planReplaced": "This plan was replaced by a newer version and is kept read-only.",
+        "planRejected": "This plan was rejected. Only a user with the Resubmit Rejected Plan permission can edit and resubmit it.",
+        "taskPlanRejected": "This task belongs to a plan that was replaced by a newer version, so it is read-only."
       },
       "milestone": {
         "choosePlan": "Choose the parent plan first to pick one of its stages.",
-        "none": "This plan has no stages yet. Add them on the plan while it is a draft."
+        "none": "This plan has no stages yet. Add them on the plan before it is submitted."
       },
       "selectOrgUnit": "Select an organisational unit",
       "selectOrgUnits": "Select organisational units",
@@ -6384,6 +6419,11 @@
       "defaultName": "attachment"
     },
     "plan": {
+      "points": {
+        "hint": "Add one row per point.",
+        "add": "Add point",
+        "remove": "Remove point"
+      },
       "stages": {
         "title": "Stages",
         "hint": "Add one row per stage. The total duration is calculated automatically.",
@@ -6449,7 +6489,6 @@
       "chooseAssignmentPlaceholder": "Select an assignment",
       "noAssignments": "This decision has no assignments yet. Add one before adding tasks.",
       "assignmentHint": "The task is filed under this assignment and linked to this plan.",
-      "planFromRejected": "This new version is filled in from the rejected plan {{reference}}. Change what the rejection asked for and save.",
       "someFilesFailed": "The record was created, but {{count}} file(s) could not be attached. Attach them from the record.",
       "underParent": "This record will be created under {{reference}}."
     },
@@ -6483,6 +6522,8 @@
       "branchRestrictedShort": "restricted"
     },
     "detail": {
+      "showEmpty": "Show empty fields ({{n}})",
+      "hideEmpty": "Hide empty fields",
       "move": "Move",
       "notFound": "Record not found",
       "notFoundHint": "It may have been removed, or you may not be allowed to see it.",
@@ -6501,6 +6542,7 @@
       "addChildOfType": "Add {{name}}",
       "tabs": {
         "closure": "Closure Requirements",
+        "obstacles": "Delays and Obstacles",
         "details": "Details",
         "children": "Children",
         "hierarchy": "Hierarchy",
@@ -6511,12 +6553,13 @@
       "childrenPageOf": "Page {{current}} of {{total}}",
       "historyPageOf": "Page {{current}} of {{total}}",
       "noMoves": "No step is available from this state.",
+      "ownerOnly": "Only the task owner can start, edit or report on this task.",
       "archivedTitle": "This record is closed and archived",
       "archivedHint": "It is kept as a reference. It and the records under it can no longer be changed.",
       "receipt": "Receipt",
       "assignedBody": "Body",
-      "receiptReceived": "✓ Received",
-      "receiptPending": "⚠ Pending Receipt",
+      "receiptReceived": "Received",
+      "receiptPending": "Pending Receipt",
       "confirmReceipt": "Confirm receipt",
       "history": {
         "empty": "Nothing has been recorded against this record yet.",
@@ -6578,19 +6621,22 @@
         "directive": "A directive does not need an execution plan.",
         "noPlan": "This decision was registered with Plan = No plan, so it does not take an execution plan.",
         "draft": "The decision is still a draft. Move it to Send for plan preparation before adding a plan.",
-        "state": "A plan can be added only while the decision is in Send to Plan Adding or Plan Rejected."
+        "rejected": "The plan was rejected. Open it, edit it and resubmit it. A new plan is not needed.",
+        "state": "A plan can be added only while the decision is in Send to Plan Adding."
       },
       "closureHint": "Use Move → Request closure to submit the outcome, deliverables and evidence.",
       "planVersion": "Version",
       "planVersionN": "Version {{n}}",
       "planRejectedOn": "Rejected on {{date}}",
       "resubmitPlan": "Resubmit",
-      "resubmitPlanHint": "Opens a new version of this plan filled in with its details. Change what the rejection asked for, save it and submit it for approval.",
+      "planResubmitted": "The plan was sent back for approval.",
+      "resubmitPlanHint": "Sends this plan back for approval. Edit the plan and its tasks first.",
       "editLocked": {
         "taskPlanSubmitted": "The plan of this task has been submitted for approval, so the task cannot be edited until the plan is approved or returned.",
-        "taskPlanRejected": "The plan of this task was rejected and is kept read-only. Add the task to the new plan version instead.",
+        "taskPlanRejected": "This task belongs to a plan that was replaced by a newer version, so it is read-only.",
         "planSubmitted": "This plan has been submitted for approval, so it cannot be edited until it is approved or rejected.",
-        "planRejected": "This plan was rejected and is kept read-only. Add a new plan version from the decision instead."
+        "planReplaced": "This plan was replaced by a newer version and is kept read-only.",
+        "planRejected": "This plan was rejected. Only a user with the Resubmit Rejected Plan permission can edit and resubmit it."
       }
     },
     "taskProgress": {
@@ -6619,8 +6665,9 @@
       "commentLabel": "Comment",
       "commentOptional": "(optional)",
       "commentPlaceholder": "Why is the record moving?",
+      "autoFilled": "{{field}} is filled in automatically when you confirm.",
       "rejectionReasonLabel": "Rejection Reason",
-      "rejectionReasonPlaceholder": "Enter the reason for rejecting the plan (minimum {{min}} characters)",
+      "rejectionReasonPlaceholder": "Enter the reason for rejection (minimum {{min}} characters)",
       "commentMinPlaceholder": "Enter the {{label}} (minimum {{min}} characters)",
       "rejectionReasonHint": "At least {{min}} characters are required.",
       "rejectionReasonShort": "{{label}} must be at least {{min}} characters.",

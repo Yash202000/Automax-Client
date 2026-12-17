@@ -1,4 +1,6 @@
 import React, { useMemo, useState } from "react";
+import { EoTypeIcon } from "../../components/eo/EoTypeIcon";
+import { LineChart } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEoTrackerList } from "../../hooks/useEoTracker";
@@ -49,27 +51,15 @@ export const EoExecutiveTrackerPage: React.FC = () => {
   const totalPages = Math.max(1, Math.ceil(total / limit));
 
   return (
-    <div className="space-y-6 animate-fade-in">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-            {t("eo.tracker.title", "Executive Tracker")}
-          </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-            {t(
-              "eo.tracker.subtitle",
-              "Every commitment under this office, sorted by due date.",
-            )}
-          </p>
-        </div>
-        <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/60 px-3 py-2 text-sm">
-          <span className="text-slate-500 dark:text-slate-400">
-            {t("eo.tracker.count", "Count")}:
-          </span>{" "}
-          <span className="font-semibold text-slate-900 dark:text-white">
-            {total}
-          </span>
-        </div>
+    <div className="space-y-4">
+      <div className="flex items-center gap-3">
+        <EoTypeIcon icon={LineChart} />
+        <h1 className="text-xl font-semibold text-slate-900 dark:text-white">
+          {t("eo.tracker.title", "Executive Tracker")}
+        </h1>
+        <span className="rounded-full bg-slate-200/70 px-2 py-0.5 text-xs font-medium tabular-nums text-slate-600 dark:bg-slate-700/60 dark:text-slate-300">
+          {total}
+        </span>
       </div>
 
       <EoTrackerFilters filters={filters} onChange={setFilters} />
