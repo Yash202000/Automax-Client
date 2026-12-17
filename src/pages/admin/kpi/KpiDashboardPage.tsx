@@ -60,6 +60,18 @@ export const KpiDashboardPage: React.FC = () => {
   const [metricFilter, setMetricFilter] = useState("");
   // Period filter: "q1".."q4" or "m1".."m12" (see DASHBOARD_PERIOD_OPTIONS).
   const [periodFilter, setPeriodFilter] = useState("");
+  // SEG-PERIOD: period level of the Segmentation Summary ("" = the Period
+  // filter's own level, or year). Only levels inside the Period filter.
+  const [segLevel, setSegLevel] = useState("");
+  const segLevels = useMemo(
+    () =>
+      periodFilter.startsWith("m")
+        ? []
+        : periodFilter.startsWith("q")
+          ? ["quarter", "month"]
+          : ["year", "half", "quarter", "month"],
+    [periodFilter],
+  );
   const [objectiveFilter, setObjectiveFilter] = useState<string[]>([]);
   const [criteriaFilter, setCriteriaFilter] = useState<string[]>([]);
   const [subCriteriaFilter, setSubCriteriaFilter] = useState<string[]>([]);
@@ -107,6 +119,7 @@ export const KpiDashboardPage: React.FC = () => {
       metric_id: metricFilter || undefined,
       year: yearFilter ? Number(yearFilter) : undefined,
       ...dashboardPeriodParams(periodFilter),
+      segment_level: segLevels.includes(segLevel) ? segLevel : undefined, // SEG-PERIOD
       objective_id: objectiveFilter.length
         ? objectiveFilter.join(",")
         : undefined,
@@ -121,6 +134,8 @@ export const KpiDashboardPage: React.FC = () => {
       metricFilter,
       yearFilter,
       periodFilter,
+      segLevel, // SEG-PERIOD
+      segLevels,
       objectiveFilter,
       criteriaFilter,
       subCriteriaFilter,
@@ -533,6 +548,27 @@ export const KpiDashboardPage: React.FC = () => {
                   <Target size={20} className="text-blue-500" />
                   Segmentation Summary
                 </h3>
+                {/* SEG-PERIOD: one period level only, so overlapping
+                    periods are not counted twice */}
+                {segLevels.length > 0 && (
+                  <select
+                    value={segLevels.includes(segLevel) ? segLevel : ""}
+                    onChange={(e) => setSegLevel(e.target.value)}
+                    aria-label={t("kpi.segmentation.level")}
+                    className="ms-auto me-3 px-2 py-1 text-xs rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200"
+                  >
+                    <option value="">
+                      {t("kpi.segmentation.level")}:{" "}
+                      {t(`kpi.segmentation.periodTypes.${segLevels[0]}`)}
+                    </option>
+                    {segLevels.slice(1).map((lv) => (
+                      <option key={lv} value={lv}>
+                        {t("kpi.segmentation.level")}:{" "}
+                        {t(`kpi.segmentation.periodTypes.${lv}`)}
+                      </option>
+                    ))}
+                  </select>
+                )}
                 <ModuleLink
                   to="/goals/kpi/segmentation"
                   className="text-sm text-blue-600 dark:text-blue-400 hover:underline"
@@ -579,9 +615,9 @@ export const KpiDashboardPage: React.FC = () => {
                             {s.avg_achievement.toFixed(1)}
                           </td>
                           <td className="py-2 px-2 text-right">
-                            <span
-                              className={`tabular-nums font-medium ${s.avg_pct >= 80 ? "text-green-600" : s.avg_pct >= 60 ? "text-amber-600" : "text-red-600"}`}
-                            >
+                            {/* Share of the dimension's segmented Actual —
+                                not an achievement score, so no RAG colour. */}
+                            <span className="tabular-nums font-medium text-slate-700 dark:text-slate-300">
                               {s.avg_pct.toFixed(1)}%
                             </span>
                           </td>
