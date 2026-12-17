@@ -27,9 +27,9 @@ import type {
 
 // Add / Edit Segment dialog (KPI Segmentation CR §1.5). Edits the whole
 // split of one KPI + metric + quarter + dimension: the metric Actual is shown
-// read-only, the status line updates as the user types, and Save is disabled
-// while the segments total more than the Actual — unless the change lowers
-// the total (fixing a split left over after the Actual dropped).
+// read-only, the status line updates as the user types, and Save is enabled
+// only when the segments total at most the Actual (SEG-EXACT; before it was
+// "not more than the Actual, unless the change lowers the total").
 
 const EPS = 1e-6;
 const round = (v: number) => Math.round(v * 1e6) / 1e6;
@@ -494,6 +494,8 @@ export const KpiSegmentSplitDialog: React.FC<Props> = ({
                         : t("kpi.segmentation.statusRemaining", {
                             value: fmt(view.remaining!),
                           })}
+                    {/* SEG-EXACT v2: a partial total can be saved, so the
+                        "statusRemainingMustEqual" text is no longer shown. */}
                   </span>
                 )}
               </div>
@@ -585,18 +587,26 @@ function evaluate(rows: Row[], split?: KpiSegmentGroup) {
   const hadSegments = (split?.segments.length ?? 0) > 0;
   if (!filled.length && !hadSegments) problem = problem ?? "enterValue";
 
-  const lowersTotal = total <= savedTotal + EPS;
-  const withinActual =
+  // SEG-EXACT: Save only when the segments total at most the metric Actual —
+  // never over, even when lowering an over split; clearing is still allowed.
+  // Revert: restore `(withinActual || lowersTotal)` below.
+  //   const lowersTotal = total <= savedTotal + EPS;
+  //   const withinActual = !!split?.actual.available && actual !== null && total <= round(actual) + EPS;
+  void savedTotal;
+  // SEG-EXACT v2 ("equal and less than equal both allow"): total <= Actual.
+  // For an exact total use: Math.abs(total - round(actual)) <= EPS
+  const equalsActual =
     !!split?.actual.available &&
     actual !== null &&
     total <= round(actual) + EPS;
+  const clearing = !filled.length && hadSegments;
 
   const canSave =
     !!split &&
     !split.legacy &&
     !invalid &&
     !problem &&
-    (withinActual || lowersTotal);
+    (equalsActual || clearing);
 
   return { filled, total, remaining, status, canSave, problem };
 }
