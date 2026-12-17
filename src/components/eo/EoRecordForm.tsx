@@ -13,6 +13,7 @@ import {
   type EoPendingChange,
 } from "./EoChangeReasonModal";
 import {
+  EO_DIRECTIVE_PEOPLE_KEYS,
   eoBodyHeadKeys,
   eoMilestoneNames,
   eoUserBodyKeys,
@@ -54,6 +55,10 @@ import type {
 } from "../../types/eoRecord";
 import type { Department } from "../../types";
 
+const EO_LEAD_FIELD: Record<string, string> = {
+  eo_directive: "record_kind",
+  eo_obstacle: "obstacle_type",
+};
 const EO_CREATE_AT_STATE_KEYS = new Set([
   "eo_execution_plan:milestones",
   "eo_task:owner",
@@ -285,16 +290,22 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
       ),
     [fields, record, planHidden, taskPlanOnly, errors, recordType.key],
   );
-  const ordered = useMemo(
-    () =>
-      recordType.key === "eo_directive"
-        ? [
-            ...displayed.filter((f) => f.key === "record_kind"),
-            ...displayed.filter((f) => f.key !== "record_kind"),
-          ]
-        : displayed,
-    [displayed, recordType.key],
-  );
+  const ordered = useMemo(() => {
+    const leadKey = EO_LEAD_FIELD[recordType.key];
+    const led = leadKey
+      ? [
+          ...displayed.filter((f) => f.key === leadKey),
+          ...displayed.filter((f) => f.key !== leadKey),
+        ]
+      : displayed;
+    if (recordType.key !== "eo_directive") return led;
+    const people = EO_DIRECTIVE_PEOPLE_KEYS.flatMap((key) =>
+      led.filter((f) => f.key === key),
+    );
+    const rest = led.filter((f) => !EO_DIRECTIVE_PEOPLE_KEYS.includes(f.key));
+    const at = rest.findIndex((f) => f.key === "owning_body_id") + 1;
+    return [...rest.slice(0, at), ...people, ...rest.slice(at)];
+  }, [displayed, recordType.key]);
 
   /**
    * What the server currently stores, as opposed to what the form holds. Only
@@ -502,7 +513,12 @@ export const EoRecordForm: React.FC<EoRecordFormProps> = ({
       value !== form?.owning_body_id;
     setForm((prev) => ({
       ...(prev ?? {}),
-      ...(clearsDelegate ? { assigned_user_id: "" } : {}),
+      ...(clearsDelegate
+        ? {
+            assigned_user_id: "",
+            ...(bodyKeyOf.point_of_contact ? { point_of_contact: "" } : {}),
+          }
+        : {}),
       [key]: value,
       ...(headKey ? { [headKey]: head ?? "" } : {}),
       ...(clearsPlan ? { plan_required: "" } : {}),

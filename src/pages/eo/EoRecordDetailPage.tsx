@@ -58,6 +58,7 @@ import {
   eoTakesObstacle,
 } from "../../lib/eoObstacle";
 import {
+  EO_DIRECTIVE_PEOPLE_KEYS,
   eoAssignmentPeople,
   eoPlanCreateBlock,
   type EoPlanCreateBlock,
@@ -321,30 +322,46 @@ export const EoRecordDetailPage: React.FC = () => {
       ),
     [recordType?.key],
   );
-  const displayFields = useMemo(
-    () =>
-      fields.filter(
-        (f) =>
-          ![
-            "reference",
-            "state_id",
-            "record_type_id",
-            "parent_record_id",
-          ].includes(f.key) &&
-          !(
-            f.key === "plan_required" &&
-            "record_kind" in values &&
-            values.record_kind !== "decision"
-          ) &&
-          !(taskPlanOnly.has(f.key) && !values.parent_plan) &&
-          !progressKeys.has(f.key) &&
-          !(isDirective && EO_CLOSURE_KEYS.has(f.key)),
-      ),
-    [fields, values, taskPlanOnly, isDirective, progressKeys],
-  );
+  const displayFields = useMemo(() => {
+    const shown = fields.filter(
+      (f) =>
+        ![
+          "reference",
+          "state_id",
+          "record_type_id",
+          "parent_record_id",
+        ].includes(f.key) &&
+        !(
+          f.key === "plan_required" &&
+          "record_kind" in values &&
+          values.record_kind !== "decision"
+        ) &&
+        !(taskPlanOnly.has(f.key) && !values.parent_plan) &&
+        !progressKeys.has(f.key) &&
+        !(isDirective && EO_CLOSURE_KEYS.has(f.key)),
+    );
+    const lead = isDirective
+      ? EO_DIRECTIVE_PEOPLE_KEYS
+      : recordType?.key === EO_OBSTACLE_TYPE_KEY
+        ? ["obstacle_type"]
+        : [];
+    return [
+      ...lead.flatMap((key) => shown.filter((f) => f.key === key)),
+      ...shown.filter((f) => !lead.includes(f.key)),
+    ];
+  }, [
+    fields,
+    values,
+    taskPlanOnly,
+    isDirective,
+    progressKeys,
+    recordType?.key,
+  ]);
   const filledFields = useMemo(
     () =>
       displayFields.filter((f) => {
+        if (isDirective && EO_DIRECTIVE_PEOPLE_KEYS.includes(f.key))
+          return true;
         const v = values[f.key];
         return (
           v !== undefined &&
@@ -353,7 +370,7 @@ export const EoRecordDetailPage: React.FC = () => {
           !(Array.isArray(v) && v.length === 0)
         );
       }),
-    [displayFields, values],
+    [displayFields, values, isDirective],
   );
   const closureFields = useMemo(
     () => (isDirective ? fields.filter((f) => EO_CLOSURE_KEYS.has(f.key)) : []),

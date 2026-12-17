@@ -3,6 +3,13 @@ import type { EoValues } from "../types/eoRecord";
 const EO_ASSIGNMENT_KEY = "eo_assignment";
 const OWNING_BODY_KEY = "owning_body_id";
 const ORG_UNIT_MANAGER_KEY = "org_unit_manager";
+const POINT_OF_CONTACT_KEY = "point_of_contact";
+
+export const EO_DIRECTIVE_PEOPLE_KEYS = [
+  ORG_UNIT_MANAGER_KEY,
+  "assigned_user_id",
+  POINT_OF_CONTACT_KEY,
+];
 
 const asId = (v: unknown): string | null =>
   typeof v === "string" && v ? v : null;
@@ -23,6 +30,7 @@ export const eoUserBodyKeys = (
     ? {
         assigned_user_id: OWNING_BODY_KEY,
         [ORG_UNIT_MANAGER_KEY]: OWNING_BODY_KEY,
+        [POINT_OF_CONTACT_KEY]: OWNING_BODY_KEY,
       }
     : { assigned_user_id: OWNING_BODY_KEY };
 };

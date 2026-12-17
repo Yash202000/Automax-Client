@@ -7,7 +7,6 @@ import {
   useQueryClient,
   keepPreviousData,
 } from "@tanstack/react-query";
-import type { QueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
   eoFileApi,
@@ -21,7 +20,7 @@ import {
   flattenRecordValues,
   resolveEffectiveFields,
 } from "../lib/eoFields";
-import { eoTrackerKeys } from "./useEoTracker";
+import { eoLiveQuery, refreshEoLive } from "../lib/eoLive";
 import type {
   EoDocumentaStatus,
   EoFieldDefinition,
@@ -256,6 +255,7 @@ export function useEoRecords(
 ) {
   return useQuery({
     queryKey: eoKeys.list(filter),
+    ...eoLiveQuery,
     queryFn: () => eoRecordApi.list(filter),
     enabled: options.enabled ?? true,
   });
@@ -286,6 +286,7 @@ export function useEoMyAssigned(
 ) {
   return useQuery({
     queryKey: eoKeys.myAssigned(filter),
+    ...eoLiveQuery,
     queryFn: () => eoRecordApi.myAssigned(filter),
     enabled: options.enabled ?? true,
   });
@@ -305,6 +306,7 @@ interface EoRecordQueryOptions {
 export function useEoRecord(id: string, options: EoRecordQueryOptions = {}) {
   return useQuery({
     queryKey: eoKeys.detail(id),
+    ...eoLiveQuery,
     queryFn: () => eoRecordApi.getById(id),
     enabled: !!id,
     ...(options.retry === undefined ? {} : { retry: options.retry }),
@@ -314,6 +316,7 @@ export function useEoRecord(id: string, options: EoRecordQueryOptions = {}) {
 export function useEoTransitions(id: string) {
   return useQuery({
     queryKey: eoKeys.transitions(id),
+    ...eoLiveQuery,
     queryFn: () => eoRecordApi.getAvailableTransitions(id),
     enabled: !!id,
   });
@@ -363,6 +366,7 @@ const sameChildrenPlaceholder =
 export function useEoChildren(id: string, page = 1, typeId?: string) {
   return useQuery({
     queryKey: eoKeys.children(id, page, typeId),
+    ...eoLiveQuery,
     queryFn: () =>
       eoRecordApi.getChildren(id, {
         page,
@@ -384,20 +388,12 @@ export function useEoChildren(id: string, page = 1, typeId?: string) {
 // mutateAsync catch and toasts there. Transition keeps its toast because it
 // has no per-field surface to map onto.
 
-function refreshRelatedRecords(queryClient: QueryClient) {
-  for (const scope of ["detail", "transitions", "children", "history"]) {
-    queryClient.invalidateQueries({ queryKey: [...eoKeys.all, scope] });
-  }
-  queryClient.invalidateQueries({ queryKey: eoTrackerKeys.all });
-}
-
 export function useCreateEoRecord() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (data: EoRecordCreateRequest) => eoRecordApi.create(data),
-    onSuccess: (_data, variables) => {
-      queryClient.invalidateQueries({ queryKey: eoKeys.lists() });
-      if (variables.parent_record_id) refreshRelatedRecords(queryClient);
+    onSuccess: () => {
+      void refreshEoLive(queryClient);
     },
   });
 }
@@ -407,16 +403,8 @@ export function useUpdateEoRecord() {
   return useMutation({
     mutationFn: ({ id, data }: { id: string; data: EoRecordUpdateRequest }) =>
       eoRecordApi.update(id, data),
-    onSuccess: (_data, variables) => {
-      queryClient.invalidateQueries({ queryKey: eoKeys.lists() });
-      queryClient.invalidateQueries({ queryKey: eoKeys.detail(variables.id) });
-      // An update journals a row of its own (the values diff, under the
-      // change reason), so the trail on screen is stale the moment it saves.
-      queryClient.invalidateQueries({
-        queryKey: eoKeys.historyOf(variables.id),
-      });
-      // File fields are record values: an upload or removal changes the list.
-      queryClient.invalidateQueries({ queryKey: eoKeys.files(variables.id) });
+    onSuccess: () => {
+      void refreshEoLive(queryClient);
     },
   });
 }
@@ -426,27 +414,8 @@ export function useExecuteEoTransition() {
   return useMutation({
     mutationFn: ({ id, data }: { id: string; data: EoTransitionRequest }) =>
       eoRecordApi.transition(id, data),
-    onSuccess: (_data, variables) => {
-      queryClient.invalidateQueries({ queryKey: eoKeys.lists() });
-      refreshRelatedRecords(queryClient);
-      queryClient.invalidateQueries({ queryKey: eoKeys.detail(variables.id) });
-      queryClient.invalidateQueries({
-        queryKey: eoKeys.transitions(variables.id),
-      });
-      // A move can attach files too (e.g. completion evidence at closure).
-      queryClient.invalidateQueries({ queryKey: eoKeys.files(variables.id) });
-      // Every page of the children tab, not just the one on screen.
-      queryClient.invalidateQueries({
-        queryKey: eoKeys.childrenOf(variables.id),
-      });
-      // And every page of the history tab: the move JUST WROTE a row there.
-      // Without this the trail an officer is looking at silently omits the
-      // step they have this second taken.
-      queryClient.invalidateQueries({
-        queryKey: eoKeys.historyOf(variables.id),
-      });
-      // The hierarchy and tracker tabs show the states of this record too.
-      queryClient.invalidateQueries({ queryKey: eoTrackerKeys.all });
+    onSuccess: () => {
+      void refreshEoLive(queryClient);
     },
     // NO onError toast. A transition refusal is usually
     // `{success:false, errors:{field_key: message}}` with no message beside
@@ -873,6 +842,7 @@ export function useEoTasksAcross(
   const enabled = !!decisionId && !!assignmentTypeId && !!taskTypeId;
   const assignmentsQuery = useQuery({
     queryKey: [...eoKeys.lists(), "tasksAcross", decisionId, assignmentTypeId],
+    ...eoLiveQuery,
     queryFn: () =>
       eoRecordApi.getChildren(decisionId as string, {
         limit: 100,
@@ -884,6 +854,7 @@ export function useEoTasksAcross(
   const taskQueries = useQueries({
     queries: assignments.map((a) => ({
       queryKey: [...eoKeys.lists(), "tasksAcross", a.id, taskTypeId],
+      ...eoLiveQuery,
       queryFn: () =>
         eoRecordApi.getChildren(a.id, {
           limit: 100,

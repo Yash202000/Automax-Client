@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { eoRecordApi } from "../api/eoRecords";
+import { eoLiveQuery } from "../lib/eoLive";
 import { eoKeys } from "./useEoRecords";
 import type { EoRecordHistoryResponse } from "../types/eoRecord";
 
@@ -43,6 +44,7 @@ const samePlaceholder =
 export function useEoHistory(id: string, page = 1) {
   return useQuery({
     queryKey: eoKeys.history(id, page),
+    ...eoLiveQuery,
     queryFn: () =>
       eoRecordApi.getHistory(id, { page, limit: EO_HISTORY_PAGE_SIZE }),
     enabled: !!id,

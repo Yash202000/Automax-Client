@@ -17,6 +17,7 @@ const EO_FIELD_PARTNERS: Record<string, string> = {
   org_unit_manager: "owning_body_id",
   supporting_user: "assigned_body",
   planned_percent: "completion_rate",
+  point_of_contact: "assigned_user_id",
 };
 
 export function eoFieldPairKey(key: string): string {
