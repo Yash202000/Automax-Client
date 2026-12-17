@@ -4,6 +4,15 @@ import { Loader2, Plus, Trash2, AlertTriangle } from "lucide-react";
 import { Modal } from "../../../components/ui/Modal";
 // PARTIAL-QUARTER
 import { usePartialText } from "./kpiSegmentPartial";
+// SEG-PERIOD (was monthName, quarterMonths from ./kpiSegmentMonth, SEG-MONTH)
+import {
+  allowedPeriodTypes,
+  currentPeriod,
+  periodCodesOf,
+  periodName,
+  periodTypeOf,
+  type SegPeriodType,
+} from "./kpiSegmentPeriod";
 import { Button } from "../../../components/ui/Button";
 import {
   useKpiMetrics,
@@ -30,6 +39,7 @@ export interface KpiCardOption {
   code: string;
   type: string;
   label: string;
+  frequency?: string; // SEG-PERIOD: the KPI's reporting frequency
 }
 
 interface Row {
@@ -78,9 +88,9 @@ export const KpiSegmentSplitDialog: React.FC<Props> = ({
   const [kpiType, setKpiType] = useState<KPIType>("strategic");
   const [metricId, setMetricId] = useState("");
   const [year, setYear] = useState(new Date().getFullYear());
-  const [quarter, setQuarter] = useState(
-    Math.floor(new Date().getMonth() / 3) + 1,
-  );
+  // SEG-PERIOD: period type + period code (was quarter + optional month).
+  const [periodType, setPeriodType] = useState<SegPeriodType>("quarter");
+  const [period, setPeriod] = useState(currentPeriod("quarter"));
   const [dimension, setDimension] = useState(defaultDimension);
   const [rows, setRows] = useState<Row[]>([newRow()]);
   const loadedFor = useRef<string>("");
@@ -94,7 +104,8 @@ export const KpiSegmentSplitDialog: React.FC<Props> = ({
       setKpiType(editKey.kpi_type);
       setMetricId(editKey.metric_id);
       setYear(editKey.year);
-      setQuarter(editKey.quarter);
+      setPeriodType(periodTypeOf(editKey.period_code) || "quarter"); // SEG-PERIOD
+      setPeriod(editKey.period_code);
       setDimension(editKey.dimension_name);
     } else {
       setKpiCode("");
@@ -111,14 +122,33 @@ export const KpiSegmentSplitDialog: React.FC<Props> = ({
     card?.id ?? "",
   );
 
+  // SEG-PERIOD: the metric is segmented by its own period or a longer one.
+  // Its frequency (a metric with none inherits the KPI's) decides which.
+  const metric = (metrics ?? []).find((m) => m.id === metricId);
+  const frequency = metric?.reporting_frequency || card?.frequency || "";
+  const allowed = allowedPeriodTypes(frequency);
+  useEffect(() => {
+    if (editKey || !metricId || allowed.length === 0) return;
+    if (!allowed.includes(periodType)) {
+      setPeriodType(allowed[0]);
+      setPeriod(currentPeriod(allowed[0]));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [metricId, frequency, editKey]);
+
   const key: KpiSegmentSplitKey | undefined =
-    kpiCode && metricId && year && quarter && dimension
+    kpiCode &&
+    metricId &&
+    year &&
+    period &&
+    (!!editKey || allowed.includes(periodType)) &&
+    dimension
       ? {
           kpi_code: kpiCode,
           kpi_type: kpiType,
           metric_id: metricId,
           year,
-          quarter,
+          period_code: period, // SEG-PERIOD
           dimension_name: dimension,
         }
       : undefined;
@@ -256,17 +286,49 @@ export const KpiSegmentSplitDialog: React.FC<Props> = ({
               className={inputCls}
             />
           </div>
+          {/* SEG-PERIOD: period type (the metric's own period or longer) and
+              the period — replaces Quarter + optional Month (SEG-MONTH) */}
           <div>
-            <label className={labelCls}>{t("kpi.segmentation.quarter")}</label>
+            <label className={labelCls}>
+              {t("kpi.segmentation.periodType")}
+            </label>
             <select
-              value={quarter}
-              disabled={!!editKey}
-              onChange={(e) => setQuarter(Number(e.target.value))}
+              value={periodType}
+              disabled={!!editKey || allowed.length === 0}
+              onChange={(e) => {
+                const type = e.target.value as SegPeriodType;
+                setPeriodType(type);
+                setPeriod(currentPeriod(type));
+              }}
               className={inputCls}
             >
-              {[1, 2, 3, 4].map((q) => (
-                <option key={q} value={q}>
-                  Q{q}
+              {(allowed.length ? allowed : [periodType]).map((pt) => (
+                <option key={pt} value={pt}>
+                  {t(`kpi.segmentation.periodTypes.${pt}`)}
+                </option>
+              ))}
+            </select>
+            {metricId && (
+              <p className="mt-1 text-xs text-slate-500">
+                {allowed.length
+                  ? t("kpi.segmentation.periodTypeHint")
+                  : t("kpi.segmentation.noPeriodTypes")}
+              </p>
+            )}
+          </div>
+          <div>
+            <label className={labelCls}>
+              {t("kpi.segmentation.periodPick")}
+            </label>
+            <select
+              value={period}
+              disabled={!!editKey || periodType === "year"}
+              onChange={(e) => setPeriod(e.target.value)}
+              className={inputCls}
+            >
+              {periodCodesOf(periodType).map((c) => (
+                <option key={c} value={c}>
+                  {periodName(c, i18n.language, t("kpi.segmentation.fullYear"))}
                 </option>
               ))}
             </select>

@@ -4,12 +4,12 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 import type { KpiSegmentationActual } from "../../../types/kpi";
-import { usePartialText } from "./kpiSegmentPartial";
+import { partialParams, usePartialText } from "./kpiSegmentPartial";
 
 export const KpiSegmentPartialBadge: React.FC<{
   actual: KpiSegmentationActual | undefined;
 }> = ({ actual }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const text = usePartialText(actual);
   if (!text) return null;
   return (
@@ -17,10 +17,12 @@ export const KpiSegmentPartialBadge: React.FC<{
       title={text}
       className="ms-2 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300"
     >
-      {t("kpi.segmentation.partialBadge", {
-        approved: actual?.approved_periods,
-        required: actual?.required_periods,
-      })}
+      {/* SEG-PERIOD: with its unit (months / quarters / half-years) */}
+      {actual &&
+        t(
+          "kpi.segmentation.partialBadge",
+          partialParams(actual, t, i18n.language),
+        )}
     </span>
   );
 };

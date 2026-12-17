@@ -3,46 +3,46 @@
 // delete this file, KpiSegmentPartialBadge.tsx and the code tagged
 // PARTIAL-QUARTER (grep -rn PARTIAL-QUARTER src).
 import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
+// SEG-PERIOD
+import { periodName, periodTypeOf } from "./kpiSegmentPeriod";
 import type { KpiSegmentationActual } from "../../../types/kpi";
 
-const MONTHS = [
-  "jan",
-  "feb",
-  "mar",
-  "apr",
-  "may",
-  "jun",
-  "jul",
-  "aug",
-  "sep",
-  "oct",
-  "nov",
-  "dec",
-];
-
-// "Jan, Mar" in the UI language, from period codes such as ["jan", "mar"].
+// "Jan, Mar" (or "Q1, Q2", "H1") in the UI language, from period codes.
+// SEG-PERIOD: quarters and half-years too (was months only).
 export function partialMonths(
   periods: string[] | undefined,
   language: string,
 ): string {
   return (periods ?? [])
-    .map((c) => MONTHS.indexOf(c.toLowerCase()))
-    .filter((i) => i >= 0)
-    .map((i) =>
-      new Date(2000, i, 1).toLocaleString(language, { month: "short" }),
-    )
+    .filter((c) => periodTypeOf(c) !== "")
+    .map((c) => periodName(c, language, ""))
     .join(language.startsWith("ar") ? "، " : ", ");
 }
 
-// The partial-quarter message, or "" when the Actual is not partial.
+// The values of the partial texts: counts, their unit (months / quarters /
+// half-years, SEG-PERIOD) and the periods used.
+export function partialParams(
+  actual: KpiSegmentationActual,
+  t: TFunction,
+  language: string,
+) {
+  return {
+    approved: actual.approved_periods,
+    required: actual.required_periods,
+    unit: t(`kpi.segmentation.unit.${actual.period_unit || "month"}`),
+    months: partialMonths(actual.periods, language),
+  };
+}
+
+// The partial-period message, or "" when the Actual is not partial.
 export function usePartialText(
   actual: KpiSegmentationActual | undefined,
 ): string {
   const { t, i18n } = useTranslation();
   if (!actual?.partial) return "";
-  return t("kpi.segmentation.partialNote", {
-    approved: actual.approved_periods,
-    required: actual.required_periods,
-    months: partialMonths(actual.periods, i18n.language),
-  });
+  return t(
+    "kpi.segmentation.partialNote",
+    partialParams(actual, t, i18n.language),
+  );
 }

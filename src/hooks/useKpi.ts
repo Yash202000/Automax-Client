@@ -1500,8 +1500,18 @@ export const useKpiSegmentGroups = (params?: KpiSegmentationFilters) =>
     queryKey: ["kpi", "segmentation", "groups", params],
     queryFn: async () => {
       const res = await kpiPerformanceApi.listSegmentationGroups(params);
-      return res.data ?? [];
+      // SEG-CHART: paged; was `return res.data ?? [];`
+      return {
+        items: res.data ?? [],
+        page: res.page ?? 1,
+        totalPages: Math.max(
+          1,
+          Math.ceil((res.total_items ?? 0) / (res.limit || 20)),
+        ),
+        totalItems: res.total_items ?? 0,
+      };
     },
+    placeholderData: (prev) => prev, // SEG-CHART: keep the page while the next loads
   });
 
 // One split, for the Add/Edit Segment dialog (read-only metric Actual).
@@ -1511,7 +1521,7 @@ export const useKpiSegmentSplit = (key?: Partial<KpiSegmentSplitKey>) => {
     !!key?.kpi_type &&
     !!key?.metric_id &&
     !!key?.year &&
-    !!key?.quarter &&
+    !!key?.period_code && // SEG-PERIOD (was key.quarter)
     !!key?.dimension_name;
   return useQuery({
     queryKey: ["kpi", "segmentation", "split", key],
@@ -1678,6 +1688,7 @@ export const useKpiDashboard = (params?: {
   year?: number;
   quarter?: number;
   month?: number;
+  segment_level?: string; // SEG-PERIOD: month / quarter / half / year
   objective_id?: string;
   criteria_id?: string;
   sub_criteria_id?: string;

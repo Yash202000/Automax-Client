@@ -674,6 +674,8 @@ export interface KpiSegmentation {
   metric_id: string | null;
   year: number;
   quarter: number;
+  month?: number; // SEG-MONTH: 0 = whole quarter, 1-12 = one month
+  period_code: string; // SEG-PERIOD: "feb", "q1", "h1" or "annual"
   dimension_name: string;
   segment_name: string;
   actual: number;
@@ -703,7 +705,9 @@ export type KpiSegmentActualReason =
   | "incomplete_quarter"
   | "no_actual"
   | "negative_actual"
-  | "no_metric";
+  | "no_metric"
+  | "no_monthly_values" // SEG-MONTH
+  | "period_too_short"; // SEG-PERIOD
 
 export type KpiSegmentStatus = "remaining" | "full" | "over" | "unavailable";
 
@@ -719,6 +723,8 @@ export interface KpiSegmentationActual {
   // periods lists the approved month codes used (e.g. ["jan", "mar"]).
   partial?: boolean;
   periods?: string[];
+  // SEG-PERIOD: the metric's own period type — the unit of the counts.
+  period_unit?: "month" | "quarter" | "half" | "year" | "";
 }
 
 export interface KpiSegmentWithShare extends KpiSegmentation {
@@ -741,6 +747,8 @@ export interface KpiSegmentGroup {
   calculation_type: string;
   year: number;
   quarter: number;
+  month?: number; // SEG-MONTH: 0 = whole quarter, 1-12 = one month
+  period_code: string; // SEG-PERIOD
   dimension_name: string;
   legacy: boolean;
   actual: KpiSegmentationActual;
@@ -755,7 +763,11 @@ export interface KpiSegmentSplitKey {
   kpi_type: KPIType;
   metric_id: string;
   year: number;
-  quarter: number;
+  // SEG-PERIOD: period_code identifies the period; quarter / month are
+  // only sent by older code.
+  period_code: string;
+  quarter?: number;
+  month?: number; // SEG-MONTH: optional, 0/undefined = whole quarter
   dimension_name: string;
 }
 

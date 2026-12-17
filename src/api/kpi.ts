@@ -860,9 +860,10 @@ export const kpiPerformanceApi = {
     return res.data;
   },
   // Segments grouped per split, with the metric Actual and allocation status.
+  // SEG-CHART: paged (page, limit); was ApiResponse<KpiSegmentGroup[]>.
   listSegmentationGroups: async (
     params?: KpiSegmentationFilters,
-  ): Promise<ApiResponse<KpiSegmentGroup[]>> => {
+  ): Promise<PaginatedResponse<KpiSegmentGroup>> => {
     const res = await apiClient.get(
       `/kpi/segmentation/groups?${segmentationParams(params)}`,
     );
@@ -877,7 +878,7 @@ export const kpiPerformanceApi = {
       kpi_type: key.kpi_type,
       metric_id: key.metric_id,
       year: String(key.year),
-      quarter: String(key.quarter),
+      period: key.period_code, // SEG-PERIOD (was quarter + month)
       dimension: key.dimension_name,
     });
     const res = await apiClient.get(`/kpi/segmentation/split?${p.toString()}`);
@@ -924,9 +925,15 @@ export interface KpiSegmentationFilters {
   metric_id?: string;
   year?: number;
   quarter?: number;
+  month?: number; // SEG-MONTH: 0 = whole-quarter splits only
+  period?: string; // SEG-PERIOD: one period code
+  period_type?: string; // SEG-PERIOD: month / quarter / half / year
   dimension?: string;
   department_id?: string;
   zone?: string;
+  // SEG-CHART: paging of the grouped list (default page 1, 20 splits).
+  page?: number;
+  limit?: number;
 }
 
 function segmentationParams(params?: KpiSegmentationFilters): string {
@@ -1170,6 +1177,7 @@ export const kpiDashboardApi = {
     year?: number;
     quarter?: number;
     month?: number;
+    segment_level?: string; // SEG-PERIOD
     objective_id?: string;
     criteria_id?: string;
     sub_criteria_id?: string;
@@ -1181,6 +1189,9 @@ export const kpiDashboardApi = {
     if (params?.metric_id) searchParams.append("metric_id", params.metric_id);
     if (params?.quarter) searchParams.append("quarter", String(params.quarter));
     if (params?.month) searchParams.append("month", String(params.month));
+    // SEG-PERIOD: period level of the segmentation summary
+    if (params?.segment_level)
+      searchParams.append("segment_level", params.segment_level);
     if (params?.objective_id)
       searchParams.append("objective_id", params.objective_id);
     if (params?.criteria_id)

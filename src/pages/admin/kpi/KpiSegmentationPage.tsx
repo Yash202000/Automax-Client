@@ -9,6 +9,8 @@ import {
   AlertCircle,
   AlertTriangle,
   Layers,
+  ChevronLeft, // SEG-CHART
+  ChevronRight, // SEG-CHART
 } from "lucide-react";
 import {
   useKpiSegmentGroups,
@@ -23,6 +25,15 @@ import { KpiSegmentChart } from "./KpiSegmentChart";
 import { KpiSegmentSplitDialog } from "./KpiSegmentSplitDialog";
 // PARTIAL-QUARTER
 import { KpiSegmentPartialBadge } from "./KpiSegmentPartialBadge";
+// SEG-MONTH
+// SEG-PERIOD (was monthName, quarterMonths, segmentPeriodLabel from ./kpiSegmentMonth)
+import {
+  SEG_PERIOD_TYPES,
+  periodCodesOf,
+  periodLabel,
+  periodName,
+  type SegPeriodType,
+} from "./kpiSegmentPeriod";
 
 // KPI Segmentation screen (Goal Management > KPI Management > Segmentation):
 // segments divide a metric's quarter Actual between departments or another
@@ -30,7 +41,7 @@ import { KpiSegmentPartialBadge } from "./KpiSegmentPartialBadge";
 // with the read-only Actual, its segments, then an allocated total row).
 
 const groupKey = (g: KpiSegmentGroup) =>
-  `${g.kpi_type}|${g.kpi_code}|${g.metric_id ?? "legacy"}|${g.year}|${g.quarter}|${g.dimension_name}`;
+  `${g.kpi_type}|${g.kpi_code}|${g.metric_id ?? "legacy"}|${g.year}|${g.period_code}|${g.dimension_name}`; // SEG-PERIOD: period_code
 
 export const KpiSegmentationPage: React.FC = () => {
   const { t, i18n } = useTranslation();
@@ -39,20 +50,44 @@ export const KpiSegmentationPage: React.FC = () => {
   const [search, setSearch] = useState("");
   const [dimensionFilter, setDimensionFilter] = useState("");
   const [yearFilter, setYearFilter] = useState("");
-  const [quarterFilter, setQuarterFilter] = useState("");
+  // SEG-PERIOD: period type + period filters (were Quarter + Month).
+  const [periodTypeFilter, setPeriodTypeFilter] = useState<SegPeriodType | "">(
+    "",
+  );
+  const [periodFilter, setPeriodFilter] = useState("");
+  // SEG-CHART: page of the grouped list and chart (20 splits a page).
+  const [page, setPage] = useState(1);
+  const PAGE_SIZE = 20;
 
   const params = useMemo(
     () => ({
       search: search.trim() || undefined,
       dimension: dimensionFilter || undefined,
       year: yearFilter ? Number(yearFilter) : undefined,
-      quarter: quarterFilter ? Number(quarterFilter) : undefined,
+      period_type: periodTypeFilter || undefined, // SEG-PERIOD
+      period: periodFilter || undefined, // SEG-PERIOD
     }),
-    [search, dimensionFilter, yearFilter, quarterFilter],
+    [search, dimensionFilter, yearFilter, periodTypeFilter, periodFilter], // SEG-PERIOD
   );
+  // SEG-CHART: back to page 1 whenever a filter changes.
+  const [pagedFor, setPagedFor] = useState(params);
+  if (pagedFor !== params) {
+    setPagedFor(params);
+    setPage(1);
+  }
 
-  const { data: groupsData, isLoading, error } = useKpiSegmentGroups(params);
-  const groups = groupsData ?? [];
+  const {
+    data: groupsData,
+    isLoading,
+    error,
+  } = useKpiSegmentGroups({
+    ...params,
+    page,
+    limit: PAGE_SIZE,
+  }); // SEG-CHART: paged (was useKpiSegmentGroups(params))
+  const groups = groupsData?.items ?? [];
+  const totalPages = groupsData?.totalPages ?? 1;
+  const totalItems = groupsData?.totalItems ?? 0;
   const { data: allCards } = useKpiCardDefinitions();
   const { data: dimensionsData } = useSegmentationDimensions();
   const dimensions = (dimensionsData ?? []) as {
@@ -67,6 +102,7 @@ export const KpiSegmentationPage: React.FC = () => {
     code: c.code,
     type: c.type,
     label: `${c.code} — ${isAr && c.name_ar ? c.name_ar : c.name_en}`,
+    frequency: c.reporting_frequency, // SEG-PERIOD
   }));
   const deleteSeg = useDeleteKpiSegmentation();
 
@@ -84,7 +120,7 @@ export const KpiSegmentationPage: React.FC = () => {
       kpi_type: g.kpi_type,
       metric_id: g.metric_id,
       year: g.year,
-      quarter: g.quarter,
+      period_code: g.period_code, // SEG-PERIOD
       dimension_name: g.dimension_name,
     });
     setDialogOpen(true);
@@ -178,18 +214,36 @@ export const KpiSegmentationPage: React.FC = () => {
           placeholder={t("kpi.segmentation.year")}
           className={`${filterCls} placeholder-slate-400 w-24`}
         />
+        {/* SEG-PERIOD: period type and period filters */}
         <select
-          value={quarterFilter}
-          onChange={(e) => setQuarterFilter(e.target.value)}
+          value={periodTypeFilter}
+          onChange={(e) => {
+            setPeriodTypeFilter(e.target.value as SegPeriodType | "");
+            setPeriodFilter("");
+          }}
           className={filterCls}
         >
-          <option value="">{t("kpi.segmentation.allQuarters")}</option>
-          {[1, 2, 3, 4].map((q) => (
-            <option key={q} value={q}>
-              Q{q}
+          <option value="">{t("kpi.segmentation.allPeriodTypes")}</option>
+          {SEG_PERIOD_TYPES.map((pt) => (
+            <option key={pt} value={pt}>
+              {t(`kpi.segmentation.periodTypes.${pt}`)}
             </option>
           ))}
         </select>
+        {periodTypeFilter && periodTypeFilter !== "year" && (
+          <select
+            value={periodFilter}
+            onChange={(e) => setPeriodFilter(e.target.value)}
+            className={filterCls}
+          >
+            <option value="">{t("kpi.segmentation.allPeriods")}</option>
+            {periodCodesOf(periodTypeFilter).map((c) => (
+              <option key={c} value={c}>
+                {periodName(c, i18n.language, t("kpi.segmentation.fullYear"))}
+              </option>
+            ))}
+          </select>
+        )}
       </div>
 
       {!isLoading && !error && groups.length > 0 && (
@@ -335,7 +389,14 @@ export const KpiSegmentationPage: React.FC = () => {
                           {s.kpi_code}
                         </td>
                         <td className="px-4 py-3 text-sm text-slate-700 dark:text-slate-300 whitespace-nowrap">
-                          Q{s.quarter} / {s.year}
+                          {/* SEG-MONTH: was Q{s.quarter} / {s.year} */}
+                          {
+                            periodLabel(
+                              s.period_code,
+                              s.year,
+                              i18n.language,
+                            ) /* SEG-PERIOD */
+                          }
                         </td>
                         <td className="px-4 py-3">
                           <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400">
@@ -437,6 +498,36 @@ export const KpiSegmentationPage: React.FC = () => {
                 );
               })}
             </table>
+          </div>
+        )}
+        {/* SEG-CHART: pager — the chart and the list show the same page */}
+        {!isLoading && !error && totalPages > 1 && (
+          <div className="flex items-center justify-between gap-3 px-4 py-3 border-t border-slate-200 dark:border-slate-700/60 text-sm text-slate-600 dark:text-slate-400">
+            <span>
+              {t("kpi.segmentation.pageOf", {
+                page,
+                total: totalPages,
+                count: totalItems,
+              })}
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                disabled={page <= 1}
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 disabled:opacity-40"
+              >
+                <ChevronLeft className="w-4 h-4 rtl:rotate-180" />
+                {t("common.previous")}
+              </button>
+              <button
+                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                disabled={page >= totalPages}
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 disabled:opacity-40"
+              >
+                {t("common.next")}
+                <ChevronRight className="w-4 h-4 rtl:rotate-180" />
+              </button>
+            </div>
           </div>
         )}
       </div>
