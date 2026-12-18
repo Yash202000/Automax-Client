@@ -9,6 +9,7 @@ import {
   allowedPeriodTypes,
   currentPeriod,
   periodCodesOf,
+  periodLabel, // SEG-REASON-PERIOD
   periodName,
   periodTypeOf,
   type SegPeriodType,
@@ -380,6 +381,9 @@ export const KpiSegmentSplitDialog: React.FC<Props> = ({
             {t(`kpi.segmentation.reason.${reason}`, {
               approved: split?.actual.approved_periods,
               required: split?.actual.required_periods,
+              // SEG-REASON-PERIOD: the chosen period, e.g. "Mar 2026" (the
+              // no_actual text said "this quarter" for every period type).
+              period: periodLabel(period, year, i18n.language),
             })}
           </div>
         )}

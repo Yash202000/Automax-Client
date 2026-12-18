@@ -5078,7 +5078,7 @@
       "reason": {
         "unsupported_frequency": "This metric's reporting frequency (custom / ad hoc) cannot be segmented",
         "incomplete_quarter": "Not available: {{approved}} of {{required}} periods are approved",
-        "no_actual": "No approved Actual for this quarter",
+        "no_actual": "No approved Actual for {{period}}",
         "negative_actual": "A negative Actual cannot be divided",
         "no_metric": "Select a metric to divide its Actual",
         "no_monthly_values": "This metric has no monthly values. Choose the whole quarter",
