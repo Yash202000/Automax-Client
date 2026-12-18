@@ -16,7 +16,11 @@ COPY . .
 ARG VITE_BASE_PATH=/BASEPATHPLACEHOLDER/
 ENV VITE_BASE_PATH=${VITE_BASE_PATH}
 
-# Build the application
+# Build the application. Production builds strip console.log/info/debug from
+# the bundle (see vite.config.ts); console.warn/error are always kept.
+# If console.log is required on staging, create a separate build for the
+# staging servers only (e.g. `npm run build -- --mode staging`). 
+# Never deploy that build to client servers.
 RUN npm run build
 
 # Production stage
