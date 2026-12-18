@@ -11,6 +11,7 @@ import {
   Layers,
   ChevronLeft, // SEG-CHART
   ChevronRight, // SEG-CHART
+  ChevronDown, // SEG-POPUP
 } from "lucide-react";
 import {
   useKpiSegmentGroups,
@@ -21,7 +22,9 @@ import {
 import { Button } from "../../../components/ui/Button";
 import type { KpiSegmentGroup, KpiSegmentSplitKey } from "../../../types/kpi";
 import { useConfirm } from "@/components/common/ConfirmProvider";
-import { KpiSegmentChart } from "./KpiSegmentChart";
+// SEG-POPUP: the graph opens per KPI in a popup (was the page-wide
+// KpiSegmentChart above the list).
+import { KpiSegmentGraphModal } from "./KpiSegmentGraphModal";
 import { KpiSegmentSplitDialog } from "./KpiSegmentSplitDialog";
 // PARTIAL-QUARTER
 import { KpiSegmentPartialBadge } from "./KpiSegmentPartialBadge";
@@ -37,8 +40,12 @@ import {
 
 // KPI Segmentation screen (Goal Management > KPI Management > Segmentation):
 // segments divide a metric's quarter Actual between departments or another
-// dimension. Stacked column graph above, grouped list below (KPI/metric row
-// with the read-only Actual, its segments, then an allocated total row).
+// dimension. Grouped list (KPI/metric row with the read-only Actual, its
+// segments, then an allocated total row).
+// SEG-POPUP (2026-12-18): each KPI row opens/closes on its own (arrow; closed
+// rows show only "N segments"), Expand all / Collapse all above the list, and
+// the KPI code opens that split's stacked column graph in a popup. Rows start
+// closed. The graph no longer shows above the list.
 
 const groupKey = (g: KpiSegmentGroup) =>
   `${g.kpi_type}|${g.kpi_code}|${g.metric_id ?? "legacy"}|${g.year}|${g.period_code}|${g.dimension_name}`; // SEG-PERIOD: period_code
@@ -105,6 +112,20 @@ export const KpiSegmentationPage: React.FC = () => {
     frequency: c.reporting_frequency, // SEG-PERIOD
   }));
   const deleteSeg = useDeleteKpiSegmentation();
+
+  // SEG-POPUP: open KPI rows (by groupKey) and the split shown in the popup.
+  const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
+  const [graphGroup, setGraphGroup] = useState<KpiSegmentGroup | null>(null);
+  const toggleRow = (key: string) =>
+    setExpanded((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  const expandAll = () =>
+    setExpanded((prev) => new Set([...prev, ...groups.map(groupKey)]));
+  const collapseAll = () => setExpanded(new Set());
 
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editKey, setEditKey] = useState<KpiSegmentSplitKey | undefined>();
@@ -246,8 +267,21 @@ export const KpiSegmentationPage: React.FC = () => {
         )}
       </div>
 
+      {/* SEG-POPUP: hint + Expand all / Collapse all (was the chart) */}
       {!isLoading && !error && groups.length > 0 && (
-        <KpiSegmentChart groups={groups} />
+        <div className="flex items-center justify-between gap-3 flex-wrap">
+          <p className="text-sm text-slate-500 dark:text-slate-400">
+            {t("kpi.segmentation.graphHint")}
+          </p>
+          <div className="flex items-center gap-2">
+            <Button variant="outline" size="sm" onClick={expandAll}>
+              {t("kpi.segmentation.expandAll")}
+            </Button>
+            <Button variant="outline" size="sm" onClick={collapseAll}>
+              {t("kpi.segmentation.collapseAll")}
+            </Button>
+          </div>
+        </div>
       )}
 
       <div className="rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 overflow-hidden">
@@ -297,15 +331,48 @@ export const KpiSegmentationPage: React.FC = () => {
                 const reason = !g.actual.available
                   ? g.actual.reason
                   : undefined;
+                const key = groupKey(g); // SEG-POPUP
+                const isOpen = expanded.has(key);
                 return (
                   <tbody
-                    key={groupKey(g)}
+                    key={key}
                     className="border-b-4 border-slate-100 dark:border-slate-900/40"
                   >
                     {/* KPI / metric row — the Actual is read-only */}
                     <tr className="bg-slate-50/70 dark:bg-slate-900/30">
-                      <td className="px-4 py-3 text-sm font-mono font-semibold text-slate-900 dark:text-white whitespace-nowrap">
-                        {g.kpi_code}
+                      {/* SEG-POPUP: arrow opens/closes the row; the code opens the graph */}
+                      <td className="px-4 py-3 text-sm whitespace-nowrap">
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => toggleRow(key)}
+                            aria-expanded={isOpen}
+                            aria-label={t(
+                              isOpen
+                                ? "kpi.segmentation.collapseRow"
+                                : "kpi.segmentation.expandRow",
+                            )}
+                            title={t(
+                              isOpen
+                                ? "kpi.segmentation.collapseRow"
+                                : "kpi.segmentation.expandRow",
+                            )}
+                            className="p-1 rounded-md border border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700"
+                          >
+                            {isOpen ? (
+                              <ChevronDown className="w-4 h-4" />
+                            ) : (
+                              <ChevronRight className="w-4 h-4 rtl:rotate-180" />
+                            )}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setGraphGroup(g)}
+                            className="font-mono font-semibold text-blue-600 dark:text-blue-400 underline underline-offset-2 hover:text-blue-700 dark:hover:text-blue-300"
+                          >
+                            {g.kpi_code}
+                          </button>
+                        </div>
                       </td>
                       <td
                         colSpan={4}
@@ -339,7 +406,11 @@ export const KpiSegmentationPage: React.FC = () => {
                         )}
                       </td>
                       <td className="px-4 py-3 text-xs text-slate-500">
-                        {t("kpi.segmentation.kpiActualReadOnly")}
+                        {isOpen
+                          ? t("kpi.segmentation.kpiActualReadOnly")
+                          : t("kpi.segmentation.segmentCount", {
+                              count: g.segments.length,
+                            })}
                       </td>
                       <td className="px-4 py-3 ltr:text-right rtl:text-left">
                         {!g.legacy && (
@@ -353,7 +424,7 @@ export const KpiSegmentationPage: React.FC = () => {
                       </td>
                     </tr>
 
-                    {(g.status === "over" || reason || g.legacy) && (
+                    {isOpen && (g.status === "over" || reason || g.legacy) && (
                       <tr>
                         <td colSpan={8} className="px-4 py-2">
                           <div
@@ -380,120 +451,123 @@ export const KpiSegmentationPage: React.FC = () => {
                       </tr>
                     )}
 
-                    {g.segments.map((s) => (
-                      <tr
-                        key={s.id}
-                        className="border-t border-slate-100 dark:border-slate-700/30 hover:bg-slate-50 dark:hover:bg-slate-800/50"
-                      >
-                        <td className="px-4 py-3 text-xs font-mono text-slate-500 whitespace-nowrap">
-                          {s.kpi_code}
-                        </td>
-                        <td className="px-4 py-3 text-sm text-slate-700 dark:text-slate-300 whitespace-nowrap">
-                          {/* SEG-MONTH: was Q{s.quarter} / {s.year} */}
-                          {
-                            periodLabel(
-                              s.period_code,
-                              s.year,
-                              i18n.language,
-                            ) /* SEG-PERIOD */
-                          }
-                        </td>
-                        <td className="px-4 py-3">
-                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400">
-                            {dimensionLabel(s.dimension_name)}
-                          </span>
-                        </td>
-                        <td className="px-4 py-3 text-sm text-slate-700 dark:text-slate-300">
-                          {s.segment_name}
-                        </td>
-                        <td className="px-4 py-3 text-sm text-slate-500 dark:text-slate-400">
-                          {s.zone || s.department?.name || "-"}
-                        </td>
-                        <td className="px-4 py-3 text-sm tabular-nums ltr:text-right rtl:text-left text-slate-700 dark:text-slate-300">
-                          {fmt(s.actual, p)}
-                        </td>
-                        <td className="px-4 py-3">
-                          {s.share_pct !== null ? (
-                            <div className="flex items-center gap-2 min-w-[140px]">
-                              <div className="flex-1 h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
-                                <div
-                                  className="h-full bg-blue-500"
-                                  style={{
-                                    width: `${Math.min(100, s.share_pct)}%`,
-                                  }}
-                                />
+                    {isOpen &&
+                      g.segments.map((s) => (
+                        <tr
+                          key={s.id}
+                          className="border-t border-slate-100 dark:border-slate-700/30 hover:bg-slate-50 dark:hover:bg-slate-800/50"
+                        >
+                          <td className="px-4 py-3 text-xs font-mono text-slate-500 whitespace-nowrap">
+                            {s.kpi_code}
+                          </td>
+                          <td className="px-4 py-3 text-sm text-slate-700 dark:text-slate-300 whitespace-nowrap">
+                            {/* SEG-MONTH: was Q{s.quarter} / {s.year} */}
+                            {
+                              periodLabel(
+                                s.period_code,
+                                s.year,
+                                i18n.language,
+                              ) /* SEG-PERIOD */
+                            }
+                          </td>
+                          <td className="px-4 py-3">
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400">
+                              {dimensionLabel(s.dimension_name)}
+                            </span>
+                          </td>
+                          <td className="px-4 py-3 text-sm text-slate-700 dark:text-slate-300">
+                            {s.segment_name}
+                          </td>
+                          <td className="px-4 py-3 text-sm text-slate-500 dark:text-slate-400">
+                            {s.zone || s.department?.name || "-"}
+                          </td>
+                          <td className="px-4 py-3 text-sm tabular-nums ltr:text-right rtl:text-left text-slate-700 dark:text-slate-300">
+                            {fmt(s.actual, p)}
+                          </td>
+                          <td className="px-4 py-3">
+                            {s.share_pct !== null ? (
+                              <div className="flex items-center gap-2 min-w-[140px]">
+                                <div className="flex-1 h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                                  <div
+                                    className="h-full bg-blue-500"
+                                    style={{
+                                      width: `${Math.min(100, s.share_pct)}%`,
+                                    }}
+                                  />
+                                </div>
+                                <span className="text-xs tabular-nums text-slate-600 dark:text-slate-400 w-12 ltr:text-right rtl:text-left">
+                                  {s.share_pct.toFixed(1)}%
+                                </span>
                               </div>
-                              <span className="text-xs tabular-nums text-slate-600 dark:text-slate-400 w-12 ltr:text-right rtl:text-left">
-                                {s.share_pct.toFixed(1)}%
-                              </span>
-                            </div>
-                          ) : (
-                            <span className="text-xs text-slate-400">—</span>
-                          )}
-                        </td>
-                        <td className="px-4 py-3">
-                          <div className="flex items-center justify-end gap-1">
-                            {!g.legacy && (
-                              <button
-                                onClick={() => openEdit(g)}
-                                className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700"
-                                title={t("common.edit")}
-                                aria-label={t("common.edit")}
-                              >
-                                <Pencil className="w-4 h-4" />
-                              </button>
+                            ) : (
+                              <span className="text-xs text-slate-400">—</span>
                             )}
-                            <button
-                              onClick={() => handleDelete(s.id)}
-                              className="p-1.5 rounded-lg text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20"
-                              title={t("common.delete")}
-                              aria-label={t("common.delete")}
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
+                          </td>
+                          <td className="px-4 py-3">
+                            <div className="flex items-center justify-end gap-1">
+                              {!g.legacy && (
+                                <button
+                                  onClick={() => openEdit(g)}
+                                  className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700"
+                                  title={t("common.edit")}
+                                  aria-label={t("common.edit")}
+                                >
+                                  <Pencil className="w-4 h-4" />
+                                </button>
+                              )}
+                              <button
+                                onClick={() => handleDelete(s.id)}
+                                className="p-1.5 rounded-lg text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20"
+                                title={t("common.delete")}
+                                aria-label={t("common.delete")}
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
 
                     {/* Allocated / Unallocated total row */}
-                    <tr className="border-t border-slate-200 dark:border-slate-700 bg-slate-50/40 dark:bg-slate-900/20">
-                      <td
-                        colSpan={5}
-                        className="px-4 py-2 text-sm font-semibold text-slate-700 dark:text-slate-300"
-                      >
-                        {t("kpi.segmentation.allocatedRow")}
-                      </td>
-                      <td className="px-4 py-2 text-sm tabular-nums ltr:text-right rtl:text-left font-semibold text-slate-900 dark:text-white">
-                        {fmt(g.allocated, p)}
-                      </td>
-                      <td colSpan={2} className="px-4 py-2 text-xs">
-                        {actual !== null &&
-                        actual > 0 &&
-                        g.remaining !== null ? (
-                          <span
-                            className={
-                              g.status === "over"
-                                ? "text-red-600 dark:text-red-400 font-medium"
-                                : g.status === "full"
-                                  ? "text-green-600 dark:text-green-400 font-medium"
-                                  : "text-slate-600 dark:text-slate-400"
-                            }
-                          >
-                            {g.status === "over"
-                              ? t("kpi.segmentation.statusOver", {
-                                  value: fmt(-g.remaining, p),
-                                })
-                              : t("kpi.segmentation.allocatedSummary", {
-                                  pct: ((g.allocated / actual) * 100).toFixed(
-                                    1,
-                                  ),
-                                  value: fmt(g.remaining, p),
-                                })}
-                          </span>
-                        ) : null}
-                      </td>
-                    </tr>
+                    {isOpen && (
+                      <tr className="border-t border-slate-200 dark:border-slate-700 bg-slate-50/40 dark:bg-slate-900/20">
+                        <td
+                          colSpan={5}
+                          className="px-4 py-2 text-sm font-semibold text-slate-700 dark:text-slate-300"
+                        >
+                          {t("kpi.segmentation.allocatedRow")}
+                        </td>
+                        <td className="px-4 py-2 text-sm tabular-nums ltr:text-right rtl:text-left font-semibold text-slate-900 dark:text-white">
+                          {fmt(g.allocated, p)}
+                        </td>
+                        <td colSpan={2} className="px-4 py-2 text-xs">
+                          {actual !== null &&
+                          actual > 0 &&
+                          g.remaining !== null ? (
+                            <span
+                              className={
+                                g.status === "over"
+                                  ? "text-red-600 dark:text-red-400 font-medium"
+                                  : g.status === "full"
+                                    ? "text-green-600 dark:text-green-400 font-medium"
+                                    : "text-slate-600 dark:text-slate-400"
+                              }
+                            >
+                              {g.status === "over"
+                                ? t("kpi.segmentation.statusOver", {
+                                    value: fmt(-g.remaining, p),
+                                  })
+                                : t("kpi.segmentation.allocatedSummary", {
+                                    pct: ((g.allocated / actual) * 100).toFixed(
+                                      1,
+                                    ),
+                                    value: fmt(g.remaining, p),
+                                  })}
+                            </span>
+                          ) : null}
+                        </td>
+                      </tr>
+                    )}
                   </tbody>
                 );
               })}
@@ -531,6 +605,12 @@ export const KpiSegmentationPage: React.FC = () => {
           </div>
         )}
       </div>
+
+      {/* SEG-POPUP: closing it leaves the rows' open/closed state as is */}
+      <KpiSegmentGraphModal
+        group={graphGroup}
+        onClose={() => setGraphGroup(null)}
+      />
 
       <KpiSegmentSplitDialog
         isOpen={dialogOpen}
