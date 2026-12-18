@@ -4753,6 +4753,7 @@
       "fieldBaseline": "القيمة الأساسية",
       "fieldUnitOfMeasure": "وحدة القياس",
       "fieldFrequency": "وتيرة التقرير",
+      "frequencyLockedHint": "ثابتة بعد الاعتماد: تعتمد المقاييس والمستهدفات على وتيرة التقرير هذه.",
       "fieldPolarity": "الاتجاه",
       "fieldTargetRequirement": "متطلب المستهدف",
       "targetMandatory": "إلزامي",

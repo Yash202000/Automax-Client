@@ -4754,6 +4754,7 @@
       "fieldBaseline": "Baseline",
       "fieldUnitOfMeasure": "Unit of Measure",
       "fieldFrequency": "Reporting Frequency",
+      "frequencyLockedHint": "Fixed after approval: metrics and targets depend on this frequency.",
       "fieldPolarity": "Polarity",
       "fieldTargetRequirement": "Target Requirement",
       "targetMandatory": "Mandatory",
