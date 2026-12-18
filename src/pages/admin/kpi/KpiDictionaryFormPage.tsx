@@ -20,6 +20,7 @@ import { MultiSelect } from "../../../components/ui/MultiSelect";
 import { DocumentaFolderPicker } from "../../../components/kpi/DocumentaFolderPicker";
 import { KpiTaxonomyFields } from "../../../components/kpi/KpiTaxonomyFields";
 import type { StrategicKPIRequest, KPIOwnerType } from "../../../types/kpi";
+import { isKpiFrequencyLocked } from "../../../types/kpi";
 import { KpiNoAccess } from "../../../components/kpi/KpiNoAccess";
 import { isKpiAccessDenied } from "../../../utils/kpiAccess";
 
@@ -122,6 +123,10 @@ export const KpiDictionaryFormPage: React.FC = () => {
       data_source: kpi.data_source ?? "",
     });
   }, [existingData]);
+
+  // Approved (or later) KPIs keep their frequency; the backend refuses a change.
+  const frequencyLocked =
+    isEdit && isKpiFrequencyLocked(existingData?.data?.activation_status);
 
   const handleChange =
     (field: string) =>
@@ -417,6 +422,12 @@ export const KpiDictionaryFormPage: React.FC = () => {
             <Select
               label={`${t("kpi.dictionary.fieldFrequency")} *`}
               value={form.reporting_frequency}
+              disabled={frequencyLocked}
+              hint={
+                frequencyLocked
+                  ? t("kpi.dictionary.frequencyLockedHint")
+                  : undefined
+              }
               onChange={(v) =>
                 setForm((prev) => ({
                   ...prev,
