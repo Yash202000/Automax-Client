@@ -52,10 +52,18 @@ const isOpen = (row: ShiftAssignment) =>
 /**
  * People already on this shift on this date, on any other unit.
  * A different shift, or the same shift on another date, leaves them free.
- * Every driver and partner on that unit is included, not only the first of each.
+ *
+ * Booked status is derived from the DUTY rows themselves (user_id /
+ * partner_user_id), NOT from the resource's current `driver_user_ids` /
+ * `partner_user_ids`. The resource crew is "who is on the unit right now",
+ * which can drift after a duty was created — a driver added to the unit
+ * yesterday must not be flagged as booked for an older duty they were never
+ * actually on.
+ *
+ * The `resources` arg is kept for API compatibility but intentionally unused.
  */
 export const bookedCrew = (
-  resources: Resource[],
+  _resources: Resource[],
   assignments: ShiftAssignment[],
   shiftId: string,
   day: Date | undefined,
@@ -63,26 +71,16 @@ export const bookedCrew = (
 ): Set<string> => {
   const booked = new Set<string>();
   if (!shiftId || !day) return booked;
-  const byId = new Map(resources.map((resource) => [resource.id, resource]));
+  // Duty `user_id` / `partner_user_id` may come back as either a single id or
+  // an array of ids depending on backend quirks; flatten before adding.
+  const asList = (v: string | string[] | null | undefined): string[] =>
+    Array.isArray(v) ? v : v ? [v] : [];
   for (const duty of assignments) {
     if (!isOpen(duty) || duty.shift_id !== shiftId) continue;
     if (exceptResourceId && duty.resource_id === exceptResourceId) continue;
     if (!duty.start_at || !sameLocalDay(duty.start_at, day)) continue;
-    const resource = byId.get(duty.resource_id);
-    // Resource `driver_user_id` / `partner_user_id` may come back as either a
-    // single id (legacy) or an array (current backend quirk), so flatten both
-    // shapes before adding to the set.
-    const asList = (v: string | string[] | null | undefined): string[] =>
-      Array.isArray(v) ? v : v ? [v] : [];
-    const ids: string[] = [
-      ...(resource?.driver_user_ids ?? []),
-      ...(resource?.partner_user_ids ?? []),
-      ...asList(resource?.driver_user_id),
-      ...asList(resource?.partner_user_id),
-      ...asList(duty.user_id),
-      ...asList(duty.partner_user_id),
-    ];
-    ids.forEach((userId) => booked.add(userId));
+    for (const id of asList(duty.user_id)) booked.add(id);
+    for (const id of asList(duty.partner_user_id)) booked.add(id);
   }
   return booked;
 };

@@ -238,19 +238,18 @@ const isOpenStatus = (row: ShiftAssignment) =>
   row.status === "active" || row.status === "scheduled";
 
 /**
- * The assignment the UI should EDIT on save: must match this (unit, shift,
- * day) exactly. Returning `undefined` means "no matching duty — create a new
- * one or do nothing". This is deliberately strict so that clearing the shift
- * field, or scheduling a different day, cannot clobber an unrelated duty.
+ * Every open assignment for this (unit, shift, day). Used to reconcile the
+ * multi-driver form against existing rows on save. Returns [] when shift or
+ * day isn't set so that clearing those fields cannot clobber unrelated duties.
  */
-const assignmentForSave = (
+const assignmentsForSave = (
   rows: ShiftAssignment[],
   resourceId: string,
   shiftId: string,
   day: Date | undefined,
-): ShiftAssignment | undefined => {
-  if (!shiftId || !day) return undefined;
-  return rows.find(
+): ShiftAssignment[] => {
+  if (!shiftId || !day) return [];
+  return rows.filter(
     (row) =>
       row.resource_id === resourceId &&
       row.shift_id === shiftId &&
@@ -410,7 +409,15 @@ const UnitFormInner: React.FC<{ id?: string; existing?: Resource }> = ({
     [units, assignments, form.shift_id, form.shift_date, id],
   );
 
+  // Only prune pre-selected crew AFTER the user has actually interacted with
+  // the Shift or Date field this session. On initial edit-page load, the
+  // existing values on the resource should stay visible even if somebody else
+  // happens to also be assigned to the same shift+day — otherwise the form
+  // would silently clear the user's own saved data within a second of landing
+  // on the page.
+  const shiftOrDateTouched = !!touched.shift_id || !!touched.shift_date;
   useEffect(() => {
+    if (!shiftOrDateTouched) return;
     setForm((current) => {
       const driver_user_ids = current.driver_user_ids.filter(
         (userId) => !booked.has(userId),
@@ -435,7 +442,7 @@ const UnitFormInner: React.FC<{ id?: string; existing?: Resource }> = ({
       );
       return { ...current, driver_user_ids, partner_user_ids };
     });
-  }, [booked, t]);
+  }, [booked, shiftOrDateTouched, t]);
   // Checked on every keystroke, not only on save
   const badFormat = (k: UnitRuleField) =>
     breaksUnitRule(k, form[k], existing?.[k]);
@@ -491,7 +498,13 @@ const UnitFormInner: React.FC<{ id?: string; existing?: Resource }> = ({
       partner_user_id: form.partner_user_ids,
       driver_user_ids: form.driver_user_ids,
       partner_user_ids: form.partner_user_ids,
-      shift_id: form.shift_id || null,
+      // Backend rejects `shift_id` set when `driver_user_id` is empty
+      // ("driver_user_id required when shift_id is set"). Null out `shift_id`
+      // in the payload so the resource PUT goes through; `form.shift_id`
+      // stays set in local state so `syncAssignment` can still identify the
+      // (resource, shift, day) scope and delete any open duty rows.
+      shift_id:
+        form.driver_user_ids.length === 0 ? null : form.shift_id || null,
       active_till_date:
         form.is_active && form.active_till_date
           ? format(form.active_till_date, "yyyy-MM-dd")
@@ -503,36 +516,95 @@ const UnitFormInner: React.FC<{ id?: string; existing?: Resource }> = ({
   };
 
   const syncAssignment = async (resourceId: string) => {
-    const driverId = form.driver_user_ids[0];
+    const drivers = form.driver_user_ids;
     const shift = shifts.find((row) => row.id === form.shift_id);
 
-    // Nothing to write: no driver / no shift / no date. Don't touch anything —
-    // deliberately avoids the "clearing shift wipes unrelated duty" hazard.
-    if (!driverId || !form.shift_id || !form.shift_date || !shift) return;
+    // Without a (shift, day) scope we can't safely touch anything — the
+    // earlier "clearing shift must not wipe an unrelated duty" guarantee.
+    // Note: `drivers.length === 0` is INTENTIONALLY not an early-exit so
+    // that "cleared all drivers + kept shift/date" still deletes the open
+    // duty rows for this (resource, shift, day).
+    if (!form.shift_id || !form.shift_date || !shift) return;
 
-    const rows = await shiftAssignmentApi.list();
-    const current = assignmentForSave(
-      rows,
-      resourceId,
-      form.shift_id,
-      form.shift_date,
-    );
+    // Warn once if there are more partners than drivers — extras get dropped.
+    if (form.partner_user_ids.length > drivers.length) {
+      toast.warning(
+        t(
+          "unitManagement.partnersTrimmed",
+          "Some partners weren't paired because there are fewer drivers",
+        ),
+      );
+    }
+
     const window = dutyBounds(
       form.shift_date,
       shift.start_time,
       shift.end_time,
     );
-    const body = {
+    // Desired rows: one per driver, pairing driver[i] with partner[i].
+    // Empty `drivers` is fine — the reconciler below will just delete every
+    // existing row in the matching (resource, shift, day) scope.
+    const desired = drivers.map((driverId, i) => ({
+      driver_user_id: driverId,
+      partner_user_id: form.partner_user_ids[i] ?? null,
+    }));
+
+    // `user_id` can come back as a single id or an array of ids depending on
+    // backend quirks; normalise to a single id for matching.
+    const firstUserId = (
+      v: string | string[] | null | undefined,
+    ): string | null =>
+      Array.isArray(v) ? (v[0] ?? null) : typeof v === "string" ? v : null;
+
+    const rows = await shiftAssignmentApi.list();
+    const existing = assignmentsForSave(
+      rows,
+      resourceId,
+      form.shift_id,
+      form.shift_date,
+    );
+
+    // Nothing to do: no desired rows and no existing rows.
+    if (desired.length === 0 && existing.length === 0) return;
+
+    // Match existing rows to desired entries by driver id. Any existing row
+    // whose driver is still desired gets UPDATED (so the partner/time window
+    // can be refreshed). Any existing row whose driver is no longer desired
+    // gets DELETED. Any desired driver with no existing row is CREATED.
+    const existingByDriver = new Map<string, ShiftAssignment>();
+    for (const row of existing) {
+      const did = firstUserId(row.user_id);
+      if (did && !existingByDriver.has(did)) existingByDriver.set(did, row);
+    }
+
+    const bodyFor = (d: (typeof desired)[number]) => ({
       resource_id: resourceId,
-      user_id: driverId,
-      partner_user_id: form.partner_user_ids[0] || null,
+      user_id: d.driver_user_id,
+      partner_user_id: d.partner_user_id,
       shift_id: form.shift_id,
       start_at: window.start_at,
       end_at: window.end_at,
       status: "active" as const,
-    };
-    if (current) await shiftAssignmentApi.update(current.id, body);
-    else await shiftAssignmentApi.create(body);
+    });
+
+    const ops: Promise<unknown>[] = [];
+    const desiredDrivers = new Set(desired.map((d) => d.driver_user_id));
+
+    // Updates + creates
+    for (const d of desired) {
+      const match = existingByDriver.get(d.driver_user_id);
+      if (match) ops.push(shiftAssignmentApi.update(match.id, bodyFor(d)));
+      else ops.push(shiftAssignmentApi.create(bodyFor(d)));
+    }
+    // Deletes for drivers removed from the form
+    for (const row of existing) {
+      const did = firstUserId(row.user_id);
+      if (did && !desiredDrivers.has(did)) {
+        ops.push(shiftAssignmentApi.remove(row.id));
+      }
+    }
+
+    await Promise.all(ops);
   };
 
   const saveMutation = useMutation({
