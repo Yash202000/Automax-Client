@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -19,10 +19,13 @@ import {
   unitTypeApi,
   servicePointApi,
   resourceApi,
+  shiftApi,
+  shiftAssignmentApi,
   RESOURCE_STATUSES,
   type Resource,
   type ResourceInput,
   type ResourceStatus,
+  type ShiftAssignment,
 } from "../../api/dispatcher";
 import {
   Button,
@@ -31,6 +34,7 @@ import {
   Textarea,
   TreeSelect,
   MultiTreeSelect,
+  MultiSelect,
   type TreeNode,
 } from "../../components/ui";
 import { DatePicker } from "../../components/ui/Datepicker";
@@ -38,6 +42,7 @@ import { userApi, locationApi, classificationApi } from "../../api/admin";
 import type { TreeSelectNode } from "../../utils/treeUtils";
 import type { User } from "../../types";
 import { parseApiError } from "./apiError";
+import { bookedCrew, dutyBounds } from "./shiftCrew";
 import {
   UNIT_FIELD_RULES,
   breaksUnitRule,
@@ -60,8 +65,10 @@ type Form = {
   description: string;
   location_id: string;
   classification_ids: string[];
-  driver_user_id: string;
-  partner_user_id: string;
+  driver_user_ids: string[];
+  shift_id: string;
+  shift_date?: Date;
+  partner_user_ids: string[];
   gprs: string;
   sms: string;
   sms_vip: string;
@@ -84,8 +91,10 @@ const emptyForm: Form = {
   description: "",
   location_id: "",
   classification_ids: [],
-  driver_user_id: "",
-  partner_user_id: "",
+  driver_user_ids: [],
+  shift_id: "",
+  shift_date: undefined,
+  partner_user_ids: [],
   gprs: "",
   sms: "",
   sms_vip: "",
@@ -119,6 +128,20 @@ const nameIndex = (nodes: TreeNode[], out = new Map<string, string>()) => {
   return out;
 };
 
+/**
+ * Prefers the plural field (array of ids). Falls back to the singular field
+ * which the backend may return as either a single id or an array.
+ */
+const toIdArray = (
+  plural: string[] | null | undefined,
+  singular: string | string[] | null | undefined,
+): string[] => {
+  if (plural && plural.length > 0) return plural;
+  if (Array.isArray(singular)) return singular;
+  if (typeof singular === "string" && singular) return [singular];
+  return [];
+};
+
 const toForm = (existing: Resource): Form => ({
   ...emptyForm,
   name: existing.name,
@@ -138,8 +161,12 @@ const toForm = (existing: Resource): Form => ({
   description: existing.description ?? "",
   location_id: existing.location_id ?? "",
   classification_ids: existing.classification_ids ?? [],
-  driver_user_id: existing.driver_user_id ?? "",
-  partner_user_id: existing.partner_user_id ?? "",
+  driver_user_ids: toIdArray(existing.driver_user_ids, existing.driver_user_id),
+  shift_id: existing.shift_id ?? "",
+  partner_user_ids: toIdArray(
+    existing.partner_user_ids,
+    existing.partner_user_id,
+  ),
   gprs: existing.gprs ?? "",
   sms: existing.sms ?? "",
   sms_vip: existing.sms_vip ?? "",
@@ -205,6 +232,26 @@ const SubGroup: React.FC<{
 
 const blankToNull = (v: string) => (v.trim() ? v.trim() : null);
 
+const clockLabel = (value: string) => value.slice(0, 5);
+
+/** The open duty row for this unit, preferring the shift currently chosen. */
+const openAssignment = (
+  rows: ShiftAssignment[],
+  resourceId: string,
+  shiftId: string,
+) => {
+  const open = rows.filter(
+    (row) =>
+      row.resource_id === resourceId &&
+      (row.status === "active" || row.status === "scheduled"),
+  );
+  return (
+    open.find((row) => row.shift_id === shiftId) ??
+    open.find((row) => row.status === "active") ??
+    open[0]
+  );
+};
+
 const UnitFormInner: React.FC<{ id?: string; existing?: Resource }> = ({
   id,
   existing,
@@ -217,6 +264,12 @@ const UnitFormInner: React.FC<{ id?: string; existing?: Resource }> = ({
     existing ? toForm(existing) : emptyForm,
   );
   const [submitted, setSubmitted] = useState(false);
+  // Fields the user has interacted with (typed into or blurred out of). Lets
+  // required-field errors fire as soon as a field is touched instead of only
+  // after submit. Format-rule errors (`ruleErr`) already fire on every keystroke.
+  const [touched, setTouched] = useState<Partial<Record<keyof Form, boolean>>>(
+    {},
+  );
   const [serverErrors, setServerErrors] = useState<Record<string, string[]>>(
     {},
   );
@@ -241,6 +294,42 @@ const UnitFormInner: React.FC<{ id?: string; existing?: Resource }> = ({
     queryKey: ["admin", "classifications", "tree"],
     queryFn: () => classificationApi.getTree(),
   });
+  const { data: shifts = [] } = useQuery({
+    queryKey: ["dispatcher", "shifts"],
+    queryFn: shiftApi.list,
+  });
+  const { data: assignments = [] } = useQuery({
+    queryKey: ["dispatcher", "shift-assignments"],
+    queryFn: shiftAssignmentApi.list,
+  });
+  const { data: units = [] } = useQuery({
+    queryKey: ["dispatcher", "resources", "all"],
+    queryFn: resourceApi.all,
+  });
+  const appliedAssignment = useRef(false);
+
+  useEffect(() => {
+    if (!isEdit || !id || appliedAssignment.current || assignments.length === 0)
+      return;
+    const row = openAssignment(assignments, id, "");
+    if (!row) return;
+    appliedAssignment.current = true;
+    setForm((current) => ({
+      ...current,
+      shift_id: current.shift_id || row.shift_id || "",
+      shift_date:
+        current.shift_date ??
+        (row.start_at ? new Date(row.start_at) : undefined),
+      driver_user_ids: current.driver_user_ids.length
+        ? current.driver_user_ids
+        : [row.user_id],
+      partner_user_ids: current.partner_user_ids.length
+        ? current.partner_user_ids
+        : row.partner_user_id
+          ? [row.partner_user_id]
+          : [],
+    }));
+  }, [assignments, id, isEdit]);
 
   const users: User[] = usersData?.data ?? [];
   const userOptions = users.map((u) => ({
@@ -256,18 +345,27 @@ const UnitFormInner: React.FC<{ id?: string; existing?: Resource }> = ({
     [classificationsData?.data],
   );
 
+  const markTouched = (k: keyof Form) =>
+    setTouched((tc) => (tc[k] ? tc : { ...tc, [k]: true }));
   const set =
     <K extends keyof Form>(k: K) =>
     (v: Form[K]) => {
       setForm((f) => ({ ...f, [k]: v }));
       setServerErrors((s) => ({ ...s, [k]: [] }));
+      markTouched(k);
     };
+  // Blur handler: mark the field touched even if the user tabs away empty.
+  const blur = (k: keyof Form) => () => markTouched(k);
   const text = (k: keyof Form) => (e: { target: { value: string } }) =>
     set(k)(e.target.value as never);
   const upperText =
     (k: "chassis_number" | "plate_number") =>
     (e: { target: { value: string } }) =>
       set(k)(e.target.value.toUpperCase());
+  // Digits-only: silently drop anything that isn't 0-9. Prevents a validation
+  // error flash when the user hits a letter — nothing happens instead.
+  const digitsText = (k: "unique_id") => (e: { target: { value: string } }) =>
+    set(k)(e.target.value.replace(/\D/g, ""));
 
   const missing = {
     name: !form.name.trim(),
@@ -278,17 +376,44 @@ const UnitFormInner: React.FC<{ id?: string; existing?: Resource }> = ({
     location_id: !form.location_id,
     classification_ids: form.classification_ids.length === 0,
   };
-  const partnerNeedsDriver = !!form.partner_user_id && !form.driver_user_id;
+  const partnerNeedsDriver =
+    form.partner_user_ids.length > 0 && form.driver_user_ids.length === 0;
+  const shiftDateMissing = !!form.shift_id && !form.shift_date;
+  const booked = useMemo(
+    () => bookedCrew(units, assignments, form.shift_id, form.shift_date, id),
+    [units, assignments, form.shift_id, form.shift_date, id],
+  );
+
+  useEffect(() => {
+    setForm((current) => {
+      const driver_user_ids = current.driver_user_ids.filter(
+        (userId) => !booked.has(userId),
+      );
+      const partner_user_ids = current.partner_user_ids.filter(
+        (userId) => !booked.has(userId),
+      );
+      if (
+        driver_user_ids.length === current.driver_user_ids.length &&
+        partner_user_ids.length === current.partner_user_ids.length
+      ) {
+        return current;
+      }
+      return { ...current, driver_user_ids, partner_user_ids };
+    });
+  }, [booked]);
   // Checked on every keystroke, not only on save
   const badFormat = (k: UnitRuleField) =>
     breaksUnitRule(k, form[k], existing?.[k]);
   const isValid =
     !Object.values(missing).some(Boolean) &&
     !(Object.keys(UNIT_FIELD_RULES) as UnitRuleField[]).some(badFormat) &&
-    !partnerNeedsDriver;
+    !partnerNeedsDriver &&
+    !shiftDateMissing;
   const required = t("common.required", "Required");
   const err = (k: keyof Form) =>
-    submitted && k in missing && missing[k as keyof typeof missing]
+    (submitted || touched[k]) &&
+    k in missing &&
+    missing[k as keyof typeof missing]
       ? required
       : serverErrors[k]?.[0] || undefined;
   const ruleErr = (k: UnitRuleField) =>
@@ -322,8 +447,16 @@ const UnitFormInner: React.FC<{ id?: string; existing?: Resource }> = ({
       sms: blankToNull(form.sms),
       sms_vip: blankToNull(form.sms_vip),
       sim: blankToNull(form.sim),
-      driver_user_id: form.driver_user_id || null,
-      partner_user_id: form.partner_user_id || null,
+      // Backend quirk: the validator reads the singular keys
+      // (`driver_user_id`, `partner_user_id`), but the OpenAPI spec and the
+      // example curl from the backend dev use the plural form. Send both,
+      // each carrying the array, so writes succeed whichever the server
+      // honours today.
+      driver_user_id: form.driver_user_ids,
+      partner_user_id: form.partner_user_ids,
+      driver_user_ids: form.driver_user_ids,
+      partner_user_ids: form.partner_user_ids,
+      shift_id: form.shift_id || null,
       active_till_date:
         form.is_active && form.active_till_date
           ? format(form.active_till_date, "yyyy-MM-dd")
@@ -334,11 +467,41 @@ const UnitFormInner: React.FC<{ id?: string; existing?: Resource }> = ({
     };
   };
 
+  const syncAssignment = async (resourceId: string) => {
+    const rows = await shiftAssignmentApi.list();
+    const current = openAssignment(rows, resourceId, form.shift_id);
+    const driverId = form.driver_user_ids[0];
+    const shift = shifts.find((row) => row.id === form.shift_id);
+    if (driverId && form.shift_id && form.shift_date && shift) {
+      const window = dutyBounds(
+        form.shift_date,
+        shift.start_time,
+        shift.end_time,
+      );
+      const body = {
+        resource_id: resourceId,
+        user_id: driverId,
+        partner_user_id: form.partner_user_ids[0] || null,
+        shift_id: form.shift_id,
+        start_at: window.start_at,
+        end_at: window.end_at,
+        status: "active" as const,
+      };
+      if (current) await shiftAssignmentApi.update(current.id, body);
+      else await shiftAssignmentApi.create(body);
+      return;
+    }
+    if (current) await shiftAssignmentApi.remove(current.id);
+  };
+
   const saveMutation = useMutation({
-    mutationFn: () =>
-      isEdit
-        ? resourceApi.update(id!, buildPayload())
-        : resourceApi.create(buildPayload()),
+    mutationFn: async () => {
+      const saved = isEdit
+        ? await resourceApi.update(id!, buildPayload())
+        : await resourceApi.create(buildPayload());
+      await syncAssignment(saved.id);
+      return saved;
+    },
     onSuccess: () => {
       toast.success(t("common.success", "Saved successfully"));
       queryClient.invalidateQueries({ queryKey: ["dispatcher"] });
@@ -401,6 +564,7 @@ const UnitFormInner: React.FC<{ id?: string; existing?: Resource }> = ({
           required
           value={form.name}
           onChange={text("name")}
+          onBlur={blur("name")}
           error={ruleErr("name")}
         />
         <Input
@@ -414,11 +578,10 @@ const UnitFormInner: React.FC<{ id?: string; existing?: Resource }> = ({
           label={t("unitManagement.uniqueId", "Unique ID")}
           required
           inputMode="numeric"
-          maxLength={5}
-          placeholder="12345"
           value={form.unique_id}
-          onChange={text("unique_id")}
-          error={ruleErr("unique_id")}
+          onChange={digitsText("unique_id")}
+          onBlur={blur("unique_id")}
+          error={err("unique_id")}
         />
         <Input
           label={t("unitManagement.chassisNumber", "Chassis Number")}
@@ -427,6 +590,7 @@ const UnitFormInner: React.FC<{ id?: string; existing?: Resource }> = ({
           placeholder="CHA-123"
           value={form.chassis_number}
           onChange={upperText("chassis_number")}
+          onBlur={blur("chassis_number")}
           error={ruleErr("chassis_number")}
         />
         <Input
@@ -436,6 +600,7 @@ const UnitFormInner: React.FC<{ id?: string; existing?: Resource }> = ({
           placeholder="ABC-1234"
           value={form.plate_number}
           onChange={upperText("plate_number")}
+          onBlur={blur("plate_number")}
           error={ruleErr("plate_number")}
         />
         <Select
@@ -443,6 +608,7 @@ const UnitFormInner: React.FC<{ id?: string; existing?: Resource }> = ({
           required
           value={form.resource_type_id}
           onChange={text("resource_type_id")}
+          onBlur={blur("resource_type_id")}
           placeholder={t("unitManagement.selectUnitType", "Select unit type")}
           options={unitTypes
             .filter(
@@ -557,24 +723,73 @@ const UnitFormInner: React.FC<{ id?: string; existing?: Resource }> = ({
         icon={UserRound}
         title={t("unitManagement.tabDriver", "Unit Driver Details")}
       >
+        <div>
+          <label className="block text-sm font-medium text-[hsl(var(--foreground))] mb-2">
+            {t("unitManagement.shiftDate", "Shift date")}
+            <span className="text-red-500 ms-1">*</span>
+          </label>
+          <DatePicker
+            value={form.shift_date}
+            onChange={(day) => set("shift_date")(day)}
+            placeholder={t("unitManagement.selectShiftDate", "Select date")}
+          />
+          {submitted && shiftDateMissing && (
+            <p className="mt-2 text-sm text-[hsl(var(--destructive))]">
+              {required}
+            </p>
+          )}
+        </div>
         <Select
-          label={t("unitManagement.driver", "Driver")}
-          value={form.driver_user_id}
-          onChange={text("driver_user_id")}
-          placeholder={t("unitManagement.selectDriver", "Select driver")}
-          options={userOptions}
-          error={err("driver_user_id")}
+          label={t("unitManagement.shift", "Shift")}
+          value={form.shift_id}
+          onChange={text("shift_id")}
+          placeholder={t("unitManagement.selectShift", "Select shift")}
+          options={shifts
+            .filter((shift) => shift.is_active || shift.id === form.shift_id)
+            .map((shift) => ({
+              value: shift.id,
+              label: shift.start_time
+                ? `${shift.name} (${clockLabel(shift.start_time)}–${clockLabel(shift.end_time)})`
+                : shift.name,
+            }))}
+          error={err("shift_id")}
         />
-        <Select
+        <MultiSelect
+          label={t("unitManagement.driver", "Driver")}
+          value={form.driver_user_ids}
+          onChange={(ids) => set("driver_user_ids")(ids)}
+          placeholder={t("unitManagement.selectDrivers", "Select drivers")}
+          searchable
+          options={userOptions
+            .filter((option) => !form.partner_user_ids.includes(option.value))
+            .map((option) => ({
+              ...option,
+              disabled: booked.has(option.value),
+              description: booked.has(option.value)
+                ? t("unitManagement.crewBooked", "Already on this shift")
+                : undefined,
+            }))}
+          error={err("driver_user_ids")}
+        />
+        <MultiSelect
           label={t("unitManagement.partner", "Partner")}
-          value={form.partner_user_id}
-          onChange={text("partner_user_id")}
-          placeholder={t("unitManagement.selectPartner", "Select partner")}
-          options={userOptions.filter((o) => o.value !== form.driver_user_id)}
+          value={form.partner_user_ids}
+          onChange={(ids) => set("partner_user_ids")(ids)}
+          placeholder={t("unitManagement.selectPartners", "Select partners")}
+          searchable
+          options={userOptions
+            .filter((option) => !form.driver_user_ids.includes(option.value))
+            .map((option) => ({
+              ...option,
+              disabled: booked.has(option.value),
+              description: booked.has(option.value)
+                ? t("unitManagement.crewBooked", "Already on this shift")
+                : undefined,
+            }))}
           error={
             submitted && partnerNeedsDriver
               ? t("unitManagement.driverRequired", "Select a driver first")
-              : err("partner_user_id")
+              : err("partner_user_ids")
           }
         />
       </Section>
