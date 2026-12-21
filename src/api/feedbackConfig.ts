@@ -17,7 +17,6 @@ export interface FeedbackAction {
   field_mappings?: string;
   /** Classification filter; empty = all classifications. */
   classification_ids?: string[];
-  is_async?: boolean;
   is_active?: boolean;
 }
 
@@ -27,6 +26,10 @@ export interface FeedbackSettings {
   auto_complaint_on_not_satisfied: boolean;
   automation_actions: FeedbackAction[];
   max_triggers: number;
+  /** Workflow state codes that allow a complaint; empty = all statuses. */
+  complaint_eligible_statuses: string[];
+  /** IVR incident-number attempts, 1-5. */
+  ivr_incident_attempts: number;
 }
 
 /** Row identity of a config in the generic configs API (needed for PUT /admin/configs/:id). */
@@ -42,6 +45,8 @@ const KEYS = [
   "auto_complaint_on_not_satisfied",
   "automation_actions",
   "max_triggers",
+  "complaint_eligible_statuses",
+  "ivr_incident_attempts",
 ] as const;
 const cfgGet = async (name: string) =>
   (await client.get<ApiResponse<ConfigRow>>(`/admin/configs/feedback/${name}`))
@@ -63,6 +68,13 @@ export const feedbackConfigApi = {
         ? (v.automation_actions as FeedbackAction[])
         : [],
       max_triggers: typeof v.max_triggers === "number" ? v.max_triggers : 3,
+      complaint_eligible_statuses: Array.isArray(v.complaint_eligible_statuses)
+        ? (v.complaint_eligible_statuses as string[])
+        : [],
+      ivr_incident_attempts:
+        typeof v.ivr_incident_attempts === "number"
+          ? v.ivr_incident_attempts
+          : 3,
     };
   },
   /** Writes only the settings that changed. */

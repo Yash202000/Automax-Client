@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import usePermissions from "@/hooks/usePermissions";
 import { integrationApi } from "@/api/integration";
-import { classificationApi } from "@/api/admin";
+import { classificationApi, workflowApi } from "@/api/admin";
 import { HierarchicalTreeSelect, type TreeNode } from "@/components/ui";
 import type { Classification } from "@/types";
 import {
@@ -313,14 +313,59 @@ function WhatsAppTrigger({
       </div>
       <div className="flex items-center gap-6">
         <label className="flex cursor-pointer items-center gap-2">
-          {sw(step.is_async ?? true, (v) => onChange({ is_async: v }))}
-          <span className="text-sm">Run async</span>
-        </label>
-        <label className="flex cursor-pointer items-center gap-2">
           {sw(step.is_active ?? true, (v) => onChange({ is_active: v }))}
           <span className="text-sm">Active</span>
         </label>
       </div>
+    </div>
+  );
+}
+
+/** Multi-select of incident statuses (workflow state codes) that allow a complaint. */
+function StatusPicker({
+  selected,
+  disabled,
+  onChange,
+}: {
+  selected: string[];
+  disabled: boolean;
+  onChange: (codes: string[]) => void;
+}) {
+  const { data = [] } = useQuery({
+    queryKey: ["admin", "incident-statuses"],
+    queryFn: async () => {
+      const wfs = (await workflowApi.list(true, "incident")).data ?? [];
+      const states = await Promise.all(
+        wfs.map(async (w) => (await workflowApi.listStates(w.id)).data ?? []),
+      );
+      const byCode = new Map<string, string>();
+      states.flat().forEach((s) => byCode.set(s.code, s.name));
+      return [...byCode].map(([code, name]) => ({ code, name }));
+    },
+  });
+  const toggle = (code: string) =>
+    onChange(
+      selected.includes(code)
+        ? selected.filter((c) => c !== code)
+        : [...selected, code],
+    );
+  return (
+    <div className="flex flex-wrap gap-x-5 gap-y-2 rounded-lg bg-[hsl(var(--muted))]/50 px-4 py-2.5">
+      {data.map((s) => (
+        <label
+          key={s.code}
+          className="flex cursor-pointer select-none items-center gap-1.5 text-xs font-medium"
+        >
+          <input
+            type="checkbox"
+            className="h-3.5 w-3.5 accent-violet-600"
+            disabled={disabled}
+            checked={selected.includes(s.code)}
+            onChange={() => toggle(s.code)}
+          />
+          {s.name}
+        </label>
+      ))}
     </div>
   );
 }
@@ -403,7 +448,6 @@ export function FeedbackConfigCard() {
       ? {
           integration_script_id: "",
           field_mappings: "",
-          is_async: true,
           is_active: true,
         }
       : {}),
@@ -719,6 +763,45 @@ export function FeedbackConfigCard() {
         </SectionHead>
       </section>
 
+      {/* 4. Complaint rules */}
+      <section className={panel}>
+        <SectionHead
+          icon={UserX}
+          title={t("settings.feedback.complaintRules", "Complaint rules")}
+          desc={t(
+            "settings.feedback.complaintRulesDesc",
+            "Which incident statuses allow a complaint (none selected = all statuses), and how many times an IVR caller may enter the incident number.",
+          )}
+        >
+          <label className="flex items-center gap-2 text-sm">
+            {t("settings.feedback.ivrAttempts", "IVR attempts")}
+            <input
+              type="number"
+              min={1}
+              max={5}
+              className={`${input} w-20 text-center`}
+              disabled={locked}
+              value={draft.ivr_incident_attempts}
+              onChange={(e) =>
+                set({
+                  ivr_incident_attempts: Math.min(
+                    5,
+                    Math.max(1, Number(e.target.value) || 1),
+                  ),
+                })
+              }
+            />
+          </label>
+        </SectionHead>
+        <div className="mt-4">
+          <StatusPicker
+            selected={draft.complaint_eligible_statuses}
+            disabled={locked}
+            onChange={(codes) => set({ complaint_eligible_statuses: codes })}
+          />
+        </div>
+      </section>
+
       {dirty && (
         <div className="fixed bottom-0 left-0 right-0 z-30 border-t border-[hsl(var(--border))] bg-[hsl(var(--card))]/95 px-6 py-3 backdrop-blur">
           <div className="mx-auto flex max-w-5xl items-center justify-between">
@@ -743,7 +826,30 @@ export function FeedbackConfigCard() {
               <button
                 type="button"
                 disabled={locked}
-                onClick={() => save.mutate(draft)}
+                onClick={() => {
+                  // Name the first incomplete channel instead of waiting for a generic server error.
+                  const bad = all.find((a) => !isReady(a));
+                  if (bad) {
+                    const label = CHANNELS.find(
+                      (c) => c.id === bad.channel,
+                    )!.label;
+                    toast.error(
+                      bad.channel === "whatsapp"
+                        ? t(
+                            "settings.feedback.pickScriptFor",
+                            "Select an integration script for {{channel}}",
+                            { channel: label },
+                          )
+                        : t(
+                            "settings.feedback.pickTemplateFor",
+                            "Select a template for {{channel}}",
+                            { channel: label },
+                          ),
+                    );
+                    return;
+                  }
+                  save.mutate(draft);
+                }}
                 className="inline-flex items-center gap-2 rounded-lg bg-violet-600 px-5 py-2 text-sm font-medium text-white hover:bg-violet-700 disabled:opacity-50"
               >
                 {save.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
