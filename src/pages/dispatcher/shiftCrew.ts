@@ -69,17 +69,20 @@ export const bookedCrew = (
     if (exceptResourceId && duty.resource_id === exceptResourceId) continue;
     if (!duty.start_at || !sameLocalDay(duty.start_at, day)) continue;
     const resource = byId.get(duty.resource_id);
-    const ids = [
+    // Resource `driver_user_id` / `partner_user_id` may come back as either a
+    // single id (legacy) or an array (current backend quirk), so flatten both
+    // shapes before adding to the set.
+    const asList = (v: string | string[] | null | undefined): string[] =>
+      Array.isArray(v) ? v : v ? [v] : [];
+    const ids: string[] = [
       ...(resource?.driver_user_ids ?? []),
       ...(resource?.partner_user_ids ?? []),
-      resource?.driver_user_id,
-      resource?.partner_user_id,
-      duty.user_id,
-      duty.partner_user_id,
+      ...asList(resource?.driver_user_id),
+      ...asList(resource?.partner_user_id),
+      ...asList(duty.user_id),
+      ...asList(duty.partner_user_id),
     ];
-    ids.forEach((userId) => {
-      if (userId) booked.add(userId);
-    });
+    ids.forEach((userId) => booked.add(userId));
   }
   return booked;
 };
