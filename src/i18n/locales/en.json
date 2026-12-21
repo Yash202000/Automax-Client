@@ -5032,7 +5032,8 @@
       "gap": "gap",
       "municipalityComparison": "Municipality comparison",
       "nameLabel": "Name",
-      "valueLabel": "Achievement (%)"
+      "valueLabel": "Achievement (%)",
+      "noNotes": "No notes added for this benchmark."
     },
     "segmentation": {
       "title": "KPI Segmentation",
