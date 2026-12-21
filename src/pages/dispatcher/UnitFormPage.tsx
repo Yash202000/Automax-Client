@@ -42,7 +42,7 @@ import { userApi, locationApi, classificationApi } from "../../api/admin";
 import type { TreeSelectNode } from "../../utils/treeUtils";
 import type { User } from "../../types";
 import { parseApiError } from "./apiError";
-import { bookedCrew, dutyBounds } from "./shiftCrew";
+import { bookedCrew, dutyBounds, sameLocalDay } from "./shiftCrew";
 import {
   UNIT_FIELD_RULES,
   breaksUnitRule,
@@ -234,22 +234,45 @@ const blankToNull = (v: string) => (v.trim() ? v.trim() : null);
 
 const clockLabel = (value: string) => value.slice(0, 5);
 
-/** The open duty row for this unit, preferring the shift currently chosen. */
-const openAssignment = (
+const isOpenStatus = (row: ShiftAssignment) =>
+  row.status === "active" || row.status === "scheduled";
+
+/**
+ * The assignment the UI should EDIT on save: must match this (unit, shift,
+ * day) exactly. Returning `undefined` means "no matching duty — create a new
+ * one or do nothing". This is deliberately strict so that clearing the shift
+ * field, or scheduling a different day, cannot clobber an unrelated duty.
+ */
+const assignmentForSave = (
   rows: ShiftAssignment[],
   resourceId: string,
   shiftId: string,
-) => {
-  const open = rows.filter(
+  day: Date | undefined,
+): ShiftAssignment | undefined => {
+  if (!shiftId || !day) return undefined;
+  return rows.find(
     (row) =>
       row.resource_id === resourceId &&
-      (row.status === "active" || row.status === "scheduled"),
+      row.shift_id === shiftId &&
+      isOpenStatus(row) &&
+      !!row.start_at &&
+      sameLocalDay(row.start_at, day),
   );
-  return (
-    open.find((row) => row.shift_id === shiftId) ??
-    open.find((row) => row.status === "active") ??
-    open[0]
+};
+
+/**
+ * The assignment to PREFILL the form from on edit-page load: looser matching
+ * because the form state is still empty and we're just trying to show
+ * something sensible. Prefers active over scheduled.
+ */
+const assignmentForPrefill = (
+  rows: ShiftAssignment[],
+  resourceId: string,
+): ShiftAssignment | undefined => {
+  const open = rows.filter(
+    (row) => row.resource_id === resourceId && isOpenStatus(row),
   );
+  return open.find((row) => row.status === "active") ?? open[0];
 };
 
 const UnitFormInner: React.FC<{ id?: string; existing?: Resource }> = ({
@@ -309,9 +332,12 @@ const UnitFormInner: React.FC<{ id?: string; existing?: Resource }> = ({
   const appliedAssignment = useRef(false);
 
   useEffect(() => {
-    if (!isEdit || !id || appliedAssignment.current || assignments.length === 0)
-      return;
-    const row = openAssignment(assignments, id, "");
+    if (!isEdit || !id || appliedAssignment.current) return;
+    // Wait until we actually have assignments to look at. Without this guard
+    // the ref flipped on the first (empty) render and the later-arriving
+    // data was ignored, leaving the edit form with no prefilled crew.
+    if (assignments.length === 0) return;
+    const row = assignmentForPrefill(assignments, id);
     if (!row) return;
     appliedAssignment.current = true;
     setForm((current) => ({
@@ -392,15 +418,24 @@ const UnitFormInner: React.FC<{ id?: string; existing?: Resource }> = ({
       const partner_user_ids = current.partner_user_ids.filter(
         (userId) => !booked.has(userId),
       );
-      if (
-        driver_user_ids.length === current.driver_user_ids.length &&
-        partner_user_ids.length === current.partner_user_ids.length
-      ) {
-        return current;
-      }
+      const droppedDrivers =
+        current.driver_user_ids.length - driver_user_ids.length;
+      const droppedPartners =
+        current.partner_user_ids.length - partner_user_ids.length;
+      if (droppedDrivers === 0 && droppedPartners === 0) return current;
+      // Surface the auto-removal so the user doesn't wonder where their
+      // selected drivers went after switching shift or date.
+      const dropped = droppedDrivers + droppedPartners;
+      toast.warning(
+        t(
+          "unitManagement.crewUnavailable",
+          `${dropped} crew member(s) already on another unit for this shift and were removed`,
+          { count: dropped },
+        ),
+      );
       return { ...current, driver_user_ids, partner_user_ids };
     });
-  }, [booked]);
+  }, [booked, t]);
   // Checked on every keystroke, not only on save
   const badFormat = (k: UnitRuleField) =>
     breaksUnitRule(k, form[k], existing?.[k]);
@@ -468,30 +503,36 @@ const UnitFormInner: React.FC<{ id?: string; existing?: Resource }> = ({
   };
 
   const syncAssignment = async (resourceId: string) => {
-    const rows = await shiftAssignmentApi.list();
-    const current = openAssignment(rows, resourceId, form.shift_id);
     const driverId = form.driver_user_ids[0];
     const shift = shifts.find((row) => row.id === form.shift_id);
-    if (driverId && form.shift_id && form.shift_date && shift) {
-      const window = dutyBounds(
-        form.shift_date,
-        shift.start_time,
-        shift.end_time,
-      );
-      const body = {
-        resource_id: resourceId,
-        user_id: driverId,
-        partner_user_id: form.partner_user_ids[0] || null,
-        shift_id: form.shift_id,
-        start_at: window.start_at,
-        end_at: window.end_at,
-        status: "active" as const,
-      };
-      if (current) await shiftAssignmentApi.update(current.id, body);
-      else await shiftAssignmentApi.create(body);
-      return;
-    }
-    if (current) await shiftAssignmentApi.remove(current.id);
+
+    // Nothing to write: no driver / no shift / no date. Don't touch anything —
+    // deliberately avoids the "clearing shift wipes unrelated duty" hazard.
+    if (!driverId || !form.shift_id || !form.shift_date || !shift) return;
+
+    const rows = await shiftAssignmentApi.list();
+    const current = assignmentForSave(
+      rows,
+      resourceId,
+      form.shift_id,
+      form.shift_date,
+    );
+    const window = dutyBounds(
+      form.shift_date,
+      shift.start_time,
+      shift.end_time,
+    );
+    const body = {
+      resource_id: resourceId,
+      user_id: driverId,
+      partner_user_id: form.partner_user_ids[0] || null,
+      shift_id: form.shift_id,
+      start_at: window.start_at,
+      end_at: window.end_at,
+      status: "active" as const,
+    };
+    if (current) await shiftAssignmentApi.update(current.id, body);
+    else await shiftAssignmentApi.create(body);
   };
 
   const saveMutation = useMutation({
@@ -499,7 +540,18 @@ const UnitFormInner: React.FC<{ id?: string; existing?: Resource }> = ({
       const saved = isEdit
         ? await resourceApi.update(id!, buildPayload())
         : await resourceApi.create(buildPayload());
-      await syncAssignment(saved.id);
+      try {
+        await syncAssignment(saved.id);
+      } catch (assignmentError) {
+        // Resource was persisted but the follow-up assignment write failed.
+        // Return a tagged error so onError can keep the user on the page and
+        // redirect to the edit URL — otherwise a retry would re-POST /resources
+        // and duplicate the unit.
+        throw Object.assign(new Error("assignment_failed"), {
+          cause: assignmentError,
+          savedId: saved.id,
+        });
+      }
       return saved;
     },
     onSuccess: () => {
@@ -507,7 +559,28 @@ const UnitFormInner: React.FC<{ id?: string; existing?: Resource }> = ({
       queryClient.invalidateQueries({ queryKey: ["dispatcher"] });
       goBack();
     },
-    onError: (e) => {
+    onError: (e: unknown) => {
+      // Partial success: the unit WAS saved; only the shift-assignment write
+      // failed. Switch to the unit's edit URL (so a retry becomes a PUT, not
+      // another POST) and invalidate so the list sees the new row.
+      const partial = e as { message?: string; savedId?: string };
+      if (partial?.message === "assignment_failed" && partial.savedId) {
+        queryClient.invalidateQueries({ queryKey: ["dispatcher"] });
+        const { message } = parseApiError(partial);
+        toast.error(
+          message ||
+            t(
+              "unitManagement.assignmentSyncFailed",
+              "Unit saved, but the shift assignment could not be updated. Try again.",
+            ),
+        );
+        if (!isEdit) {
+          navigate(`/unit-management/units/${partial.savedId}/edit`, {
+            replace: true,
+          });
+        }
+        return;
+      }
       const { status, message, fields } = parseApiError(e);
       if (status === 409) {
         // Duplicate: toast only, no inline field error.
