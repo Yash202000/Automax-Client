@@ -2598,6 +2598,7 @@
     "units": "Units",
     "unitTypes": "Unit Types",
     "fireStations": "Fire Stations",
+    "shifts": "Shifts",
     "actions": "Actions",
     "allIncidents": "All Incidents",
     "newIncident": "New Incident",
