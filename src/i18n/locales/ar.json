@@ -5031,7 +5031,8 @@
       "gap": "الفرق",
       "municipalityComparison": "مقارنة البلديات",
       "nameLabel": "الاسم",
-      "valueLabel": "الإنجاز (%)"
+      "valueLabel": "الإنجاز (%)",
+      "noNotes": "لم تتم إضافة ملاحظات لهذه المقارنة."
     },
     "segmentation": {
       "title": "تجزئة مؤشرات الأداء",
