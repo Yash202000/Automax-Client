@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import type * as React from "react";
 import { useTranslation } from "react-i18next";
 import { ChevronDownIcon, XIcon } from "lucide-react";
@@ -102,6 +102,16 @@ export function Select({
   const autoId = useId();
   const selectId = id ?? name ?? autoId;
   const [open, setOpen] = useState(false);
+  // Radix moves focus into the list when it opens. Ignore that blur so a
+  // required field isn't marked touched before the user has picked anything.
+  const openRef = useRef(false);
+  const setOpenState = (o: boolean) => {
+    openRef.current = o;
+    setOpen(o);
+  };
+  const handleBlur = () => {
+    if (!openRef.current) onBlur?.();
+  };
   const [innerValue, setInnerValue] = useState(defaultValue ?? "");
   const current = value ?? innerValue;
 
@@ -145,11 +155,14 @@ export function Select({
         disabled={disabled}
         name={name}
         required={required}
+        onOpenChange={(o) => {
+          openRef.current = o;
+        }}
       >
         <SelectTrigger
           size={size}
           id={selectId}
-          onBlur={onBlur}
+          onBlur={handleBlur}
           aria-invalid={!!error || invalid || undefined}
           aria-label={ariaLabel}
           className={cn("w-full", showClear && "pe-14")}
@@ -158,7 +171,8 @@ export function Select({
             placeholder={placeholder ?? t("common.selectAnOption")}
           />
         </SelectTrigger>
-        <SelectContent>
+        {/* Above the legacy Modal (z-[1001]) so lists open on top of it. */}
+        <SelectContent className="z-[1100]">
           {ungrouped.map(item)}
           {groups.map((g) => (
             <SelectGroup key={g}>
@@ -182,7 +196,7 @@ export function Select({
         data-checked={o.value === current}
         onSelect={() => {
           change(o.value);
-          setOpen(false);
+          setOpenState(false);
         }}
       >
         <div className="flex min-w-0 flex-col">
@@ -196,7 +210,7 @@ export function Select({
       </CommandItem>
     );
     return (
-      <Popover open={open} onOpenChange={setOpen}>
+      <Popover open={open} onOpenChange={setOpenState}>
         <PopoverTrigger asChild>
           <button
             type="button"
@@ -204,7 +218,7 @@ export function Select({
             aria-expanded={open}
             id={selectId}
             data-size={size}
-            onBlur={onBlur}
+            onBlur={handleBlur}
             disabled={disabled}
             aria-invalid={!!error || invalid || undefined}
             aria-label={ariaLabel}
@@ -223,7 +237,7 @@ export function Select({
         </PopoverTrigger>
         <PopoverContent
           align="start"
-          className="w-(--radix-popover-trigger-width) min-w-48 p-0"
+          className="z-[1100] w-(--radix-popover-trigger-width) min-w-48 p-0"
         >
           <Command>
             {searchable && (

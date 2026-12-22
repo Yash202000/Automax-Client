@@ -631,7 +631,10 @@ export const SettingsManagementPage: React.FC = () => {
 
           <div className="space-y-6">
             {[1, 2, 3].map((num) => (
-              <div key={num} className="p-4 bg-[hsl(var(--muted))] rounded-lg">
+              <div
+                key={num}
+                className="p-4 border border-[hsl(var(--border))] rounded-lg"
+              >
                 <h3 className="text-sm font-semibold text-[hsl(var(--foreground))] mb-3">
                   {t("settings.feature")}
                   {num}
@@ -811,7 +814,7 @@ export const SettingsManagementPage: React.FC = () => {
           <div className="space-y-4">
             <Checkbox
               name="enable_totp_verification"
-              className="items-start rounded-lg bg-muted p-4"
+              className="w-full items-start rounded-lg border border-[hsl(var(--border))] p-4"
               label={t(
                 "settings.enableTotpVerification",
                 "Enable TOTP Verification",
@@ -831,7 +834,7 @@ export const SettingsManagementPage: React.FC = () => {
 
             <Checkbox
               name="show_forgot_password"
-              className="items-start rounded-lg bg-muted p-4"
+              className="w-full items-start rounded-lg border border-[hsl(var(--border))] p-4"
               label={t("settings.showForgotPassword", "Show Forgot Password")}
               description={t(
                 "settings.showForgotPasswordDesc",
@@ -868,7 +871,7 @@ export const SettingsManagementPage: React.FC = () => {
           </div>
 
           <div className="space-y-4">
-            <div className="flex items-center justify-between p-4 bg-[hsl(var(--muted))] rounded-lg">
+            <div className="flex items-center justify-between gap-4 p-4 border border-[hsl(var(--border))] rounded-lg">
               <div className="flex-1">
                 <h3 className="text-sm font-semibold text-[hsl(var(--foreground))]">
                   {t("settings.manualEvaluateButton", "Manual Evaluate Button")}

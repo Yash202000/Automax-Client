@@ -126,7 +126,7 @@ const TotpToggleRow: React.FC<{
   checked: boolean;
   onChange: (checked: boolean) => void;
 }> = ({ title, description, checked, onChange }) => (
-  <div className="flex items-start justify-between gap-3 p-4 bg-[hsl(var(--muted))] rounded-lg">
+  <div className="flex items-start justify-between gap-3 p-4 border border-[hsl(var(--border))] rounded-lg">
     <span className="flex-1">
       <span className="block text-sm font-semibold text-[hsl(var(--foreground))]">
         {title}
