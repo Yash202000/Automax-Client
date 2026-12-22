@@ -84,15 +84,9 @@ interface UseSavedViewsReturn {
 export function useSavedViews(): UseSavedViewsReturn {
   // Detect first-mount-with-no-key so that callers can seed defaults exactly
   // once. We still default `views` to `[]` if the key is missing.
-  const initiallyMissingRef = useRef<boolean>(false);
-  const [views, setViews] = useState<SavedView[]>(() => {
-    const stored = readFromStorage();
-    if (stored === null) {
-      initiallyMissingRef.current = true;
-      return [];
-    }
-    return stored;
-  });
+  const [initialStored] = useState<SavedView[] | null>(() => readFromStorage());
+  const initiallyMissingRef = useRef<boolean>(initialStored === null);
+  const [views, setViews] = useState<SavedView[]>(initialStored ?? []);
 
   // Skip the very first effect run so we don't write back the freshly-read
   // value (or wipe the key when nothing has changed yet).
