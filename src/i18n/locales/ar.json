@@ -2598,6 +2598,7 @@
     "units": "الوحدات",
     "unitTypes": "أنواع الوحدات",
     "fireStations": "محطات الإطفاء",
+    "shifts": "المناوبات",
     "actions": "الإجراءات",
     "allIncidents": "جميع البلاغات",
     "newIncident": "بلاغ جديد",
@@ -5030,7 +5031,8 @@
       "gap": "الفرق",
       "municipalityComparison": "مقارنة البلديات",
       "nameLabel": "الاسم",
-      "valueLabel": "الإنجاز (%)"
+      "valueLabel": "الإنجاز (%)",
+      "noNotes": "لم تتم إضافة ملاحظات لهذه المقارنة."
     },
     "segmentation": {
       "title": "تجزئة مؤشرات الأداء",
