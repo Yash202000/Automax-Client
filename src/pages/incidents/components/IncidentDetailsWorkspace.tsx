@@ -66,13 +66,13 @@ import {
 } from "../../../components/incidents";
 import { useAuthStore } from "../../../stores/authStore";
 import {
-  Button,
   Modal,
   ModalBody,
   ModalFooter,
   ModalHeader,
   ModalTitle,
 } from "../../../components/ui";
+import { Button } from "@/ui/button";
 import { usePermissions } from "../../../hooks/usePermissions";
 import { PERMISSIONS } from "../../../constants/permissions";
 import type {
@@ -1681,6 +1681,8 @@ export function IncidentDetailsWorkspace({
           </ModalBody>
           <ModalFooter>
             <Button
+              className="text-muted-foreground"
+              size="xl"
               variant="ghost"
               onClick={() => setReportModalOpen(false)}
               disabled={generatingReport}
@@ -1688,9 +1690,10 @@ export function IncidentDetailsWorkspace({
               {t("common.cancel")}
             </Button>
             <Button
+              size="xl"
               onClick={handleDownloadReport}
-              isLoading={generatingReport}
-              leftIcon={
+              loading={generatingReport}
+              icon={
                 generatingReport ? undefined : <Download className="w-4 h-4" />
               }
             >

@@ -14,7 +14,7 @@ import {
   ArrowLeft,
   KeyRound,
 } from "lucide-react";
-import { Button, Input, Checkbox } from "../ui";
+import { Button } from "@/ui/button";
 import { authApi } from "../../api/auth";
 import { ssoApi } from "../../api/sso";
 import { ldapApi, isADOtpChallenge } from "../../api/ldap";
@@ -26,6 +26,7 @@ import { OTPInput } from "./OTPInput";
 import { NafathApproval } from "./NafathApproval";
 import { useSettings } from "@/contexts/SettingsContext";
 import { getOtpSendErrorMessage, otpApi } from "@/api/otp";
+import { Input, Checkbox } from "@/components/form";
 
 const maskPhoneNumber = (phone?: string): string => {
   if (!phone) return "";
@@ -395,15 +396,9 @@ export const LoginForm: React.FC = () => {
   const isSso = loginMode === "sso";
   const isLdap = loginMode === "ldap";
 
-  const isEPM940 =
-    window.APP_CONFIG?.CLIENT === "EPM940" ||
-    import.meta.env.VITE_CLIENT === "EPM940";
-
   return (
     <div className="animate-fade-in-up">
-      <div
-        className={`mb-8 ${isEPM940 ? "flex flex-col items-center text-center" : ""}`}
-      >
+      <div className="mb-8 flex flex-col items-center text-center">
         <h1 className="text-3xl font-bold ">
           {isSso
             ? t("auth.ssoLoginTitle")
@@ -513,13 +508,13 @@ export const LoginForm: React.FC = () => {
           />
 
           <Button
+            className="w-full"
             type="submit"
-            size="lg"
-            fullWidth
-            isLoading={isLoginPending}
-            rightIcon={!isLoginPending && <ArrowRight className="w-5 h-5" />}
+            size="2xl"
+            loading={isLoginPending}
           >
             {t("auth.signIn")}
+            {!isLoginPending && <ArrowRight className="w-5 h-5" />}
           </Button>
         </form>
       ) : isLdap && adChallengeId ? (
@@ -557,13 +552,13 @@ export const LoginForm: React.FC = () => {
           />
 
           <Button
+            className="w-full"
             type="submit"
-            size="lg"
-            fullWidth
-            isLoading={isLoginPending}
-            rightIcon={!isLoginPending && <ArrowRight className="w-5 h-5" />}
+            size="2xl"
+            loading={isLoginPending}
           >
             {t("auth.verify")}
+            {!isLoginPending && <ArrowRight className="w-5 h-5" />}
           </Button>
         </form>
       ) : isLdap ? (
@@ -572,6 +567,7 @@ export const LoginForm: React.FC = () => {
             label="AD Username"
             placeholder="Enter your Active Directory username"
             value={adUsername}
+            autoComplete="username"
             onChange={(e) => setAdUsername(e.target.value)}
             leftIcon={<Building2 className="w-5 h-5" />}
           />
@@ -581,18 +577,19 @@ export const LoginForm: React.FC = () => {
             type="password"
             placeholder={t("auth.passwordPlaceholder")}
             value={adPassword}
+            autoComplete="current-password"
             onChange={(e) => setAdPassword(e.target.value)}
             leftIcon={<Lock className="w-5 h-5" />}
           />
 
           <Button
+            className="w-full"
             type="submit"
-            size="lg"
-            fullWidth
-            isLoading={isLoginPending}
-            rightIcon={!isLoginPending && <ArrowRight className="w-5 h-5" />}
+            size="2xl"
+            loading={isLoginPending}
           >
             {t("auth.signIn")}
+            {!isLoginPending && <ArrowRight className="w-5 h-5" />}
           </Button>
         </form>
       ) : loginStep === "login" ? (
@@ -605,6 +602,7 @@ export const LoginForm: React.FC = () => {
             label={t("auth.email")}
             type="email"
             placeholder={t("auth.emailPlaceholder")}
+            autoComplete="email"
             error={errors.email?.message}
             leftIcon={<Mail className="w-5 h-5" />}
             {...register("email")}
@@ -614,6 +612,7 @@ export const LoginForm: React.FC = () => {
             type="password"
             placeholder={t("auth.passwordPlaceholder")}
             error={errors.password?.message}
+            autoComplete="current-password"
             leftIcon={<Lock className="w-5 h-5" />}
             {...register("password")}
           />
@@ -623,7 +622,7 @@ export const LoginForm: React.FC = () => {
             <Checkbox
               label={t("auth.rememberMe")}
               checked={rememberMe}
-              onChange={(e) => setRememberMe(e.target.checked)}
+              onChange={setRememberMe}
             />
             {showForgotPassword && (
               <Link
@@ -697,15 +696,15 @@ export const LoginForm: React.FC = () => {
             </div>
           ) : null}
           <Button
+            className="w-full"
             type="submit"
-            size="lg"
-            fullWidth
-            isLoading={isLoginPending}
-            rightIcon={!isLoginPending && <ArrowRight className="w-5 h-5" />}
+            size="2xl"
+            loading={isLoginPending}
           >
             {shouldVerifyTotp
               ? t("auth.getVerificationCode")
               : t("auth.signIn")}
+            {!isLoginPending && <ArrowRight className="w-5 h-5" />}
           </Button>
         </form>
       ) : loginStep === "otp" && loginData && pendingAuth ? (

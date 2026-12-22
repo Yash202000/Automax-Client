@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { Search, UserPlus, X, ChevronDown } from "lucide-react";
+import { Search, UserPlus, X } from "lucide-react";
 import type { GoalCollaborator, CollaboratorRole } from "../../types/goal";
 import { COLLABORATOR_ROLE_OPTIONS } from "../../types/goal";
 import {
@@ -8,6 +8,7 @@ import {
   useRemoveCollaborator,
 } from "../../hooks/useGoals";
 import { userApi } from "../../api/admin";
+import { Select } from "@/components/form";
 
 interface UserSearchResult {
   id: string;
@@ -199,21 +200,15 @@ export const CollaboratorPicker: React.FC<CollaboratorPickerProps> = ({
             {t("goals.components.collaborator.roleLabel")}
           </label>
           <div className="relative">
-            <select
+            <Select
               id="collaborator-role"
               value={selectedRole}
-              onChange={(e) =>
-                setSelectedRole(e.target.value as CollaboratorRole)
-              }
-              className="appearance-none w-full px-3 py-2 ltr:pr-8 rtl:pl-8 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
-            >
-              {COLLABORATOR_ROLE_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {t(`goals.components.collaboratorRole.${opt.value}`)}
-                </option>
-              ))}
-            </select>
-            <ChevronDown className="absolute ltr:right-2.5 rtl:left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+              onChange={(v) => setSelectedRole(v as CollaboratorRole)}
+              options={COLLABORATOR_ROLE_OPTIONS.map((opt) => ({
+                value: opt.value,
+                label: t(`goals.components.collaboratorRole.${opt.value}`),
+              }))}
+            />
           </div>
         </div>
       </div>

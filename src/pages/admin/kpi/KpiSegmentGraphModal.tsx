@@ -10,7 +10,7 @@ import {
   YAxis,
 } from "recharts";
 import { Modal } from "../../../components/ui/Modal";
-import { Button } from "../../../components/ui/Button";
+import { Button } from "@/ui/button";
 import type { KpiSegmentGroup } from "../../../types/kpi";
 import { periodLabel } from "./kpiSegmentPeriod";
 import { KpiSegmentPartialBadge } from "./KpiSegmentPartialBadge";
@@ -206,7 +206,7 @@ export const KpiSegmentGraphModal: React.FC<Props> = ({ group, onClose }) => {
           )}
 
           <div className="flex justify-end pt-2">
-            <Button variant="outline" onClick={onClose}>
+            <Button size="xl" variant="outline" onClick={onClose}>
               {t("common.close")}
             </Button>
           </div>

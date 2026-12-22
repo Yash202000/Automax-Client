@@ -25,7 +25,8 @@ import axios from "axios";
 import { errorLogApi } from "../../api/errorLogs";
 import type { Role } from "../../types";
 import { cn, getLocalizedDescription, getLocalizedName } from "@/lib/utils";
-import { Button, HierarchicalTreeSelect } from "../../components/ui";
+import { HierarchicalTreeSelect } from "../../components/ui";
+import { Button } from "@/ui/button";
 import { usePermissions } from "../../hooks/usePermissions";
 import { PERMISSIONS } from "../../constants/permissions";
 import { loadExcelJS } from "@/utils/loadExcelJS";
@@ -592,9 +593,14 @@ export const RolesPage: React.FC = () => {
           <div className="relative">
             <Button
               variant="outline"
-              size="sm"
-              leftIcon={<MoreHorizontal className="w-4 h-4" />}
-              rightIcon={
+              size="lg"
+              icon={<MoreHorizontal className="w-4 h-4" />}
+              onClick={() => setIsActionsMenuOpen((v) => !v)}
+            >
+              {t("common.moreActions", {
+                defaultValue: "More Actions",
+              })}
+              {
                 <ChevronDown
                   className={cn(
                     "w-4 h-4 transition-transform",
@@ -602,11 +608,6 @@ export const RolesPage: React.FC = () => {
                   )}
                 />
               }
-              onClick={() => setIsActionsMenuOpen((v) => !v)}
-            >
-              {t("common.moreActions", {
-                defaultValue: "More Actions",
-              })}
             </Button>
 
             {isActionsMenuOpen && (
@@ -662,17 +663,19 @@ export const RolesPage: React.FC = () => {
             )}
           </div>
           <Button
+            size="xl"
             onClick={() => setIsImportModalOpen(true)}
             disabled={isImporting}
-            leftIcon={<Upload className="w-4 h-4" />}
+            icon={<Upload className="w-4 h-4" />}
           >
             {isImporting ? t("common.importing") : t("common.import")}
           </Button>
 
           {canCreateRole && (
             <Button
+              size="xl"
               onClick={() => navigate("/admin/roles/new")}
-              leftIcon={<Plus className="w-4 h-4" />}
+              icon={<Plus className="w-4 h-4" />}
             >
               {t("roles.addRole")}
             </Button>
@@ -843,8 +846,9 @@ export const RolesPage: React.FC = () => {
           </p>
           {canCreateRole && (
             <Button
+              size="xl"
               onClick={() => navigate("/admin/roles/new")}
-              leftIcon={<Plus className="w-4 h-4" />}
+              icon={<Plus className="w-4 h-4" />}
             >
               {t("roles.createRole")}
             </Button>
@@ -871,13 +875,19 @@ export const RolesPage: React.FC = () => {
                 </div>
               </div>
               <div className="flex justify-end gap-3">
-                <Button variant="ghost" onClick={() => setDeleteConfirm(null)}>
+                <Button
+                  className="text-muted-foreground"
+                  size="xl"
+                  variant="ghost"
+                  onClick={() => setDeleteConfirm(null)}
+                >
                   {t("common.cancel")}
                 </Button>
                 <Button
+                  size="xl"
                   variant="destructive"
                   onClick={() => deleteMutation.mutate(deleteConfirm)}
-                  isLoading={deleteMutation.isPending}
+                  loading={deleteMutation.isPending}
                 >
                   {deleteMutation.isPending
                     ? t("roles.deleting")
@@ -928,15 +938,18 @@ export const RolesPage: React.FC = () => {
 
             <div className="flex justify-end gap-3 px-6 py-4 border-t border-[hsl(var(--border))]">
               <Button
+                className="text-muted-foreground"
+                size="xl"
                 variant="ghost"
                 onClick={() => setIsExportModalOpen(false)}
               >
                 {t("common.cancel")}
               </Button>
               <Button
+                size="xl"
                 onClick={() => handleExportExcel(selectedExportIds)}
                 disabled={selectedExportIds.length === 0}
-                leftIcon={<Download className="w-4 h-4" />}
+                icon={<Download className="w-4 h-4" />}
               >
                 {t("common.exportExcel")}
               </Button>
@@ -1030,6 +1043,8 @@ export const RolesPage: React.FC = () => {
             {/* Footer */}
             <div className="flex justify-end gap-3 px-6 py-4 border-t border-[hsl(var(--border))]">
               <Button
+                className="text-muted-foreground"
+                size="xl"
                 variant="ghost"
                 onClick={() => {
                   setIsImportModalOpen(false);
@@ -1041,10 +1056,11 @@ export const RolesPage: React.FC = () => {
               </Button>
 
               <Button
+                size="xl"
                 onClick={handleImport}
                 disabled={!importFile || isImporting}
-                isLoading={isImporting}
-                leftIcon={<Upload className="w-4 h-4" />}
+                loading={isImporting}
+                icon={<Upload className="w-4 h-4" />}
               >
                 {isImporting ? t("common.importing") : t("common.import")}
               </Button>
@@ -1116,7 +1132,7 @@ export const RolesPage: React.FC = () => {
                 </div>
               </div>
               <div className="flex justify-end">
-                <Button onClick={() => setImportResult(null)}>
+                <Button size="xl" onClick={() => setImportResult(null)}>
                   {t("common.close")}
                 </Button>
               </div>

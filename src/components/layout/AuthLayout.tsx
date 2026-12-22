@@ -188,7 +188,7 @@ export const AuthLayout: React.FC = () => {
 
       {/* Right Panel - Auth Forms */}
       <div
-        className={`flex-1 flex flex-col ${isEpmDark ? "bg-login-right-panel-4" : ""}`}
+        className={`flex-1 flex flex-col ${isEpmDark ? "bg-login-right-panel-4" : theme === "dark" ? "" : "bg-white"}`}
       >
         {/* Top Bar with Language Switcher */}
         <div className="flex items-center justify-between p-6">

@@ -1,18 +1,23 @@
 import { useId } from "react";
 import type * as React from "react";
+import { cn } from "@/lib/utils";
 import { Checkbox as BaseCheckbox } from "@/ui/checkbox";
 import { Field, FieldContent, FieldDescription, FieldLabel } from "@/ui/field";
 
-export interface CheckboxProps {
+export interface CheckboxProps extends Omit<
+  React.ComponentProps<typeof BaseCheckbox>,
+  "onChange" | "onCheckedChange" | "className"
+> {
   label?: React.ReactNode;
   description?: React.ReactNode;
-  checked?: boolean;
-  defaultChecked?: boolean;
+  /** `true`, `false` or `"indeterminate"` (some selected). */
+  checked?: boolean | "indeterminate";
+  /** Gets true/false. */
   onChange?: (checked: boolean) => void;
-  disabled?: boolean;
-  id?: string;
-  name?: string;
+  /** Class for the row (checkbox + label). */
   className?: string;
+  /** Class for the box itself. */
+  boxClassName?: string;
 }
 
 /** Checkbox with an optional label and description. `onChange` gets true/false. */
@@ -22,28 +27,34 @@ export function Checkbox({
   onChange,
   id,
   className,
+  boxClassName,
   ...props
 }: CheckboxProps) {
   const autoId = useId();
   const checkboxId = id ?? props.name ?? autoId;
+  const box = (
+    <BaseCheckbox
+      id={checkboxId}
+      className={boxClassName}
+      onCheckedChange={(v) => onChange?.(v === true)}
+      {...props}
+    />
+  );
+
+  // Bare checkbox (tables, lists): no wrapper, so it fits wherever a native one did.
+  if (!label && !description) return box;
 
   return (
-    <Field orientation="horizontal" className={className}>
-      <BaseCheckbox
-        id={checkboxId}
-        onCheckedChange={(v) => onChange?.(v === true)}
-        {...props}
-      />
-      {(label || description) && (
-        <FieldContent>
-          {label && (
-            <FieldLabel htmlFor={checkboxId} className="font-normal">
-              {label}
-            </FieldLabel>
-          )}
-          {description && <FieldDescription>{description}</FieldDescription>}
-        </FieldContent>
-      )}
+    <Field orientation="horizontal" className={cn("w-fit", className)}>
+      {box}
+      <FieldContent>
+        {label && (
+          <FieldLabel htmlFor={checkboxId} className="font-normal">
+            {label}
+          </FieldLabel>
+        )}
+        {description && <FieldDescription>{description}</FieldDescription>}
+      </FieldContent>
     </Field>
   );
 }

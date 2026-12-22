@@ -38,10 +38,9 @@ import { userApi } from "../../../api/admin";
 import { getBandColor, BAND_BAR_CLASS } from "../../../utils/kpiBand";
 import { kpiTransitionPermissionCode } from "../../../utils/kpiTransitionPermission";
 import { usePermissions } from "../../../hooks/usePermissions";
-import { Button } from "../../../components/ui/Button";
+import { Button } from "@/ui/button";
 import { Modal } from "../../../components/ui/Modal";
-import { Input } from "../../../components/ui/Input";
-import { Select } from "../../../components/ui/SelectInput";
+import { Select, Input } from "@/components/form";
 import type {
   KPIPerfStatus,
   WorkflowTransitionBrief,
@@ -455,6 +454,7 @@ export const KpiPerformanceDetailPage: React.FC = () => {
           />
           <div className="flex justify-end gap-3 pt-2">
             <Button
+              size="xl"
               variant="outline"
               onClick={() => {
                 setTransitionTarget(null);
@@ -464,6 +464,7 @@ export const KpiPerformanceDetailPage: React.FC = () => {
               {t("common.cancel")}
             </Button>
             <Button
+              size="xl"
               onClick={handleTransition}
               disabled={transitionPerf.isPending}
             >
@@ -512,10 +513,18 @@ export const KpiPerformanceDetailPage: React.FC = () => {
             onChange={(e) => setEditCorrectiveAction(e.target.value)}
           />
           <div className="flex justify-end gap-3 pt-2">
-            <Button variant="outline" onClick={() => setShowEdit(false)}>
+            <Button
+              size="xl"
+              variant="outline"
+              onClick={() => setShowEdit(false)}
+            >
               {t("common.cancel")}
             </Button>
-            <Button onClick={handleSaveEdit} disabled={updatePerf.isPending}>
+            <Button
+              size="xl"
+              onClick={handleSaveEdit}
+              disabled={updatePerf.isPending}
+            >
               {updatePerf.isPending ? "..." : t("common.save")}
             </Button>
           </div>
@@ -672,8 +681,8 @@ function CorrectiveActionsPanel({ performanceId }: { performanceId: string }) {
         </h2>
         {canManage && (
           <Button
-            size="sm"
-            leftIcon={<Plus className="w-4 h-4" />}
+            size="lg"
+            icon={<Plus className="w-4 h-4" />}
             onClick={() => setShowForm(true)}
           >
             {t("kpi.correctiveActions.add")}
@@ -731,14 +740,14 @@ function CorrectiveActionsPanel({ performanceId }: { performanceId: string }) {
                   <div className="flex gap-2 mt-3">
                     {action.status !== "escalated" && (
                       <Button
-                        size="sm"
+                        size="lg"
                         variant="outline"
                         onClick={() => handleEscalate(action)}
                       >
                         {t("kpi.correctiveActions.escalate")}
                       </Button>
                     )}
-                    <Button size="sm" onClick={() => setCloseTarget(action)}>
+                    <Button size="lg" onClick={() => setCloseTarget(action)}>
                       {t("kpi.correctiveActions.close")}
                     </Button>
                   </div>
@@ -782,10 +791,18 @@ function CorrectiveActionsPanel({ performanceId }: { performanceId: string }) {
             onChange={(e) => setDueDate(e.target.value)}
           />
           <div className="flex justify-end gap-3 pt-2">
-            <Button variant="outline" onClick={() => setShowForm(false)}>
+            <Button
+              size="xl"
+              variant="outline"
+              onClick={() => setShowForm(false)}
+            >
               {t("common.cancel")}
             </Button>
-            <Button onClick={handleCreate} disabled={createAction.isPending}>
+            <Button
+              size="xl"
+              onClick={handleCreate}
+              disabled={createAction.isPending}
+            >
               {createAction.isPending ? "..." : t("common.save")}
             </Button>
           </div>
@@ -814,10 +831,15 @@ function CorrectiveActionsPanel({ performanceId }: { performanceId: string }) {
             placeholder="https://..."
           />
           <div className="flex justify-end gap-3 pt-2">
-            <Button variant="outline" onClick={() => setCloseTarget(null)}>
+            <Button
+              size="xl"
+              variant="outline"
+              onClick={() => setCloseTarget(null)}
+            >
               {t("common.cancel")}
             </Button>
             <Button
+              size="xl"
               onClick={handleClose}
               disabled={updateStatus.isPending || !closureNote}
             >
@@ -871,8 +893,8 @@ function EvidencePanel({
           {t("kpi.performance.detail.evidence")}
         </h2>
         <Button
-          size="sm"
-          leftIcon={<Plus className="w-4 h-4" />}
+          size="lg"
+          icon={<Plus className="w-4 h-4" />}
           onClick={() => setShowForm(true)}
         >
           {t("kpi.performance.detail.addEvidence")}
@@ -944,10 +966,18 @@ function EvidencePanel({
             placeholder="https://..."
           />
           <div className="flex justify-end gap-3 pt-2">
-            <Button variant="outline" onClick={() => setShowForm(false)}>
+            <Button
+              size="xl"
+              variant="outline"
+              onClick={() => setShowForm(false)}
+            >
               {t("common.cancel")}
             </Button>
-            <Button onClick={handleAdd} disabled={createEvidence.isPending}>
+            <Button
+              size="xl"
+              onClick={handleAdd}
+              disabled={createEvidence.isPending}
+            >
               {createEvidence.isPending ? "..." : t("common.save")}
             </Button>
           </div>

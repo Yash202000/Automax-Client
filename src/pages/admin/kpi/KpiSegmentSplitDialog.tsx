@@ -14,7 +14,8 @@ import {
   periodTypeOf,
   type SegPeriodType,
 } from "./kpiSegmentPeriod";
-import { Button } from "../../../components/ui/Button";
+import { Button } from "@/ui/button";
+import { Select } from "@/components/form";
 import {
   useKpiMetrics,
   useKpiSegmentSplit,
@@ -234,48 +235,46 @@ export const KpiSegmentSplitDialog: React.FC<Props> = ({
         <div className="grid grid-cols-2 gap-4">
           <div>
             <label className={labelCls}>{t("kpi.segmentation.kpi")}</label>
-            <select
+            <Select
               value={kpiCode ? `${kpiType}|${kpiCode}` : ""}
               disabled={!!editKey}
-              onChange={(e) => {
-                const [type, ...code] = e.target.value.split("|");
+              onChange={(v) => {
+                const [type, ...code] = v.split("|");
                 setKpiType((type || "strategic") as KPIType);
                 setKpiCode(code.join("|"));
                 setMetricId("");
               }}
-              className={inputCls}
-            >
-              <option value="">-- {t("kpi.segmentation.selectKpi")} --</option>
-              {cards.map((c) => (
-                <option
-                  key={`${c.type}|${c.code}`}
-                  value={`${c.type}|${c.code}`}
-                >
-                  {c.label}
-                </option>
-              ))}
-            </select>
+              options={[
+                {
+                  value: "",
+                  label: `-- ${t("kpi.segmentation.selectKpi")} --`,
+                },
+                ...cards.map((c) => ({
+                  value: `${c.type}|${c.code}`,
+                  label: c.label,
+                })),
+              ]}
+            />
           </div>
           <div>
             <label className={labelCls}>{t("kpi.segmentation.metric")}</label>
-            <select
+            <Select
               value={metricId}
               disabled={!!editKey || !card}
-              onChange={(e) => setMetricId(e.target.value)}
-              className={inputCls}
-            >
-              <option value="">
-                {metricsLoading
-                  ? "…"
-                  : `-- ${t("kpi.segmentation.selectMetric")} --`}
-              </option>
-              {(metrics ?? []).map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.metric_code ? `${m.metric_code} — ${m.name}` : m.name}
-                  {m.reporting_frequency ? ` (${m.reporting_frequency})` : ""}
-                </option>
-              ))}
-            </select>
+              onChange={(v) => setMetricId(v)}
+              options={[
+                {
+                  value: "",
+                  label: metricsLoading
+                    ? "…"
+                    : `-- ${t("kpi.segmentation.selectMetric")} --`,
+                },
+                ...(metrics ?? []).map((m) => ({
+                  value: String(m.id),
+                  label: `${m.metric_code ? `${m.metric_code} — ${m.name}` : m.name}${m.reporting_frequency ? ` (${m.reporting_frequency})` : ""}`,
+                })),
+              ]}
+            />
           </div>
           <div>
             <label className={labelCls}>{t("kpi.segmentation.year")}</label>
@@ -293,22 +292,19 @@ export const KpiSegmentSplitDialog: React.FC<Props> = ({
             <label className={labelCls}>
               {t("kpi.segmentation.periodType")}
             </label>
-            <select
+            <Select
               value={periodType}
               disabled={!!editKey || allowed.length === 0}
-              onChange={(e) => {
-                const type = e.target.value as SegPeriodType;
+              onChange={(v) => {
+                const type = v as SegPeriodType;
                 setPeriodType(type);
                 setPeriod(currentPeriod(type));
               }}
-              className={inputCls}
-            >
-              {(allowed.length ? allowed : [periodType]).map((pt) => (
-                <option key={pt} value={pt}>
-                  {t(`kpi.segmentation.periodTypes.${pt}`)}
-                </option>
-              ))}
-            </select>
+              options={(allowed.length ? allowed : [periodType]).map((pt) => ({
+                value: pt,
+                label: t(`kpi.segmentation.periodTypes.${pt}`),
+              }))}
+            />
             {metricId && (
               <p className="mt-1 text-xs text-slate-500">
                 {allowed.length
@@ -321,38 +317,38 @@ export const KpiSegmentSplitDialog: React.FC<Props> = ({
             <label className={labelCls}>
               {t("kpi.segmentation.periodPick")}
             </label>
-            <select
+            <Select
               value={period}
               disabled={!!editKey || periodType === "year"}
-              onChange={(e) => setPeriod(e.target.value)}
-              className={inputCls}
-            >
-              {periodCodesOf(periodType).map((c) => (
-                <option key={c} value={c}>
-                  {periodName(c, i18n.language, t("kpi.segmentation.fullYear"))}
-                </option>
-              ))}
-            </select>
+              onChange={(v) => setPeriod(v)}
+              options={periodCodesOf(periodType).map((c) => ({
+                value: c,
+                label: periodName(
+                  c,
+                  i18n.language,
+                  t("kpi.segmentation.fullYear"),
+                ),
+              }))}
+            />
           </div>
           <div>
             <label className={labelCls}>
               {t("kpi.segmentation.dimension")}
             </label>
-            <select
+            <Select
               value={dimension}
               disabled={!!editKey}
-              onChange={(e) => setDimension(e.target.value)}
-              className={inputCls}
-            >
-              {!dimensions.some((d) => d.name_en === dimension) && (
-                <option value={dimension}>{dimension}</option>
-              )}
-              {dimensions.map((d) => (
-                <option key={d.id} value={d.name_en}>
-                  {isAr && d.name_ar ? d.name_ar : d.name_en}
-                </option>
-              ))}
-            </select>
+              onChange={(v) => setDimension(v)}
+              options={[
+                ...(!dimensions.some((d) => d.name_en === dimension)
+                  ? [{ value: dimension, label: dimension }]
+                  : []),
+                ...dimensions.map((d) => ({
+                  value: d.name_en,
+                  label: isAr && d.name_ar ? d.name_ar : d.name_en,
+                })),
+              ]}
+            />
           </div>
           <div>
             <label className={labelCls}>
@@ -532,10 +528,11 @@ export const KpiSegmentSplitDialog: React.FC<Props> = ({
         )}
 
         <div className="flex justify-end gap-3 pt-2">
-          <Button variant="outline" onClick={onClose}>
+          <Button size="xl" variant="outline" onClick={onClose}>
             {t("common.cancel")}
           </Button>
           <Button
+            size="xl"
             onClick={handleSave}
             disabled={!view.canSave || save.isPending}
           >

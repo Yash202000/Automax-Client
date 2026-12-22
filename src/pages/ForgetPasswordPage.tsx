@@ -12,11 +12,8 @@ import {
   EyeOff,
   Eye,
 } from "lucide-react";
-import {
-  Button,
-  PasswordChecklist,
-  getPasswordRequirements,
-} from "@/components/ui";
+import { PasswordChecklist, getPasswordRequirements } from "@/components/ui";
+import { Button } from "@/ui/button";
 import { authApi } from "@/api/auth";
 import { useMutation } from "@tanstack/react-query";
 
@@ -445,16 +442,15 @@ export function ForgotPasswordPage() {
             )}
 
             <Button
+              size="xl"
               type="submit"
               className="w-full"
-              isLoading={sendOtpMutation.isPending}
-              rightIcon={
-                !sendOtpMutation.isPending && (
-                  <ArrowRight className="w-5 h-5 rtl:rotate-180 ml-2 rtl:mr-2" />
-                )
-              }
+              loading={sendOtpMutation.isPending}
             >
               {t("auth.sendCode")}
+              {!sendOtpMutation.isPending && (
+                <ArrowRight className="w-5 h-5 rtl:rotate-180 ml-2 rtl:mr-2" />
+              )}
             </Button>
           </form>
 
@@ -530,17 +526,16 @@ export function ForgotPasswordPage() {
             </div>
 
             <Button
+              size="xl"
               type="submit"
               className="w-full"
-              isLoading={verifyOtpMutation.isPending}
+              loading={verifyOtpMutation.isPending}
               disabled={!allDigitsFilled || verifyOtpMutation.isPending}
-              rightIcon={
-                !verifyOtpMutation.isPending && (
-                  <ArrowRight className="w-5 h-5 rtl:rotate-180 ml-2 rtl:mr-2" />
-                )
-              }
             >
               {t("auth.verifyCode")}
+              {!verifyOtpMutation.isPending && (
+                <ArrowRight className="w-5 h-5 rtl:rotate-180 ml-2 rtl:mr-2" />
+              )}
             </Button>
           </form>
 
@@ -645,6 +640,7 @@ export function ForgotPasswordPage() {
             </div>
 
             <Button
+              size="xl"
               type="submit"
               className="w-full"
               disabled={
@@ -652,14 +648,12 @@ export function ForgotPasswordPage() {
                 !doPasswordsMatch ||
                 resetPasswordMutation.isPending
               }
-              isLoading={resetPasswordMutation.isPending}
-              rightIcon={
-                !resetPasswordMutation.isPending && (
-                  <ArrowRight className="w-5 h-5 rtl:rotate-180 ml-2 rtl:mr-2" />
-                )
-              }
+              loading={resetPasswordMutation.isPending}
             >
               {t("auth.resetPassword")}
+              {!resetPasswordMutation.isPending && (
+                <ArrowRight className="w-5 h-5 rtl:rotate-180 ml-2 rtl:mr-2" />
+              )}
             </Button>
           </form>
         </>
@@ -677,13 +671,12 @@ export function ForgotPasswordPage() {
             {t("auth.passwordUpdatedSubtitle")}
           </p>
           <Button
+            size="xl"
             className="w-full"
-            rightIcon={
-              <ArrowRight className="w-5 h-5 rtl:rotate-180 ml-2 rtl:mr-2" />
-            }
             onClick={() => navigate("/login")}
           >
             {t("auth.backToLogin")}
+            {<ArrowRight className="w-5 h-5 rtl:rotate-180 ml-2 rtl:mr-2" />}
           </Button>
         </div>
       )}

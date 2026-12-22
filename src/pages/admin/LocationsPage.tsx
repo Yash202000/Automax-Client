@@ -39,7 +39,9 @@ import type {
   Department,
 } from "../../types";
 import { cn } from "@/lib/utils";
-import { Button, HierarchicalTreeSelect } from "../../components/ui";
+import { HierarchicalTreeSelect } from "../../components/ui";
+import { Button } from "@/ui/button";
+import { Select } from "@/components/form";
 import { usePermissions } from "../../hooks/usePermissions";
 import { PERMISSIONS } from "../../constants/permissions";
 
@@ -1006,9 +1008,12 @@ export const LocationsPage: React.FC = () => {
             <div className="relative">
               <Button
                 variant="outline"
-                size="sm"
-                leftIcon={<MoreHorizontal className="w-4 h-4" />}
-                rightIcon={
+                size="lg"
+                icon={<MoreHorizontal className="w-4 h-4" />}
+                onClick={() => setIsActionsMenuOpen((v) => !v)}
+              >
+                {t("common.moreActions", { defaultValue: "More Actions" })}
+                {
                   <ChevronDown
                     className={cn(
                       "w-4 h-4 transition-transform",
@@ -1016,9 +1021,6 @@ export const LocationsPage: React.FC = () => {
                     )}
                   />
                 }
-                onClick={() => setIsActionsMenuOpen((v) => !v)}
-              >
-                {t("common.moreActions", { defaultValue: "More Actions" })}
               </Button>
               {isActionsMenuOpen && (
                 <>
@@ -1070,8 +1072,8 @@ export const LocationsPage: React.FC = () => {
             </div>
             <Button
               variant="outline"
-              size="sm"
-              leftIcon={<Upload className="w-4 h-4" />}
+              size="lg"
+              icon={<Upload className="w-4 h-4" />}
               onClick={() => setIsImportModalOpen(true)}
             >
               {isImporting ? t("common.importing") : t("common.import")}
@@ -1123,8 +1125,9 @@ export const LocationsPage: React.FC = () => {
             </p>
             {canCreateLocation && (
               <Button
+                size="xl"
                 onClick={() => openCreateModal()}
-                leftIcon={<Plus className="w-4 h-4" />}
+                icon={<Plus className="w-4 h-4" />}
               >
                 {t("locations.createLocation")}
               </Button>
@@ -1209,15 +1212,18 @@ export const LocationsPage: React.FC = () => {
 
             <div className="flex justify-end gap-3 px-6 py-4 border-t border-[hsl(var(--border))]">
               <Button
+                className="text-muted-foreground"
+                size="xl"
                 variant="ghost"
                 onClick={() => setIsExportModalOpen(false)}
               >
                 {t("common.cancel")}
               </Button>
               <Button
+                size="xl"
                 onClick={() => handleExportExcel(exportSelectedIds)}
                 disabled={exportSelectedIds.length === 0}
-                leftIcon={<Download className="w-4 h-4" />}
+                icon={<Download className="w-4 h-4" />}
               >
                 {t("common.exportExcel")}
               </Button>
@@ -1308,6 +1314,8 @@ export const LocationsPage: React.FC = () => {
 
             <div className="flex justify-end gap-3 px-6 py-4 border-t border-[hsl(var(--border))] bg-[hsl(var(--muted)/0.5)]">
               <Button
+                className="text-muted-foreground"
+                size="xl"
                 variant="ghost"
                 onClick={closeImportModal}
                 disabled={isImporting}
@@ -1315,12 +1323,11 @@ export const LocationsPage: React.FC = () => {
                 {t("common.cancel")}
               </Button>
               <Button
+                size="xl"
                 onClick={handleImport}
                 disabled={!importFile}
-                isLoading={isImporting}
-                leftIcon={
-                  !isImporting ? <Upload className="w-4 h-4" /> : undefined
-                }
+                loading={isImporting}
+                icon={!isImporting ? <Upload className="w-4 h-4" /> : undefined}
               >
                 {isImporting
                   ? t("common.importing")
@@ -1394,7 +1401,7 @@ export const LocationsPage: React.FC = () => {
                 </div>
               </div>
               <div className="flex justify-end">
-                <Button onClick={() => setImportResult(null)}>
+                <Button size="xl" onClick={() => setImportResult(null)}>
                   {t("common.close")}
                 </Button>
               </div>
@@ -1430,15 +1437,18 @@ export const LocationsPage: React.FC = () => {
               {!deleteError ? (
                 <div className="flex justify-end gap-3">
                   <Button
+                    className="text-muted-foreground"
+                    size="xl"
                     variant="ghost"
                     onClick={() => setDeleteConfirm(null)}
                   >
                     {t("common.cancel")}
                   </Button>
                   <Button
+                    size="xl"
                     variant="destructive"
                     onClick={() => deleteMutation.mutate(deleteConfirm)}
-                    isLoading={deleteMutation.isPending}
+                    loading={deleteMutation.isPending}
                   >
                     {deleteMutation.isPending
                       ? t("locations.deleting")
@@ -1448,6 +1458,7 @@ export const LocationsPage: React.FC = () => {
               ) : (
                 <div className="flex justify-end mt-6 gap-3">
                   <Button
+                    size="xl"
                     variant="outline"
                     onClick={() => {
                       setDeleteConfirm(null);
@@ -1633,7 +1644,7 @@ export const LocationsPage: React.FC = () => {
             </div>
             {/* Footer */}
             <div className="flex justify-end px-6 py-4 border-t border-[hsl(var(--border))] bg-[hsl(var(--muted)/0.5)] flex-shrink-0">
-              <Button onClick={() => setViewingLocation(null)}>
+              <Button size="xl" onClick={() => setViewingLocation(null)}>
                 {t("common.close")}
               </Button>
             </div>
@@ -1798,21 +1809,16 @@ export const LocationsPage: React.FC = () => {
                   <label className="block text-sm font-medium text-[hsl(var(--foreground))] mb-2">
                     {t("locations.type")}
                   </label>
-                  <select
+                  <Select
                     value={formData.type}
-                    onChange={(e) =>
-                      setFormData({ ...formData, type: e.target.value })
-                    }
-                    className="w-full px-4 py-2.5 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-xl text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))] transition-all"
-                  >
-                    {locationTypes.map((type) => (
-                      <option key={type.value} value={type.value}>
-                        {t(
-                          `locations.type${type.value.charAt(0).toUpperCase() + type.value.slice(1)}`,
-                        )}
-                      </option>
-                    ))}
-                  </select>
+                    onChange={(v) => setFormData({ ...formData, type: v })}
+                    options={locationTypes.map((type) => ({
+                      value: type.value,
+                      label: t(
+                        `locations.type${type.value.charAt(0).toUpperCase() + type.value.slice(1)}`,
+                      ),
+                    }))}
+                  />
                 </div>
 
                 {/* Only show parent selector when editing */}
@@ -1821,26 +1827,26 @@ export const LocationsPage: React.FC = () => {
                     <label className="block text-sm font-medium text-[hsl(var(--foreground))] mb-2">
                       {t("locations.parentLocation")}
                     </label>
-                    <select
+                    <Select
                       disabled={true}
                       value={formData.parent_id}
-                      onChange={(e) =>
-                        setFormData({ ...formData, parent_id: e.target.value })
+                      onChange={(v) =>
+                        setFormData({ ...formData, parent_id: v })
                       }
-                      className="w-full px-4 py-2.5 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-xl text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))] transition-all"
-                    >
-                      <option value="">{t("locations.noneRootLevel")}</option>
-                      {locationsList?.data
-                        ?.filter((l: Location) => l.id !== editingLocation?.id)
-                        .map((loc: Location) => (
-                          <option key={loc.id} value={loc.id}>
-                            {i18n.language === "ar" && loc.name_ar
-                              ? loc.name_ar
-                              : loc.name}{" "}
-                            ({loc.type})
-                          </option>
-                        ))}
-                    </select>
+                      options={[
+                        { value: "", label: t("locations.noneRootLevel") },
+                        ...(locationsList?.data ?? [])
+                          .filter((l: Location) => l.id !== editingLocation?.id)
+                          .map((loc: Location) => ({
+                            value: String(loc.id),
+                            label: `${
+                              i18n.language === "ar" && loc.name_ar
+                                ? loc.name_ar
+                                : loc.name
+                            } (${loc.type})`,
+                          })),
+                      ]}
+                    />
                   </div>
                 )}
 
@@ -1900,15 +1906,20 @@ export const LocationsPage: React.FC = () => {
 
               {/* Modal Footer */}
               <div className="flex justify-end gap-3 px-6 py-4 border-t border-[hsl(var(--border))] bg-[hsl(var(--muted)/0.5)]">
-                <Button variant="ghost" type="button" onClick={closeModal}>
+                <Button
+                  className="text-muted-foreground"
+                  size="xl"
+                  variant="ghost"
+                  type="button"
+                  onClick={closeModal}
+                >
                   {t("common.cancel")}
                 </Button>
                 <Button
+                  size="xl"
                   type="submit"
-                  isLoading={
-                    createMutation.isPending || updateMutation.isPending
-                  }
-                  leftIcon={
+                  loading={createMutation.isPending || updateMutation.isPending}
+                  icon={
                     !(createMutation.isPending || updateMutation.isPending) ? (
                       <Check className="w-4 h-4" />
                     ) : undefined

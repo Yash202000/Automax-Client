@@ -19,7 +19,7 @@ import { callLogApi, callRecordingApi, userApi } from "../../../api/admin";
 import { AudioPlayer } from "../../../components/common/AudioPlayer";
 import { cn } from "@/lib/utils";
 import CallablePhone from "../../../components/common/CallablePhone";
-import Select from "@/components/ui/SelectInput";
+import { Select } from "@/components/form";
 import usePermissions from "@/hooks/usePermissions";
 import { PERMISSIONS } from "@/constants/permissions";
 
@@ -269,7 +269,7 @@ export const CallHistory: React.FC<CallHistoryProps> = ({ userId }) => {
               value={selectedUser}
               onChange={setSelectedUser}
               placeholder="Select user"
-              size="sm"
+              size="default"
             />
           ) : null}
         </div>

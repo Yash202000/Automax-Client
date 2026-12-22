@@ -28,15 +28,12 @@ import {
   type ShiftAssignment,
 } from "../../api/dispatcher";
 import {
-  Button,
-  Input,
-  Select,
-  Textarea,
   TreeSelect,
   MultiTreeSelect,
   MultiSelect,
   type TreeNode,
 } from "../../components/ui";
+import { Button } from "@/ui/button";
 import { DatePicker } from "../../components/ui/Datepicker";
 import { userApi, locationApi, classificationApi } from "../../api/admin";
 import type { TreeSelectNode } from "../../utils/treeUtils";
@@ -48,6 +45,7 @@ import {
   breaksUnitRule,
   type UnitRuleField,
 } from "./unitFieldRules";
+import { Input, Select, Textarea } from "@/components/form";
 
 type Form = {
   name: string;
@@ -752,7 +750,7 @@ const UnitFormInner: React.FC<{ id?: string; existing?: Resource }> = ({
           label={t("unitManagement.unitType", "Unit Type")}
           required
           value={form.resource_type_id}
-          onChange={text("resource_type_id")}
+          onChange={set("resource_type_id")}
           onBlur={blur("resource_type_id")}
           placeholder={t("unitManagement.selectUnitType", "Select unit type")}
           options={unitTypes
@@ -765,7 +763,7 @@ const UnitFormInner: React.FC<{ id?: string; existing?: Resource }> = ({
         <Select
           label={t("unitManagement.fireStation", "Fire Station")}
           value={form.service_point_id}
-          onChange={text("service_point_id")}
+          onChange={set("service_point_id")}
           placeholder={t(
             "unitManagement.selectFireStation",
             "Select fire station",
@@ -787,7 +785,7 @@ const UnitFormInner: React.FC<{ id?: string; existing?: Resource }> = ({
         <Select
           label={t("unitManagement.unitStatus", "Unit Status")}
           value={form.status}
-          onChange={(e) => set("status")(e.target.value as ResourceStatus)}
+          onChange={(v) => set("status")(v as ResourceStatus)}
           options={RESOURCE_STATUSES.map((s) => ({
             value: s,
             label: t(`unitManagement.resStatus.${s}`, s),
@@ -796,7 +794,7 @@ const UnitFormInner: React.FC<{ id?: string; existing?: Resource }> = ({
         <Select
           label={t("unitManagement.status", "Status")}
           value={String(form.is_active)}
-          onChange={(e) => set("is_active")(e.target.value === "true")}
+          onChange={(v) => set("is_active")(v === "true")}
           options={[
             { value: "true", label: t("unitManagement.active", "Active") },
             { value: "false", label: t("unitManagement.inactive", "Inactive") },
@@ -887,7 +885,7 @@ const UnitFormInner: React.FC<{ id?: string; existing?: Resource }> = ({
         <Select
           label={t("unitManagement.shift", "Shift")}
           value={form.shift_id}
-          onChange={text("shift_id")}
+          onChange={set("shift_id")}
           placeholder={t("unitManagement.selectShift", "Select shift")}
           options={shifts
             .filter((shift) => shift.is_active || shift.id === form.shift_id)
@@ -999,10 +997,10 @@ const UnitFormInner: React.FC<{ id?: string; existing?: Resource }> = ({
       </Section>
 
       <div className="flex justify-end gap-3 pb-6">
-        <Button variant="outline" onClick={goBack}>
+        <Button size="xl" variant="outline" onClick={goBack}>
           {t("common.cancel", "Cancel")}
         </Button>
-        <Button onClick={onSave} isLoading={saveMutation.isPending}>
+        <Button size="xl" onClick={onSave} loading={saveMutation.isPending}>
           {t("common.save", "Save")}
         </Button>
       </div>

@@ -6,16 +6,12 @@ import { ArrowLeft, Clock, Calendar } from "lucide-react";
 import { toast } from "sonner";
 import { shiftApi, type Shift, type ShiftInput } from "../../api/dispatcher";
 import { departmentApi } from "../../api/admin";
-import {
-  Button,
-  Input,
-  Checkbox,
-  TreeSelect,
-  type TreeNode,
-} from "../../components/ui";
+import { TreeSelect, type TreeNode } from "../../components/ui";
+import { Button } from "@/ui/button";
 import type { TreeSelectNode } from "../../utils/treeUtils";
 import { Section } from "./UnitFormPage";
 import { parseApiError } from "./apiError";
+import { Input, Checkbox } from "@/components/form";
 
 const WEEK_DAYS = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"] as const;
 // Backend stores days_of_week in a 20-char column: 5 three-letter codes +
@@ -274,8 +270,8 @@ const ShiftFormPageInner: React.FC<{ id?: string; existing?: Shift }> = ({
           <Checkbox
             label={t("unitManagement.active", "Active")}
             checked={form.is_active}
-            onChange={(e) =>
-              setForm((f) => ({ ...f, is_active: e.target.checked }))
+            onChange={(checked) =>
+              setForm((f) => ({ ...f, is_active: checked }))
             }
           />
         </div>
@@ -328,10 +324,10 @@ const ShiftFormPageInner: React.FC<{ id?: string; existing?: Shift }> = ({
       </Section>
 
       <div className="flex justify-end gap-3 pb-6">
-        <Button variant="outline" onClick={goBack}>
+        <Button size="xl" variant="outline" onClick={goBack}>
           {t("common.cancel", "Cancel")}
         </Button>
-        <Button onClick={onSave} isLoading={saveMutation.isPending}>
+        <Button size="xl" onClick={onSave} loading={saveMutation.isPending}>
           {t("common.save", "Save")}
         </Button>
       </div>

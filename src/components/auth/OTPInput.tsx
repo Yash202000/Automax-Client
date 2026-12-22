@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { Button } from "../ui";
+import { Button } from "@/ui/button";
 import { useEffect, useRef, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { getOtpSendErrorMessage, otpApi } from "@/api/otp";
@@ -294,9 +294,10 @@ export const OTPInput = ({
       </div>
 
       <Button
+        size="xl"
         type="submit"
         className="w-full"
-        isLoading={verifyOtpMutation.isPending}
+        loading={verifyOtpMutation.isPending}
         disabled={!allDigitsFilled || verifyOtpMutation.isPending}
       >
         {verifyOtpMutation.isPending

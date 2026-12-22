@@ -17,7 +17,7 @@ export interface InputProps
   rightIcon?: React.ReactNode;
   /** Class for the outer field (label + control + error). */
   wrapperClassName?: string;
-  /** sm 28px, default 32px, lg 40px (Ant Design "large"). Defaults to lg. */
+  /** sm 28px, default 32px, lg 44px. Defaults to lg. */
   size?: "sm" | "default" | "lg";
 }
 
@@ -43,32 +43,54 @@ export function Input({
   const [visible, setVisible] = useState(false);
   const isPassword = type === "password";
   const invalid = !!error || undefined;
+  // Icons: one muted size, with even padding from the edge and the text.
+  const iconAddon =
+    "text-muted-foreground/80 [&>svg]:size-[18px]! [&>svg]:shrink-0";
+  const startEdge = size === "lg" ? "ps-4" : "ps-2.5";
+  const endEdge = size === "lg" ? "pe-4" : "pe-2.5";
 
   const control =
     leftIcon || rightIcon || isPassword ? (
       <InputGroup size={size}>
         <InputGroupInput
-          className={cn(size === "lg" && "px-3 md:text-base", className)}
+          className={cn(
+            size === "lg" && "px-3 md:text-base",
+            leftIcon && (size === "lg" ? "ps-3!" : "ps-2!"),
+            className,
+          )}
           id={inputId}
           type={isPassword && visible ? "text" : type}
           aria-invalid={invalid}
           {...props}
         />
-        {leftIcon && <InputGroupAddon>{leftIcon}</InputGroupAddon>}
+        {leftIcon && (
+          <InputGroupAddon className={cn(iconAddon, startEdge)}>
+            {leftIcon}
+          </InputGroupAddon>
+        )}
         {isPassword ? (
-          <InputGroupAddon align="inline-end">
+          <InputGroupAddon
+            align="inline-end"
+            className={cn(iconAddon, endEdge)}
+          >
             <InputGroupButton
               size="icon-xs"
+              className="text-muted-foreground/80 hover:bg-transparent hover:text-foreground [&>svg]:size-[18px]!"
               tabIndex={-1}
               aria-label={visible ? "Hide password" : "Show password"}
               onClick={() => setVisible((v) => !v)}
             >
-              {visible ? <EyeOff /> : <Eye />}
+              {visible ? <Eye /> : <EyeOff />}
             </InputGroupButton>
           </InputGroupAddon>
         ) : (
           rightIcon && (
-            <InputGroupAddon align="inline-end">{rightIcon}</InputGroupAddon>
+            <InputGroupAddon
+              align="inline-end"
+              className={cn(iconAddon, endEdge)}
+            >
+              {rightIcon}
+            </InputGroupAddon>
           )
         )}
       </InputGroup>

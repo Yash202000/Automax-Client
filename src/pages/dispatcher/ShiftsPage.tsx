@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { shiftApi, type Shift } from "../../api/dispatcher";
 import { departmentApi } from "../../api/admin";
 import { TreeSelect } from "../../components/ui";
+import { Select } from "@/components/form";
 import { ConfirmationModal } from "../../components/common/ConfirmationModal";
 import { apiErrorMessage } from "./apiError";
 import {
@@ -173,22 +174,24 @@ export const ShiftsPage: React.FC = () => {
               <label className="block text-sm font-medium text-[hsl(var(--foreground))] mb-1.5">
                 {t("unitManagement.status", "Status")}
               </label>
-              <select
+              <Select
                 value={fStatus}
-                onChange={(e) => {
-                  setFStatus(e.target.value);
+                onChange={(v) => {
+                  setFStatus(v);
                   setPage(1);
                 }}
-                className="w-full px-4 py-2.5 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))]"
-              >
-                <option value="">{t("common.all", "All")}</option>
-                <option value="active">
-                  {t("unitManagement.active", "Active")}
-                </option>
-                <option value="inactive">
-                  {t("unitManagement.inactive", "Inactive")}
-                </option>
-              </select>
+                options={[
+                  { value: "", label: t("common.all", "All") },
+                  {
+                    value: "active",
+                    label: t("unitManagement.active", "Active"),
+                  },
+                  {
+                    value: "inactive",
+                    label: t("unitManagement.inactive", "Inactive"),
+                  },
+                ]}
+              />
             </div>
           </div>
         }
