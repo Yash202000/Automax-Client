@@ -18,7 +18,9 @@ import {
   X,
   Languages,
 } from "lucide-react";
-import { Button, Input, Card } from "../components/ui";
+import { Card } from "../components/ui";
+import { Button } from "@/ui/button";
+import { Input, Switch } from "@/components/form";
 import { useAuthStore } from "../stores/authStore";
 import { authApi } from "../api/auth";
 import { setLanguage, getCurrentLanguage, supportedLanguages } from "../i18n";
@@ -355,7 +357,7 @@ export const SettingsPage: React.FC = () => {
                 type="password"
                 placeholder={t("settings.enterCurrentPassword")}
                 error={errors.old_password?.message}
-                leftIcon={<Key className="w-5 h-5" />}
+                leftIcon={<Key />}
                 disabled={isADUser}
                 {...register("old_password")}
               />
@@ -366,7 +368,7 @@ export const SettingsPage: React.FC = () => {
                   type="password"
                   placeholder={t("settings.createStrongPassword")}
                   error={errors.new_password?.message}
-                  leftIcon={<Lock className="w-5 h-5" />}
+                  leftIcon={<Lock />}
                   disabled={isADUser}
                   {...register("new_password")}
                 />
@@ -396,15 +398,15 @@ export const SettingsPage: React.FC = () => {
                 type="password"
                 placeholder={t("settings.confirmYourPassword")}
                 error={errors.confirm_password?.message}
-                leftIcon={<Lock className="w-5 h-5" />}
+                leftIcon={<Lock />}
                 disabled={isADUser}
                 {...register("confirm_password")}
               />
 
               <Button
                 type="submit"
-                isLoading={isPasswordLoading}
-                leftIcon={!isPasswordLoading && <Key className="w-4 h-4" />}
+                loading={isPasswordLoading}
+                icon={<Key />}
                 disabled={isADUser}
               >
                 {t("settings.changePassword")}
@@ -441,18 +443,7 @@ export const SettingsPage: React.FC = () => {
                         {item.description}
                       </p>
                     </div>
-                    <button
-                      type="button"
-                      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                        item.enabled ? "bg-blue-600" : "bg-gray-300"
-                      }`}
-                    >
-                      <span
-                        className={`inline-block h-4 w-4 transform rounded-full bg-white shadow-sm transition-transform ${
-                          item.enabled ? "translate-x-6" : "translate-x-1"
-                        }`}
-                      />
-                    </button>
+                    <Switch checked={item.enabled} />
                   </div>
                 ))}
               </div>
@@ -573,7 +564,7 @@ export const SettingsPage: React.FC = () => {
                       size="sm"
                       className="mt-4"
                       onClick={() => setShowDeleteConfirm(true)}
-                      leftIcon={<Trash2 className="w-4 h-4" />}
+                      icon={<Trash2 />}
                     >
                       {t("settings.deleteAccount")}
                     </Button>
@@ -588,7 +579,7 @@ export const SettingsPage: React.FC = () => {
                           variant="destructive"
                           size="sm"
                           onClick={handleDeleteAccount}
-                          isLoading={isDeleting}
+                          loading={isDeleting}
                         >
                           {t("settings.yesDeleteAccount")}
                         </Button>

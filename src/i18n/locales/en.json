@@ -1240,7 +1240,7 @@
     "systemSettings": "System Settings",
     "configureApplicationBrandingLogosAndSystemPreferences": "Configure application branding, logos, and system preferences",
     "applicationBranding": "Application Branding",
-    "applicationName": "Application Name *",
+    "applicationName": "Application Name",
     "tagline": "Tagline",
     "shortDescriptionOfYourApplication": "Short description of your application",
     "logoConfiguration": "Logo Configuration",

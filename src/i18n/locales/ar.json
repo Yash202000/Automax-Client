@@ -1240,7 +1240,7 @@
     "systemSettings": "إعدادات النظام",
     "configureApplicationBrandingLogosAndSystemPreferences": "تكوين هوية التطبيق والشعارات وتفضيلات النظام",
     "applicationBranding": "هوية التطبيق",
-    "applicationName": "اسم التطبيق *",
+    "applicationName": "اسم التطبيق",
     "tagline": "الشعار",
     "shortDescriptionOfYourApplication": "وصف مختصر للتطبيق",
     "logoConfiguration": "إعدادات الشعار",

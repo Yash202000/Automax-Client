@@ -2804,7 +2804,7 @@ export function IncidentCreatePage() {
                           handleChange("assignee_id", value)
                         }
                       >
-                        <SelectTrigger className="w-full" size="md">
+                        <SelectTrigger className="w-full">
                           <SelectValue placeholder={t("incidents.unassigned")}>
                             {selectedAssignee?.label ||
                               t("incidents.selectAssignee")}
