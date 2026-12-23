@@ -406,7 +406,13 @@ const UnitFormInner: React.FC<{ id?: string; existing?: Resource }> = ({
   const shiftDateMissing = !!form.shift_id && !form.shift_date;
   // A duty cannot start in the past. Backstop in case the picker was bypassed
   // (keyboard entry, migrated existing form value, etc.).
-  const shiftDateInPast = !!form.shift_date && form.shift_date < startOfToday();
+  // Only reject past dates if the USER picked them. A legacy past date
+  // prefilled from an existing assignment must not block saves to unrelated
+  // fields like name or plate_number.
+  const shiftDateInPast =
+    !!touched.shift_date &&
+    !!form.shift_date &&
+    form.shift_date < startOfToday();
   const booked = useMemo(
     () => bookedCrew(units, assignments, form.shift_id, form.shift_date, id),
     [units, assignments, form.shift_id, form.shift_date, id],
