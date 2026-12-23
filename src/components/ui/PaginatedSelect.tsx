@@ -23,7 +23,7 @@ export interface PickerPage<T> {
   total_pages: number;
 }
 
-export interface EntityPickerProps<T> {
+export interface PaginatedSelectProps<T> {
   /** Stable key prefix for the search query, e.g. ["users", "assignee"]. */
   queryKey: readonly unknown[];
   /** Fetch one page of results for a (possibly empty) search term. */
@@ -74,14 +74,14 @@ export interface EntityPickerProps<T> {
 }
 
 /**
- * Async picker for lists too large to download (FE-05).
+ * Select for lists too large to download in full (FE-05).
  *
  * Searches on the server as you type (debounced) and pages results in on
  * scroll, so any record is reachable however large the list grows — rather
  * than silently showing only the first page. `UserPicker` wraps this for
  * users; pass a different `fetchPage` for departments, roles and so on.
  */
-export function EntityPicker<T>({
+export function PaginatedSelect<T>({
   queryKey,
   fetchPage,
   getId,
@@ -100,7 +100,7 @@ export function EntityPicker<T>({
   error,
   className,
   allowClear = true,
-}: EntityPickerProps<T>) {
+}: PaginatedSelectProps<T>) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
@@ -155,7 +155,7 @@ export function EntityPicker<T>({
     // reopens, so scrolling to page 3, closing and reopening fires three
     // requests before the user has done anything.
     //
-    // `staleTime` is what prevents that here. This picker is never unmounted
+    // `staleTime` is what prevents that here. This select is never unmounted
     // between opens — `enabled` toggles with `open` instead — and going from
     // disabled to enabled refetches every page that has gone stale, which
     // `refetchOnMount` does not cover because no mount takes place.
@@ -466,4 +466,4 @@ export function EntityPicker<T>({
   );
 }
 
-export default EntityPicker;
+export default PaginatedSelect;

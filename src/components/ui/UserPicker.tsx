@@ -2,8 +2,19 @@ import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { userApi } from "@/api/admin";
 import type { User } from "@/types";
-import { EntityPicker } from "./EntityPicker";
-import { userDisplayName } from "@/utils/userDisplay";
+import { PaginatedSelect } from "./PaginatedSelect";
+
+/**
+ * Human-readable name for a user, falling back to username then email so a
+ * record with no name set still renders something identifiable.
+ */
+const userDisplayName = (user: User): string => {
+  const name = [user.first_name, user.last_name]
+    .filter(Boolean)
+    .join(" ")
+    .trim();
+  return name || user.username || user.email;
+};
 
 export interface UserPickerProps {
   /** Selected user id(s): a string/null when single, an array when multiple. */
@@ -113,7 +124,7 @@ export function UserPicker({
   );
 
   return (
-    <EntityPicker<User>
+    <PaginatedSelect<User>
       queryKey={["users", "picker", roleKey, deptKey, activeOnly]}
       fetchPage={fetchPage}
       getId={(u) => u.id}

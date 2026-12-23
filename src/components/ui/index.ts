@@ -36,8 +36,8 @@ export {
 } from "./Modal";
 export { PhoneNumberInput } from "./PhoneNumberInput";
 export { MultiSelect } from "./MultiSelect";
-export { EntityPicker } from "./EntityPicker";
-export type { EntityPickerProps, PickerPage } from "./EntityPicker";
+export { PaginatedSelect } from "./PaginatedSelect";
+export type { PaginatedSelectProps, PickerPage } from "./PaginatedSelect";
 export { UserPicker } from "./UserPicker";
 export type { UserPickerProps } from "./UserPicker";
 export { MultiTreeSelect } from "./MultiTreeSelect";

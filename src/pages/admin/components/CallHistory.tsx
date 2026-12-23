@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -13,16 +13,21 @@ import {
   PhoneIncoming,
   Headphones,
   ShieldCheck,
+  Filter,
 } from "lucide-react";
+import { Button } from "@/components/ui";
 import { useNavigate } from "react-router-dom";
 import { callLogApi, callRecordingApi } from "../../../api/admin";
 import { AudioPlayer } from "../../../components/common/AudioPlayer";
 import { cn } from "@/lib/utils";
 import CallablePhone from "../../../components/common/CallablePhone";
 import { UserPicker } from "@/components/ui/UserPicker";
-import { useUserById } from "@/hooks/useUserById";
+import { useUserById, useUsersByIds } from "@/hooks/useUserById";
 import usePermissions from "@/hooks/usePermissions";
 import { PERMISSIONS } from "@/constants/permissions";
+import { useDebounce } from "@/hooks/useDebounce";
+import { EMPTY_CALL_FILTERS, toSearchParams } from "@/utils/callSearch";
+import { CallSearchFilters } from "./CallSearchFilters";
 
 interface CallHistoryProps {
   userId?: any;
@@ -70,7 +75,6 @@ const getStatusLabel = (call: any, t: any): string => {
 export const CallHistory: React.FC<CallHistoryProps> = ({ userId }) => {
   const { t, i18n } = useTranslation();
   const [page, setPage] = useState(1);
-  const [selectedUser, setSelectedUser] = useState<string>("all");
   const { hasPermission } = usePermissions();
 
   const limit = 20;
@@ -80,15 +84,48 @@ export const CallHistory: React.FC<CallHistoryProps> = ({ userId }) => {
     PERMISSIONS.CALL_RECORDING_HISTORY,
   );
 
+  const [filters, setFilters] = useState(EMPTY_CALL_FILTERS);
+  const [selectedUsers, setSelectedUsers] = useState<string[]>(["all"]);
+  const [showFilters, setShowFilters] = useState(false);
+  const debouncedFilters = useDebounce(filters, 400);
+  const search = toSearchParams(debouncedFilters);
+  const agentIds = selectedUsers.filter((v) => v !== "all");
+
+  useEffect(() => {
+    setPage(1);
+  }, [debouncedFilters, selectedUsers]);
+
+  const hasActiveFilters =
+    JSON.stringify(filters) !== JSON.stringify(EMPTY_CALL_FILTERS) ||
+    agentIds.length > 0;
+  const clearFilters = () => {
+    setFilters(EMPTY_CALL_FILTERS);
+    setSelectedUsers(["all"]);
+  };
+
+  // Chip labels come from per-id lookups (FE-05), so a picked agent still
+  // shows a name without the page downloading the whole user list.
+  const { byId: agentById } = useUsersByIds(agentIds);
+  const agentUsers = useMemo(() => [...agentById.values()], [agentById]);
+
+  // "All users" and picked users exclude each other; none picked = All users.
+  const changeUsers = (next: string[]) => {
+    const addedAll = next.includes("all") && !selectedUsers.includes("all");
+    const picked = next.filter((v) => v !== "all");
+    setSelectedUsers(addedAll || picked.length === 0 ? ["all"] : picked);
+  };
+
   const { data, isLoading, refetch, isFetching, error } = useQuery({
-    queryKey: ["call-logs", page, limit, userId, selectedUser],
+    queryKey: ["call-logs", page, limit, userId, search.params, agentIds],
     queryFn: () =>
-      callLogApi.list(
+      callLogApi.list({
         page,
         limit,
-        userId ? userId : selectedUser !== "all" ? selectedUser : undefined,
-        viewAllCallLogs && !userId ? selectedUser === "all" : undefined,
-      ),
+        ...search.params,
+        agent_ids: userId ? [userId] : viewAllCallLogs ? agentIds : undefined,
+        all: !userId && viewAllCallLogs && agentIds.length === 0,
+      }),
+    enabled: !search.error,
     retry: 1,
     // New calls (CTI webhooks) land without any user action on this page —
     // poll so they show up without a manual refresh, same as the notification
@@ -101,14 +138,16 @@ export const CallHistory: React.FC<CallHistoryProps> = ({ userId }) => {
     [user?.first_name, user?.last_name].filter(Boolean).join(" ") ||
     user?.username;
 
-  // The chosen agent is fetched by id (FE-05), so their name, email and
-  // extension show without downloading the whole user list.
+  const singleUser = agentIds.length === 1 ? agentIds[0] : "all";
+  // The chosen agent is fetched by id (FE-05) rather than looked up in a
+  // preloaded list, so their name and extension show without downloading
+  // every user.
   const { user: selectedAgent } = useUserById(
-    !userId && selectedUser !== "all" ? selectedUser : null,
+    !userId && singleUser !== "all" ? singleUser : null,
   );
   const selectedAgentId =
-    userId || (selectedUser !== "all" ? selectedUser : undefined);
-  const isAllView = !!viewAllCallLogs && !userId && selectedUser === "all";
+    userId || (singleUser !== "all" ? singleUser : undefined);
+  const isAllView = !!viewAllCallLogs && !userId && singleUser === "all";
 
   const calls = data?.data || [];
   const isPermissionError = error && (error as any)?.response?.status === 403;
@@ -214,7 +253,7 @@ export const CallHistory: React.FC<CallHistoryProps> = ({ userId }) => {
           </div>
           <button
             onClick={() => refetch()}
-            disabled={isFetching}
+            disabled={isFetching || !!search.error}
             className="flex items-center gap-2 px-4 py-2 bg-card border border-border rounded-lg hover:bg-slate-50 transition-colors disabled:opacity-50"
           >
             <RefreshCw
@@ -231,6 +270,13 @@ export const CallHistory: React.FC<CallHistoryProps> = ({ userId }) => {
             <h2 className="text-lg font-semibold ">
               {t("callCentre.recentCalls")}
             </h2>
+            {!search.error && data ? (
+              <p className="text-sm text-slate-500" aria-live="polite">
+                {t("callCentre.search.resultsCount", {
+                  count: data.total_items ?? 0,
+                })}
+              </p>
+            ) : null}
             {selectedAgent ? (
               <p className="text-sm text-slate-500 truncate">
                 <span className="font-medium text-blue-600">
@@ -243,20 +289,48 @@ export const CallHistory: React.FC<CallHistoryProps> = ({ userId }) => {
               </p>
             ) : null}
           </div>
-          {viewAllCallLogs && !userId ? (
-            <UserPicker
-              className="w-56"
-              value={selectedUser === "all" ? null : selectedUser}
-              selectedUsers={selectedAgent ? [selectedAgent] : []}
-              onChange={(v) =>
-                setSelectedUser(typeof v === "string" && v ? v : "all")
-              }
-              activeOnly={false}
-              placeholder={t("callCentre.allUsers")}
-            />
-          ) : null}
+          <div className="flex items-center gap-2">
+            <Button
+              variant={showFilters ? "default" : "outline"}
+              size="sm"
+              leftIcon={<Filter className="w-4 h-4" />}
+              onClick={() => setShowFilters(!showFilters)}
+            >
+              {t("common.filters", "Filters")}
+            </Button>
+            {hasActiveFilters && (
+              <Button variant="ghost" size="sm" onClick={clearFilters}>
+                {t("common.clearFilters", "Clear Filters")}
+              </Button>
+            )}
+            {viewAllCallLogs && !userId ? (
+              <UserPicker
+                multiple
+                className="w-72"
+                value={agentIds}
+                selectedUsers={agentUsers}
+                onChange={(v) => changeUsers(Array.isArray(v) ? v : [])}
+                activeOnly={false}
+                placeholder={t("callCentre.allUsers")}
+              />
+            ) : null}
+          </div>
         </div>
-        {isLoading ? (
+        {showFilters ? (
+          <CallSearchFilters
+            value={filters}
+            onChange={setFilters}
+            rangeError={search.error}
+          />
+        ) : null}
+        {search.error ? (
+          // Invalid range: no search runs, so show no (possibly cached) calls.
+          showFilters ? null : (
+            <p role="alert" className="p-12 text-center text-sm text-red-600">
+              {t(`callCentre.search.errors.${search.error}`)}
+            </p>
+          )
+        ) : isLoading ? (
           <div className="p-12 text-center">
             <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4" />
             <p className="text-slate-500">{t("users.loadingCallHistory")}</p>
@@ -279,7 +353,11 @@ export const CallHistory: React.FC<CallHistoryProps> = ({ userId }) => {
         ) : calls.length === 0 ? (
           <div className="p-12 text-center">
             <Phone className="w-12 h-12 text-slate-300 mx-auto mb-4" />
-            <p className="text-slate-500">{t("users.noCallHistoryYet")}</p>
+            <p className="text-slate-500">
+              {hasActiveFilters
+                ? t("callCentre.search.noCallsFound")
+                : t("users.noCallHistoryYet")}
+            </p>
           </div>
         ) : (
           <>
