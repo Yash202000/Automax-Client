@@ -1,6 +1,7 @@
 import {
   endOfDay,
   endOfMonth,
+  format,
   formatISO,
   startOfDay,
   startOfMonth,
@@ -104,7 +105,7 @@ export function toSearchParams(f: CallFilters): {
     params: {
       ...params,
       start_date: from && formatISO(from),
-      end_date: to && formatISO(to),
+      end_date: to && format(to, "yyyy-MM-dd'T'HH:mm:ss.SSSxxx"),
     },
     error: null,
   };
