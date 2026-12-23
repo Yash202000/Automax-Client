@@ -2890,8 +2890,8 @@ export interface CallLogListParams {
   page: number;
   limit: number;
   /** RFC3339 with offset. */
-  from?: string;
-  to?: string;
+  start_date?: string;
+  end_date?: string;
   caller_number?: string;
   dialed_number?: string;
   /** Sent as comma-separated agent_id; needs call-logs:view_all. */
@@ -2910,8 +2910,8 @@ export const callLogApi = {
       limit: String(params.limit),
     });
     const optional: Record<string, string | undefined> = {
-      from: params.from,
-      to: params.to,
+      start_date: params.start_date,
+      end_date: params.end_date,
       caller_number: params.caller_number,
       dialed_number: params.dialed_number,
       agent_id: params.agent_ids?.length

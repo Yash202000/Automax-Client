@@ -12,8 +12,9 @@ import {
   type RangeError,
 } from "@/utils/callSearch";
 
-// Phone filters accept digits only.
-const digitsOnly = (v: string) => v.replace(/\D/g, "");
+// Phone filters accept digits and a leading + (country code).
+const phoneChars = (v: string) =>
+  v.replace(/[^\d+]/g, "").replace(/(?!^)\+/g, "");
 
 const labelClass =
   "block text-[11px] font-medium uppercase tracking-wide text-slate-500 mb-1";
@@ -97,10 +98,10 @@ export const CallSearchFilters: React.FC<Props> = ({
           </span>
           <input
             type="search"
-            inputMode="numeric"
+            inputMode="tel"
             dir="ltr"
             value={value.caller}
-            onChange={(e) => set({ caller: digitsOnly(e.target.value) })}
+            onChange={(e) => set({ caller: phoneChars(e.target.value) })}
             aria-label={t("callCentre.search.callerNumber")}
             className={inputClass}
           />
@@ -111,10 +112,10 @@ export const CallSearchFilters: React.FC<Props> = ({
           </span>
           <input
             type="search"
-            inputMode="numeric"
+            inputMode="tel"
             dir="ltr"
             value={value.dialed}
-            onChange={(e) => set({ dialed: digitsOnly(e.target.value) })}
+            onChange={(e) => set({ dialed: phoneChars(e.target.value) })}
             aria-label={t("callCentre.search.dialedNumber")}
             className={inputClass}
           />

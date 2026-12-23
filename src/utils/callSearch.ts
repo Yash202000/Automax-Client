@@ -103,8 +103,8 @@ export function toSearchParams(f: CallFilters): {
   return {
     params: {
       ...params,
-      from: from && formatISO(from),
-      to: to && formatISO(to),
+      start_date: from && formatISO(from),
+      end_date: to && formatISO(to),
     },
     error: null,
   };

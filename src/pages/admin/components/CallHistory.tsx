@@ -264,7 +264,7 @@ export const CallHistory: React.FC<CallHistoryProps> = ({ userId }) => {
           </div>
           <button
             onClick={() => refetch()}
-            disabled={isFetching}
+            disabled={isFetching || !!search.error}
             className="flex items-center gap-2 px-4 py-2 bg-card border border-border rounded-lg hover:bg-slate-50 transition-colors disabled:opacity-50"
           >
             <RefreshCw
