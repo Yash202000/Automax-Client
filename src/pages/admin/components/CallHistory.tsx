@@ -335,7 +335,14 @@ export const CallHistory: React.FC<CallHistoryProps> = ({ userId }) => {
             rangeError={search.error}
           />
         ) : null}
-        {isLoading ? (
+        {search.error ? (
+          // Invalid range: no search runs, so show no (possibly cached) calls.
+          showFilters ? null : (
+            <p role="alert" className="p-12 text-center text-sm text-red-600">
+              {t(`callCentre.search.errors.${search.error}`)}
+            </p>
+          )
+        ) : isLoading ? (
           <div className="p-12 text-center">
             <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4" />
             <p className="text-slate-500">{t("users.loadingCallHistory")}</p>
