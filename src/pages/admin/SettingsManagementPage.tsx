@@ -1,4 +1,6 @@
 import React, { useMemo, useRef, useState } from "react";
+import { AutoComplaintToggle } from "@/components/settings/AutoComplaintToggle";
+import { SatisfactionConfigCard } from "@/components/settings/SatisfactionConfigCard";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { settingsApi } from "../../api/settings";
@@ -871,6 +873,7 @@ export const SettingsManagementPage: React.FC = () => {
           </div>
 
           <div className="space-y-4">
+            <AutoComplaintToggle />
             <div className="flex items-center justify-between gap-4 p-4 border border-[hsl(var(--border))] rounded-lg">
               <div className="flex-1">
                 <h3 className="text-sm font-semibold text-[hsl(var(--foreground))]">
@@ -935,6 +938,9 @@ export const SettingsManagementPage: React.FC = () => {
             />
           </div>
         </div>
+
+        {/* Satisfaction evaluation limits (workflow/satisfaction_config), saved separately */}
+        <SatisfactionConfigCard />
 
         {/* Save bar */}
         <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))]">

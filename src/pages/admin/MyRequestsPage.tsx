@@ -23,6 +23,7 @@ import { incidentApi } from "../../api/admin";
 import type { Incident } from "../../types";
 import { cn } from "@/lib/utils";
 import { EmptyState } from "@/components/common/EmptyState";
+import { SatisfactionBadge } from "@/components/common/SatisfactionBadge";
 
 interface MyRequestsPageProps {
   type: "assigned" | "created";
@@ -336,6 +337,10 @@ export const MyRequestsPage: React.FC<MyRequestsPageProps> = ({ type }) => {
                               -
                             </span>
                           )}
+                          <SatisfactionBadge
+                            flag={request.satisfaction_flag}
+                            className="mt-1 flex"
+                          />
                         </td>
                         <td className="px-6 py-4">
                           {priority ? (
