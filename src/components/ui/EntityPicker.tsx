@@ -56,6 +56,12 @@ export interface EntityPickerProps<T> {
    * sibling field. Filtered from the rendered list, not from the request.
    */
   excludeIds?: string[];
+  /**
+   * Mark a record unselectable, e.g. crew already booked on the shift. It
+   * still renders (greyed, with its `getDescription` line explaining why) so
+   * the reason is visible rather than the record silently missing.
+   */
+  isOptionDisabled?: (item: T) => boolean;
 
   placeholder?: string;
   searchPlaceholder?: string;
@@ -86,6 +92,7 @@ export function EntityPicker<T>({
   multiple = false,
   selectedItems,
   excludeIds,
+  isOptionDisabled,
   placeholder,
   searchPlaceholder,
   emptyMessage,
@@ -279,6 +286,7 @@ export function EntityPicker<T>({
   );
 
   const handleSelect = (item: T) => {
+    if (isOptionDisabled?.(item)) return;
     const id = getId(item);
     if (multiple) {
       const next = selectedIds.includes(id)
@@ -402,16 +410,20 @@ export function EntityPicker<T>({
                     isPinned &&
                     next !== undefined &&
                     !pinnedIds.includes(getId(next));
+                  const optionDisabled = isOptionDisabled?.(item) ?? false;
                   return (
                     <button
                       key={id}
                       type="button"
+                      disabled={optionDisabled}
                       onClick={() => handleSelect(item)}
                       className={cn(
                         "w-full flex items-start justify-between gap-2 px-3 py-2 text-sm text-start transition-colors",
-                        isSelected
-                          ? "bg-[hsl(var(--primary)/0.12)] hover:bg-[hsl(var(--primary)/0.18)]"
-                          : "hover:bg-[hsl(var(--muted)/0.6)]",
+                        optionDisabled
+                          ? "opacity-50 cursor-not-allowed"
+                          : isSelected
+                            ? "bg-[hsl(var(--primary)/0.12)] hover:bg-[hsl(var(--primary)/0.18)]"
+                            : "hover:bg-[hsl(var(--muted)/0.6)]",
                         endsPinnedBlock &&
                           "border-b border-[hsl(var(--border))]",
                       )}

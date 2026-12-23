@@ -445,6 +445,12 @@ export const KpiSegmentationPage: React.FC = () => {
                                 : t(`kpi.segmentation.reason.${reason}`, {
                                     approved: g.actual.approved_periods,
                                     required: g.actual.required_periods,
+                                    // SEG-REASON-PERIOD: e.g. "Mar 2026"
+                                    period: periodLabel(
+                                      g.period_code,
+                                      g.year,
+                                      i18n.language,
+                                    ),
                                   })}
                           </div>
                         </td>

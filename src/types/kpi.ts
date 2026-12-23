@@ -297,6 +297,14 @@ export interface EnhancedKpiDashboardData extends KpiDashboardData {
 }
 
 // Dashboard Period filter: a quarter ("q1".."q4") or a month ("m1".."m12").
+// A KPI's Reporting Frequency is fixed from Approved on: its metrics and
+// targets depend on it. Mirrors models.KPIFrequencyLocked on the backend
+// ("inactive" is the legacy status of a previously active KPI).
+export const isKpiFrequencyLocked = (activationStatus?: string | null) =>
+  ["approved", "active", "closed", "inactive"].includes(
+    (activationStatus ?? "").trim().toLowerCase(),
+  );
+
 export const DASHBOARD_PERIOD_OPTIONS: {
   group: string;
   options: { value: string; label: string }[];

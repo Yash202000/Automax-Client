@@ -34,6 +34,13 @@ export interface UserPickerProps {
   getLabel?: (user: User) => string;
   /** Ids to hide from the results, e.g. a user picked in a sibling field. */
   excludeIds?: string[];
+  /**
+   * Mark a user unselectable while still showing them, e.g. crew already
+   * booked on the shift. Pair it with `getDescription` to say why.
+   */
+  isOptionDisabled?: (user: User) => boolean;
+  /** Secondary line under a user's name in the list. */
+  getDescription?: (user: User) => string | undefined;
 }
 
 /**
@@ -60,6 +67,8 @@ export function UserPicker({
   allowClear,
   getLabel = userDisplayName,
   excludeIds,
+  isOptionDisabled,
+  getDescription,
 }: UserPickerProps) {
   const { t } = useTranslation();
 
@@ -109,12 +118,13 @@ export function UserPicker({
       fetchPage={fetchPage}
       getId={(u) => u.id}
       getLabel={getLabel}
-      getDescription={(u) => u.email || u.username}
+      getDescription={getDescription ?? ((u: User) => u.email || u.username)}
       value={value}
       onChange={(v, users) => onChange(v, users)}
       multiple={multiple}
       selectedItems={selectedUsers}
       excludeIds={excludeIds}
+      isOptionDisabled={isOptionDisabled}
       placeholder={placeholder || t("users.selectUser", "Select user")}
       searchPlaceholder={
         searchPlaceholder || t("users.searchPlaceholder", "Search users…")

@@ -2598,6 +2598,7 @@
     "units": "الوحدات",
     "unitTypes": "أنواع الوحدات",
     "fireStations": "محطات الإطفاء",
+    "shifts": "المناوبات",
     "actions": "الإجراءات",
     "allIncidents": "جميع البلاغات",
     "newIncident": "بلاغ جديد",
@@ -4753,6 +4754,7 @@
       "fieldBaseline": "القيمة الأساسية",
       "fieldUnitOfMeasure": "وحدة القياس",
       "fieldFrequency": "وتيرة التقرير",
+      "frequencyLockedHint": "ثابتة بعد الاعتماد: تعتمد المقاييس والمستهدفات على وتيرة التقرير هذه.",
       "fieldPolarity": "الاتجاه",
       "fieldTargetRequirement": "متطلب المستهدف",
       "targetMandatory": "إلزامي",
@@ -5029,7 +5031,8 @@
       "gap": "الفرق",
       "municipalityComparison": "مقارنة البلديات",
       "nameLabel": "الاسم",
-      "valueLabel": "الإنجاز (%)"
+      "valueLabel": "الإنجاز (%)",
+      "noNotes": "لم تتم إضافة ملاحظات لهذه المقارنة."
     },
     "segmentation": {
       "title": "تجزئة مؤشرات الأداء",
@@ -5077,7 +5080,7 @@
       "reason": {
         "unsupported_frequency": "لا يمكن تقسيم مقياس بتكرار رصد مخصص",
         "incomplete_quarter": "غير متاح: {{approved}} من {{required}} فترات معتمدة",
-        "no_actual": "لا توجد قيمة فعلية معتمدة لهذا الربع",
+        "no_actual": "لا توجد قيمة فعلية معتمدة للفترة {{period}}",
         "negative_actual": "لا يمكن تقسيم قيمة فعلية سالبة",
         "no_metric": "اختر مقياساً لتقسيم قيمته الفعلية",
         "no_monthly_values": "هذا المقياس ليس له قيم شهرية. اختر الربع كاملاً",
