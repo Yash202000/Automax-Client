@@ -312,10 +312,10 @@ export function ForgotPasswordPage() {
           key={n}
           className={`h-1 flex-1 rounded-full transition-all duration-300 ${
             n < step
-              ? "bg-blue-600"
+              ? "bg-[hsl(var(--primary))]"
               : n === step
-                ? "bg-blue-300"
-                : "bg-gray-200"
+                ? "bg-[hsl(var(--primary)/0.4)]"
+                : "bg-[hsl(var(--muted))]"
           }`}
         />
       ))}
@@ -335,7 +335,7 @@ export function ForgotPasswordPage() {
 
   const ErrorAlert = () =>
     fieldError ? (
-      <div className="flex items-center gap-2 mb-5 p-4 bg-red-50 border border-red-100 rounded-xl text-sm text-red-700">
+      <div className="flex items-center gap-2 mb-5 p-4 bg-red-50 border border-red-100 rounded-xl text-sm text-red-700 dark:bg-red-950/40 dark:border-red-900 dark:text-red-300">
         <AlertCircle className="w-4 h-4 flex-shrink-0" />
         <span>{fieldError}</span>
       </div>
@@ -360,10 +360,10 @@ export function ForgotPasswordPage() {
                 key={n}
                 className={`h-1 flex-1 rounded-full transition-all duration-300 ${
                   n < step
-                    ? "bg-blue-600"
+                    ? "bg-[hsl(var(--primary))]"
                     : n === step
-                      ? "bg-blue-300"
-                      : "bg-gray-200"
+                      ? "bg-[hsl(var(--primary)/0.4)]"
+                      : "bg-[hsl(var(--muted))]"
                 }`}
               />
             ))}
@@ -371,7 +371,7 @@ export function ForgotPasswordPage() {
           {ErrorAlert()}
 
           <div className="mb-5">
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-sm font-medium text-[hsl(var(--foreground))] mb-2">
               {t("auth.sendCodeVia")}
             </label>
             <div className="grid grid-cols-2 gap-2">
@@ -385,8 +385,8 @@ export function ForgotPasswordPage() {
                   }}
                   className={`flex items-center gap-2 px-4 py-2.5 rounded-xl border text-sm font-medium transition-all ${
                     channel === ch
-                      ? "border-blue-500 bg-blue-50 text-blue-700"
-                      : "border-gray-200 text-gray-500 hover:border-gray-300 hover:text-gray-700"
+                      ? "border-[hsl(var(--primary))] bg-[hsl(var(--primary)/0.08)] text-[hsl(var(--primary))]"
+                      : "border-[hsl(var(--border))] text-[hsl(var(--muted-foreground))] hover:border-[hsl(var(--muted-foreground)/0.5)] hover:text-[hsl(var(--foreground))]"
                   }`}
                 >
                   {ch === "sms" ? (
@@ -403,11 +403,11 @@ export function ForgotPasswordPage() {
           <form onSubmit={handleSendOtp} noValidate>
             {channel === "sms" ? (
               <div className="mb-5">
-                <label className="block text-sm font-medium text-gray-700 mb-1.5">
+                <label className="block text-sm font-medium text-[hsl(var(--foreground))] mb-1.5">
                   {t("auth.mobileNumber")}
                 </label>
                 <div dir="ltr" className="flex ">
-                  <span className="inline-flex items-center px-3 rounded-l-xl border border-r-0 border-gray-300 bg-gray-50 text-gray-500 text-sm ">
+                  <span className="inline-flex items-center px-3 rounded-l-xl border border-r-0 border-[hsl(var(--border))] bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))] text-sm ">
                     +
                   </span>
                   <input
@@ -419,13 +419,13 @@ export function ForgotPasswordPage() {
                       setPhone(e.target.value.replace(/\D/g, ""));
                       setFieldError("");
                     }}
-                    className="flex-1 h-10 px-3 rounded-r-xl border border-gray-300 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/10 "
+                    className="flex-1 h-10 px-3 rounded-r-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] text-[hsl(var(--foreground))] text-sm outline-none focus:border-[hsl(var(--primary))] focus:ring-2 focus:ring-[hsl(var(--primary)/0.12)] "
                   />
                 </div>
               </div>
             ) : (
               <div className="mb-5">
-                <label className="block text-sm font-medium text-gray-700 mb-1.5">
+                <label className="block text-sm font-medium text-[hsl(var(--foreground))] mb-1.5">
                   {t("auth.emailAddress")}
                 </label>
                 <input
@@ -436,7 +436,7 @@ export function ForgotPasswordPage() {
                     setEmail(e.target.value);
                     setFieldError("");
                   }}
-                  className="w-full h-10 px-3 rounded-xl border border-gray-300 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/10"
+                  className="w-full h-10 px-3 rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] text-[hsl(var(--foreground))] text-sm outline-none focus:border-[hsl(var(--primary))] focus:ring-2 focus:ring-[hsl(var(--primary)/0.12)]"
                 />
               </div>
             )}
@@ -454,11 +454,11 @@ export function ForgotPasswordPage() {
             </Button>
           </form>
 
-          <p className="mt-8 text-center text-sm text-gray-600">
+          <p className="mt-8 text-center text-sm text-[hsl(var(--muted-foreground))]">
             {t("auth.rememberPassword")}{" "}
             <Link
               to="/login"
-              className="font-semibold text-blue-600 hover:text-blue-700 transition-colors"
+              className="font-semibold text-[hsl(var(--primary))] hover:text-[hsl(var(--primary)/0.8)] transition-colors"
             >
               {t("auth.signIn")}
             </Link>
@@ -484,7 +484,7 @@ export function ForgotPasswordPage() {
 
           <form onSubmit={handleVerifyOtp} noValidate>
             <div className="mb-6">
-              <label className="block text-sm font-medium text-gray-700 mb-3">
+              <label className="block text-sm font-medium text-[hsl(var(--foreground))] mb-3">
                 {t("auth.verificationCode")}
               </label>
 
@@ -510,13 +510,13 @@ export function ForgotPasswordPage() {
                     className={`
                       h-12 w-full rounded-xl border-2 text-center text-lg font-bold
                       transition-all duration-150 outline-none
-                      focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10
+                      focus:border-[hsl(var(--primary))] focus:ring-4 focus:ring-[hsl(var(--primary)/0.12)]
                       ${
                         fieldError
                           ? "border-red-400 bg-red-50 text-red-700"
                           : d
-                            ? "border-blue-500 bg-blue-50 text-blue-700"
-                            : "border-gray-300 bg-white text-gray-900"
+                            ? "border-[hsl(var(--primary))] bg-[hsl(var(--primary)/0.08)] text-[hsl(var(--primary))]"
+                            : "border-[hsl(var(--border))] bg-[hsl(var(--card))] text-[hsl(var(--foreground))]"
                       }
                     `}
                     aria-label={`${t("auth.digit")} ${i + 1}`}
@@ -539,12 +539,12 @@ export function ForgotPasswordPage() {
             </Button>
           </form>
 
-          <p className="mt-4 text-center text-sm text-gray-600">
+          <p className="mt-4 text-center text-sm text-[hsl(var(--muted-foreground))]">
             {t("auth.didntReceive")}{" "}
             {timer > 0 ? (
               <span className="text-muted-foreground">
                 {t("auth.resendIn")}{" "}
-                <span className="font-semibold text-gray-900 tabular-nums">
+                <span className="font-semibold text-[hsl(var(--foreground))] tabular-nums">
                   {timer}s
                 </span>
               </span>
@@ -555,7 +555,7 @@ export function ForgotPasswordPage() {
                 onClick={() =>
                   resendOtpMutation.mutate({ value: fpValue, channel })
                 }
-                className="font-semibold text-blue-600 hover:text-blue-700 transition-colors disabled:opacity-50"
+                className="font-semibold text-[hsl(var(--primary))] hover:text-[hsl(var(--primary)/0.8)] transition-colors disabled:opacity-50"
               >
                 {resendOtpMutation.isPending
                   ? t("auth.resending")
@@ -582,11 +582,11 @@ export function ForgotPasswordPage() {
 
           <form onSubmit={handleResetPassword} noValidate className="space-y-5">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">
+              <label className="block text-sm font-medium text-[hsl(var(--foreground))] mb-1.5">
                 {t("auth.newPassword")}
               </label>
               <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 rtl:left-auto rtl:right-3" />
+                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[hsl(var(--muted-foreground))] rtl:left-auto rtl:right-3" />
                 <input
                   type={showPw1 ? "text" : "password"}
                   placeholder={t("auth.passwordPlaceholder", "********")}
@@ -595,12 +595,12 @@ export function ForgotPasswordPage() {
                     setPassword(e.target.value);
                     setFieldError("");
                   }}
-                  className="w-full h-10 pl-9 pr-10 rounded-xl border border-gray-300 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/10"
+                  className="w-full h-10 pl-9 pr-10 rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] text-[hsl(var(--foreground))] text-sm outline-none focus:border-[hsl(var(--primary))] focus:ring-2 focus:ring-[hsl(var(--primary)/0.12)]"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPw1((prev) => !prev)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 rtl:right-auto rtl:left-3"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] rtl:right-auto rtl:left-3"
                 >
                   {showPw1 ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
@@ -609,11 +609,11 @@ export function ForgotPasswordPage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">
+              <label className="block text-sm font-medium text-[hsl(var(--foreground))] mb-1.5">
                 {t("auth.confirmPassword")}
               </label>
               <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 rtl:left-auto rtl:right-3" />
+                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[hsl(var(--muted-foreground))] rtl:left-auto rtl:right-3" />
                 <input
                   type={showPw2 ? "text" : "password"}
                   placeholder={t("auth.passwordPlaceholder", "********")}
@@ -622,12 +622,12 @@ export function ForgotPasswordPage() {
                     setConfirmPassword(e.target.value);
                     setFieldError("");
                   }}
-                  className="w-full h-10 pl-9 pr-10 rounded-xl border border-gray-300 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/10"
+                  className="w-full h-10 pl-9 pr-10 rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] text-[hsl(var(--foreground))] text-sm outline-none focus:border-[hsl(var(--primary))] focus:ring-2 focus:ring-[hsl(var(--primary)/0.12)]"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPw2((prev) => !prev)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 rtl:right-auto rtl:left-3"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] rtl:right-auto rtl:left-3"
                 >
                   {showPw2 ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
@@ -661,8 +661,8 @@ export function ForgotPasswordPage() {
 
       {step === 4 && (
         <div className="text-center animate-fade-in">
-          <div className="flex items-center justify-center w-16 h-16 rounded-full bg-green-100 mx-auto mb-6">
-            <CheckCircle2 className="w-8 h-8 text-green-600" />
+          <div className="flex items-center justify-center w-16 h-16 rounded-full bg-green-100 dark:bg-green-950/50 mx-auto mb-6">
+            <CheckCircle2 className="w-8 h-8 text-green-600 dark:text-green-400" />
           </div>
           <h1 className="text-3xl font-bold mb-2">
             {t("auth.passwordUpdated")}

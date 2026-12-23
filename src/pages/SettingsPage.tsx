@@ -20,7 +20,8 @@ import {
 } from "lucide-react";
 import { Card } from "../components/ui";
 import { Button } from "@/ui/button";
-import { Input, Switch } from "@/components/form";
+import { Input, RadioGroup, Switch } from "@/components/form";
+import { useTheme, type ThemePreference } from "@/hooks/useTheme";
 import { useAuthStore } from "../stores/authStore";
 import { authApi } from "../api/auth";
 import { setLanguage, getCurrentLanguage, supportedLanguages } from "../i18n";
@@ -44,6 +45,9 @@ export const SettingsPage: React.FC = () => {
 
   const navigate = useNavigate();
   const { user, logout } = useAuthStore();
+  // Same preference the header theme toggle changes.
+  const { preference: themePreference, setPreference: setThemePreference } =
+    useTheme();
   const isADUser = user?.is_ad_user;
 
   const passwordSchema = useMemo(
@@ -209,12 +213,8 @@ export const SettingsPage: React.FC = () => {
       title: t("settings.appearance"),
       icon: Moon,
       description: t("settings.appearanceDesc"),
+      themePicker: true,
       items: [
-        {
-          label: t("settings.darkMode"),
-          description: t("settings.darkModeDesc"),
-          enabled: false,
-        },
         {
           label: t("settings.compactView"),
           description: t("settings.compactViewDesc"),
@@ -432,6 +432,36 @@ export const SettingsPage: React.FC = () => {
               </div>
 
               <div className="space-y-4">
+                {"themePicker" in group && group.themePicker && (
+                  <div className="p-4 bg-background rounded-xl">
+                    <RadioGroup
+                      label={t("settings.themeMode", "Theme")}
+                      hint={t(
+                        "settings.themeModeDesc",
+                        "System follows your device appearance setting.",
+                      )}
+                      orientation="horizontal"
+                      value={themePreference}
+                      onChange={(value) =>
+                        setThemePreference(value as ThemePreference)
+                      }
+                      options={[
+                        {
+                          value: "light",
+                          label: t("settings.themeLight", "Light"),
+                        },
+                        {
+                          value: "dark",
+                          label: t("settings.themeDark", "Dark"),
+                        },
+                        {
+                          value: "system",
+                          label: t("settings.themeSystem", "System"),
+                        },
+                      ]}
+                    />
+                  </div>
+                )}
                 {group.items.map((item, index) => (
                   <div
                     key={index}

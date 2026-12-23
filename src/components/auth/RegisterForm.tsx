@@ -188,11 +188,11 @@ export const RegisterForm: React.FC = () => {
         </Button>
       </form>
 
-      <p className="mt-8 text-center text-gray-600">
+      <p className="mt-8 text-center text-[hsl(var(--muted-foreground))]">
         {t("auth.hasAccount")}{" "}
         <Link
           to="/login"
-          className="font-semibold text-blue-600 hover:text-blue-700 transition-colors"
+          className="font-semibold text-[hsl(var(--primary))] hover:text-[hsl(var(--primary)/0.8)] transition-colors"
         >
           {t("auth.signIn")}
         </Link>

@@ -416,15 +416,15 @@ export const LoginForm: React.FC = () => {
       </div>
 
       {enabledModes.length > 1 && (
-        <div className="mb-6 flex rounded-lg border p-1 bg-gray-50">
+        <div className="mb-6 flex rounded-lg border border-[hsl(var(--border))] p-1 bg-[hsl(var(--muted))]">
           {showRegular && (
             <button
               type="button"
               onClick={() => setMode("regular")}
               className={`flex-1 py-2 px-3 text-sm font-medium rounded-md transition-colors ${
                 loginMode === "regular"
-                  ? "bg-white text-blue-600 shadow-sm"
-                  : "text-gray-500 hover:text-gray-700"
+                  ? "bg-[hsl(var(--card))] text-[hsl(var(--primary))] shadow-sm ring-1 ring-[hsl(var(--border))]"
+                  : "text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
               }`}
             >
               <Mail className="w-4 h-4 inline mr-1" />
@@ -437,8 +437,8 @@ export const LoginForm: React.FC = () => {
               onClick={() => setMode("ldap")}
               className={`flex-1 py-2 px-3 text-sm font-medium rounded-md transition-colors ${
                 loginMode === "ldap"
-                  ? "bg-white text-blue-600 shadow-sm"
-                  : "text-gray-500 hover:text-gray-700"
+                  ? "bg-[hsl(var(--card))] text-[hsl(var(--primary))] shadow-sm ring-1 ring-[hsl(var(--border))]"
+                  : "text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
               }`}
             >
               <Building2 className="w-4 h-4 inline mr-1" />
@@ -451,8 +451,8 @@ export const LoginForm: React.FC = () => {
               onClick={() => setMode("sso")}
               className={`flex-1 py-2 px-3 text-sm font-medium rounded-md transition-colors ${
                 loginMode === "sso"
-                  ? "bg-white text-blue-600 shadow-sm"
-                  : "text-gray-500 hover:text-gray-700"
+                  ? "bg-[hsl(var(--card))] text-[hsl(var(--primary))] shadow-sm ring-1 ring-[hsl(var(--border))]"
+                  : "text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
               }`}
             >
               <Fingerprint className="w-4 h-4 inline mr-1" />
@@ -463,8 +463,10 @@ export const LoginForm: React.FC = () => {
       )}
 
       {error && (
-        <div className="mb-6 p-4 bg-red-50 border border-red-100 rounded-xl animate-fade-in">
-          <p className="text-sm font-medium text-red-800">{error}</p>
+        <div className="mb-6 p-4 bg-red-50 border border-red-100 rounded-xl animate-fade-in dark:bg-red-950/40 dark:border-red-900">
+          <p className="text-sm font-medium text-red-800 dark:text-red-300">
+            {error}
+          </p>
         </div>
       )}
 
@@ -526,17 +528,19 @@ export const LoginForm: React.FC = () => {
               setAdOtp("");
               setError("");
             }}
-            className="flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors"
+            className="flex items-center gap-2 text-sm font-medium text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
             {t("auth.backToLogin")}
           </button>
 
           <div className="text-center space-y-2">
-            <h4 className="text-2xl font-semibold text-slate-900">
+            <h4 className="text-2xl font-semibold text-[hsl(var(--foreground))]">
               {t("auth.verifyYourAccount")}
             </h4>
-            <p className="text-sm text-slate-500">{t("auth.adOtpSent")}</p>
+            <p className="text-sm text-[hsl(var(--muted-foreground))]">
+              {t("auth.adOtpSent")}
+            </p>
           </div>
 
           <Input
@@ -627,7 +631,7 @@ export const LoginForm: React.FC = () => {
             {showForgotPassword && (
               <Link
                 to="/forgot-password"
-                className="text-sm font-medium text-blue-600 hover:text-blue-700 transition-colors"
+                className="text-sm font-medium text-[hsl(var(--primary))] hover:text-[hsl(var(--primary)/0.8)] transition-colors"
               >
                 {t("auth.forgotPassword")}
               </Link>
@@ -635,7 +639,7 @@ export const LoginForm: React.FC = () => {
           </div>
           {shouldVerifyTotp ? (
             <div className="space-y-3">
-              <p className="text-sm font-medium text-slate-800">
+              <p className="text-sm font-medium text-[hsl(var(--foreground))]">
                 {t("auth.sendCodeVia")}
               </p>
 
@@ -645,23 +649,23 @@ export const LoginForm: React.FC = () => {
                   onClick={() => setOtpMethod("sms")}
                   className={`flex items-center gap-3 rounded-xl border px-4 py-3 text-left transition-all ${
                     otpMethod === "sms"
-                      ? "border-blue-600 bg-blue-50 ring-1 ring-blue-600"
-                      : "border-slate-200 bg-white hover:border-slate-300"
+                      ? "border-[hsl(var(--primary))] bg-[hsl(var(--primary)/0.08)] ring-1 ring-[hsl(var(--primary))]"
+                      : "border-[hsl(var(--border))] bg-[hsl(var(--card))] hover:border-[hsl(var(--muted-foreground)/0.5)]"
                   }`}
                 >
                   <span
                     className={`flex h-5 w-5 items-center justify-center rounded-full border ${
                       otpMethod === "sms"
-                        ? "border-blue-600"
-                        : "border-slate-300"
+                        ? "border-[hsl(var(--primary))]"
+                        : "border-[hsl(var(--muted-foreground)/0.5)]"
                     }`}
                   >
                     {otpMethod === "sms" && (
-                      <span className="h-2.5 w-2.5 rounded-full bg-blue-600" />
+                      <span className="h-2.5 w-2.5 rounded-full bg-[hsl(var(--primary))]" />
                     )}
                   </span>
 
-                  <span className="text-sm font-medium text-slate-800">
+                  <span className="text-sm font-medium text-[hsl(var(--foreground))]">
                     {t("auth.sms")}
                   </span>
                 </button>
@@ -670,24 +674,24 @@ export const LoginForm: React.FC = () => {
                   onClick={() => setOtpMethod("whatsapp")}
                   className={`flex items-center gap-3 rounded-xl border p-4 transition-all ${
                     otpMethod === "whatsapp"
-                      ? "border-green-600 bg-green-50 ring-1 ring-green-600"
-                      : "border-slate-200 hover:border-slate-300"
+                      ? "border-[hsl(var(--primary))] bg-[hsl(var(--primary)/0.08)] ring-1 ring-[hsl(var(--primary))]"
+                      : "border-[hsl(var(--border))] bg-[hsl(var(--card))] hover:border-[hsl(var(--muted-foreground)/0.5)]"
                   }`}
                 >
                   <span
                     className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
                       otpMethod === "whatsapp"
-                        ? "border-green-600"
-                        : "border-slate-300"
+                        ? "border-[hsl(var(--primary))]"
+                        : "border-[hsl(var(--muted-foreground)/0.5)]"
                     }`}
                   >
                     {otpMethod === "whatsapp" && (
-                      <span className="h-2.5 w-2.5 rounded-full bg-green-600" />
+                      <span className="h-2.5 w-2.5 rounded-full bg-[hsl(var(--primary))]" />
                     )}
                   </span>
 
                   <div className="text-left">
-                    <p className="text-sm font-semibold text-slate-900">
+                    <p className="text-sm font-semibold text-[hsl(var(--foreground))]">
                       {t("auth.whatsapp")}
                     </p>
                   </div>
@@ -717,7 +721,7 @@ export const LoginForm: React.FC = () => {
               setLoginData(null);
               setLoginStep("login");
             }}
-            className="flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors"
+            className="flex items-center gap-2 text-sm font-medium text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
             {t("auth.backToLogin")}
@@ -725,13 +729,13 @@ export const LoginForm: React.FC = () => {
 
           {/* Heading */}
           <div className="text-center space-y-2 pt-2">
-            <h4 className="text-2xl font-semibold text-slate-900">
+            <h4 className="text-2xl font-semibold text-[hsl(var(--foreground))]">
               {t("auth.verifyYourAccount")}
             </h4>
 
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-[hsl(var(--muted-foreground))]">
               {t("auth.verificationCodeSentTo")}
-              <span className="text-sm ms-2  font-semibold text-slate-900">
+              <span className="text-sm ms-2  font-semibold text-[hsl(var(--foreground))]">
                 {maskPhoneNumber(loginData.user.phone)}
               </span>
             </p>
@@ -758,11 +762,11 @@ export const LoginForm: React.FC = () => {
       ) : null}
 
       {!isLdap && enableSignup ? (
-        <p className="mt-8 text-center text-gray-600">
+        <p className="mt-8 text-center text-[hsl(var(--muted-foreground))]">
           {t("auth.noAccount")}{" "}
           <Link
             to="/register"
-            className="font-semibold text-blue-600 hover:text-blue-700 transition-colors"
+            className="font-semibold text-[hsl(var(--primary))] hover:text-[hsl(var(--primary)/0.8)] transition-colors"
           >
             {t("auth.signUp")}
           </Link>
