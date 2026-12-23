@@ -159,7 +159,7 @@ export const CallRecordingHistoryPage: React.FC = () => {
 
   // The chosen user, fetched by id so the filter can show their name without
   // downloading the user list (FE-05).
-  const { user: selectedUser } = useUserById(userId);
+  const { user: selectedUser } = useUserById(userId === "all" ? null : userId);
 
   const activityOptions = [
     {
