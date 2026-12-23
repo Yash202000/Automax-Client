@@ -18,7 +18,6 @@ import {
   Trash2,
   Paperclip,
 } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
 import {
   useKpiPerformance,
   useKpiAvailableTransitions,
@@ -34,14 +33,14 @@ import {
   useCreatePerformanceEvidence,
   useDeletePerformanceEvidence,
 } from "../../../hooks/useKpi";
-import { userApi } from "../../../api/admin";
+import { UserPicker } from "../../../components/ui/UserPicker";
+import { useUserById } from "../../../hooks/useUserById";
 import { getBandColor, BAND_BAR_CLASS } from "../../../utils/kpiBand";
 import { kpiTransitionPermissionCode } from "../../../utils/kpiTransitionPermission";
 import { usePermissions } from "../../../hooks/usePermissions";
 import { Button } from "../../../components/ui/Button";
 import { Modal } from "../../../components/ui/Modal";
 import { Input } from "../../../components/ui/Input";
-import { Select } from "../../../components/ui/SelectInput";
 import type {
   KPIPerfStatus,
   WorkflowTransitionBrief,
@@ -610,18 +609,15 @@ function CorrectiveActionsPanel({ performanceId }: { performanceId: string }) {
   const canManage = canManageCorrectiveActions();
 
   const { data: actions, isLoading } = useCorrectiveActions(performanceId);
-  const { data: usersResp } = useQuery({
-    queryKey: ["admin", "users", "all"],
-    queryFn: () => userApi.list(1, 1000),
-    enabled: canManage,
-  });
-  const users = (usersResp as any)?.data ?? [];
   const createAction = useCreateCorrectiveAction();
   const updateStatus = useUpdateCorrectiveActionStatus();
 
   const [showForm, setShowForm] = useState(false);
   const [description, setDescription] = useState("");
   const [ownerId, setOwnerId] = useState("");
+  // FE-05: the owner is searched on the server as you type rather than loading
+  // the whole directory; the current pick is fetched by id to show its name.
+  const { user: ownerUser } = useUserById(ownerId || null);
   const [dueDate, setDueDate] = useState("");
 
   const [closeTarget, setCloseTarget] = useState<KpiCorrectiveAction | null>(
@@ -765,16 +761,17 @@ function CorrectiveActionsPanel({ performanceId }: { performanceId: string }) {
               className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
             />
           </div>
-          <Select
-            label={t("kpi.correctiveActions.owner") + " *"}
-            value={ownerId}
-            onChange={(v) => setOwnerId(v as string)}
-            searchable
-            options={users.map((u: any) => ({
-              value: u.id,
-              label: `${u.first_name} ${u.last_name}`,
-            }))}
-          />
+          <div>
+            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+              {t("kpi.correctiveActions.owner") + " *"}
+            </label>
+            <UserPicker
+              value={ownerId || null}
+              selectedUsers={ownerUser ? [ownerUser] : []}
+              onChange={(v) => setOwnerId(typeof v === "string" ? v : "")}
+              disabled={!canManage}
+            />
+          </div>
           <Input
             label={t("kpi.correctiveActions.dueDate")}
             type="date"

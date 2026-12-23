@@ -15,11 +15,12 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { callLogApi, callRecordingApi, userApi } from "../../../api/admin";
+import { callLogApi, callRecordingApi } from "../../../api/admin";
 import { AudioPlayer } from "../../../components/common/AudioPlayer";
 import { cn } from "@/lib/utils";
 import CallablePhone from "../../../components/common/CallablePhone";
-import Select from "@/components/ui/SelectInput";
+import { UserPicker } from "@/components/ui/UserPicker";
+import { useUserById } from "@/hooks/useUserById";
 import usePermissions from "@/hooks/usePermissions";
 import { PERMISSIONS } from "@/constants/permissions";
 
@@ -96,33 +97,15 @@ export const CallHistory: React.FC<CallHistoryProps> = ({ userId }) => {
     refetchOnWindowFocus: true,
   });
 
-  const { data: userData } = useQuery({
-    queryKey: ["admin", "users"],
-    queryFn: () => userApi.list(1, 1000),
-    enabled: !!viewAllCallLogs && !userId,
-  });
-
-  const users = [
-    {
-      label: t("callCentre.allUsers"),
-      value: "all",
-    },
-    ...(userData?.data.map((user) => ({
-      label:
-        [user.first_name, user.last_name].filter(Boolean).join(" ") ||
-        user.username,
-      value: user.id,
-    })) ?? []),
-  ];
-
   const getUserName = (user: any) =>
     [user?.first_name, user?.last_name].filter(Boolean).join(" ") ||
     user?.username;
 
-  const selectedAgent =
-    !userId && selectedUser !== "all"
-      ? userData?.data.find((u: any) => u.id === selectedUser)
-      : undefined;
+  // The chosen agent is fetched by id (FE-05), so their name, email and
+  // extension show without downloading the whole user list.
+  const { user: selectedAgent } = useUserById(
+    !userId && selectedUser !== "all" ? selectedUser : null,
+  );
   const selectedAgentId =
     userId || (selectedUser !== "all" ? selectedUser : undefined);
   const isAllView = !!viewAllCallLogs && !userId && selectedUser === "all";
@@ -261,15 +244,15 @@ export const CallHistory: React.FC<CallHistoryProps> = ({ userId }) => {
             ) : null}
           </div>
           {viewAllCallLogs && !userId ? (
-            <Select
-              searchable
-              clearable
+            <UserPicker
               className="w-56"
-              options={users}
-              value={selectedUser}
-              onChange={setSelectedUser}
-              placeholder="Select user"
-              size="sm"
+              value={selectedUser === "all" ? null : selectedUser}
+              selectedUsers={selectedAgent ? [selectedAgent] : []}
+              onChange={(v) =>
+                setSelectedUser(typeof v === "string" && v ? v : "all")
+              }
+              activeOnly={false}
+              placeholder={t("callCentre.allUsers")}
             />
           ) : null}
         </div>

@@ -203,6 +203,7 @@ const TreeNodeItem: React.FC<TreeNodeItemProps> = ({
             ? "cursor-pointer hover:bg-[hsl(var(--muted)/0.5)]"
             : "cursor-default hover:bg-[hsl(var(--muted)/0.3)]",
           isSelectable && isChecked && colorClasses[colorScheme].selected,
+          isSelectable && isChecked && "font-medium",
         )}
         style={{ paddingInlineStart: `${level * 16 + 8}px` }}
       >
@@ -380,6 +381,42 @@ export const HierarchicalTreeSelect: React.FC<HierarchicalTreeSelectProps> = ({
 
     return filterNodes(effectiveData);
   }, [effectiveData, searchQuery, i18n.language]);
+
+  // Selected entries first, at every level of the tree.
+  //
+  // Siblings are reordered, never lifted out of their parent, so the
+  // hierarchy still reads correctly: a selected child moves to the top of its
+  // own branch, and a branch containing a selection moves to the top of its
+  // own level. Only while the search box is empty — once the user is
+  // searching, matches stay in their natural order.
+  // The order is fixed when the tree opens and held until it closes.
+  // `pinnedIds` is a snapshot of the selection at mount, not the live one:
+  // the parent renders this component only while its dropdown is open, so a
+  // mount is an open. Sorting on the live selection would make a row jump to
+  // the top the instant it is ticked, pulling the next row under the
+  // pointer, so a second click would land on the wrong node.
+  const [pinnedIds] = useState<string[]>(selectedIds);
+
+  const orderedData = useMemo(() => {
+    if (searchQuery.trim()) return filteredData;
+    if (pinnedIds.length === 0) return filteredData;
+
+    const chosen = new Set(pinnedIds);
+    const holdsSelection = (node: TreeNode): boolean =>
+      chosen.has(node.id) || (node.children?.some(holdsSelection) ?? false);
+
+    const sortLevel = (nodes: TreeNode[]): TreeNode[] =>
+      nodes
+        .map((node) =>
+          node.children?.length
+            ? { ...node, children: sortLevel(node.children) }
+            : node,
+        )
+        // A stable sort keeps the original order inside each group.
+        .sort((a, b) => Number(holdsSelection(b)) - Number(holdsSelection(a)));
+
+    return sortLevel(filteredData);
+  }, [filteredData, searchQuery, pinnedIds]);
 
   const [expandedIds, setExpandedIds] = useState<string[]>(() => {
     // Auto-expand nodes that have selected children
@@ -586,12 +623,12 @@ export const HierarchicalTreeSelect: React.FC<HierarchicalTreeSelectProps> = ({
         className="border border-[hsl(var(--border))] rounded-xl overflow-y-auto p-2"
         style={{ maxHeight }}
       >
-        {filteredData.length === 0 ? (
+        {orderedData.length === 0 ? (
           <p className="text-sm text-[hsl(var(--muted-foreground))] text-center py-4">
             {emptyMessage}
           </p>
         ) : (
-          filteredData.map((node) => (
+          orderedData.map((node) => (
             <TreeNodeItem
               key={node.id}
               node={node}

@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { useQuery } from "@tanstack/react-query";
 import {
   ArrowLeft,
   ClipboardCheck,
@@ -23,7 +22,8 @@ import {
   useAssignReviewees,
   useRemoveAssignment,
 } from "../../hooks/useReviews";
-import { userApi } from "../../api/admin";
+import { UserPicker } from "../../components/ui/UserPicker";
+import { useUserById } from "../../hooks/useUserById";
 import type { ReviewAssignmentStatus } from "../../types/review";
 import { useConfirm } from "@/components/common/ConfirmProvider";
 
@@ -64,21 +64,17 @@ const AddAssignmentModal: React.FC<{
   const assignReviewees = useAssignReviewees();
   const [employeeId, setEmployeeId] = useState("");
   const [reviewerId, setReviewerId] = useState("");
-  // Load the user directory once so the dropdowns can render names instead of
-  // raw UUIDs. Same shape as GoalCreatePage's owner picker. Only fetched while
-  // the modal is open.
-  const { data: usersData } = useQuery({
-    queryKey: ["admin", "users", "review-assignment-picker"],
-    queryFn: () => userApi.list(1, 500),
-    enabled: open,
-    staleTime: 60_000,
-  });
-  const users = usersData?.data ?? [];
+  // FE-05: both fields search the directory on the server as you type, so
+  // every employee is reachable instead of only the first 500.
+  const { user: employeeUser } = useUserById(employeeId || null);
+  const { user: reviewerUser } = useUserById(reviewerId || null);
 
   if (!open) return null;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    // The pickers are not native inputs, so `required` no longer guards this.
+    if (!employeeId || !reviewerId) return;
     assignReviewees.mutate(
       {
         cycleId,
@@ -107,43 +103,25 @@ const AddAssignmentModal: React.FC<{
             <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
               {t("goals.reviews.addAssignmentModal.employee")}
             </label>
-            <select
-              required
-              value={employeeId}
-              onChange={(e) => setEmployeeId(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-            >
-              <option value="">
-                {t("goals.reviews.addAssignmentModal.selectEmployee")}
-              </option>
-              {users.map((u) => (
-                <option key={u.id} value={u.id}>
-                  {u.first_name} {u.last_name} ({u.email})
-                </option>
-              ))}
-            </select>
+            <UserPicker
+              value={employeeId || null}
+              selectedUsers={employeeUser ? [employeeUser] : []}
+              onChange={(v) => setEmployeeId(typeof v === "string" ? v : "")}
+              placeholder={t("goals.reviews.addAssignmentModal.selectEmployee")}
+            />
           </div>
           <div>
             <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
               {t("goals.reviews.addAssignmentModal.reviewer")}
             </label>
-            <select
-              required
-              value={reviewerId}
-              onChange={(e) => setReviewerId(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-            >
-              <option value="">
-                {t("goals.reviews.addAssignmentModal.selectReviewer")}
-              </option>
-              {users
-                .filter((u) => u.id !== employeeId)
-                .map((u) => (
-                  <option key={u.id} value={u.id}>
-                    {u.first_name} {u.last_name} ({u.email})
-                  </option>
-                ))}
-            </select>
+            <UserPicker
+              value={reviewerId || null}
+              selectedUsers={reviewerUser ? [reviewerUser] : []}
+              onChange={(v) => setReviewerId(typeof v === "string" ? v : "")}
+              // Nobody reviews themselves: keep the employee out of the list.
+              excludeIds={employeeId ? [employeeId] : undefined}
+              placeholder={t("goals.reviews.addAssignmentModal.selectReviewer")}
+            />
           </div>
           <div className="flex justify-end gap-3 pt-2">
             <button

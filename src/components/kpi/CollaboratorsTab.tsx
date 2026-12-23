@@ -12,12 +12,11 @@ import {
   Clock,
   AlertTriangle,
 } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "../ui/Button";
 import { Input, Select, Textarea } from "../ui/Input";
 import { MultiSelect } from "../ui/MultiSelect";
-import { userApi } from "../../api/admin";
+import { UserPicker } from "../ui/UserPicker";
 import {
   useKpiCollaboratorAssignments,
   useCreateKpiCollaboratorAssignment,
@@ -37,6 +36,7 @@ import type {
   KpiCollaboratorAssignment,
   KpiCollaboratorAssignmentRequest,
 } from "../../types/kpi";
+import type { User as UserType } from "../../types";
 import { useTranslation } from "react-i18next";
 import { useConfirm } from "@/components/common/ConfirmProvider";
 
@@ -89,45 +89,22 @@ export const CollaboratorsTab: React.FC<Props> = ({
   const { data: organizations = [] } = useOrganizations();
   const { data: metrics = [] } = useKpiMetrics(type, id);
 
-  const hasDeptFilter = (departmentFilterIds?.length ?? 0) > 0;
-  const { data: users = [] } = useQuery({
-    queryKey: ["users", "active", departmentFilterIds],
-    queryFn: async () => {
-      if (!hasDeptFilter) return [];
-      const res = await userApi.list(1, 500, "", [], departmentFilterIds!);
-      return res.data ?? [];
-    },
-  });
-
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
 
   // When editing, the assigned user and delegate user may fall outside the
-  // department filter. Include them so the Select doesn't render blank.
+  // department filter. Pass them to the pickers as already-known users so
+  // their names render before any search runs.
   const editingAssignment = editingId
     ? assignments.find((a) => a.id === editingId)
     : undefined;
-  const userOptions = React.useMemo(() => {
-    const opts = users.map((u: any) => ({
-      value: u.id,
-      label: `${u.first_name} ${u.last_name} (${u.email})`,
-    }));
-    const existingIds = new Set(users.map((u: any) => u.id));
-    const extraUsers = [
-      editingAssignment?.user,
-      editingAssignment?.delegate_for_user,
-    ].filter(Boolean);
-    for (const u of extraUsers) {
-      if (u && !existingIds.has(u.id)) {
-        opts.push({
-          value: u.id,
-          label: `${u.first_name} ${u.last_name} (${u.email})`,
-        });
-        existingIds.add(u.id);
-      }
-    }
-    return opts;
-  }, [users, editingAssignment]);
+  const knownUsers = React.useMemo(
+    () =>
+      [editingAssignment?.user, editingAssignment?.delegate_for_user].filter(
+        Boolean,
+      ) as UserType[],
+    [editingAssignment],
+  );
 
   const emptyForm: KpiCollaboratorAssignmentRequest = {
     user_id: "",
@@ -310,15 +287,23 @@ export const CollaboratorsTab: React.FC<Props> = ({
           </h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            <Select
-              label="User *"
-              value={form.user_id}
-              onChange={(e) =>
-                setForm((p) => ({ ...p, user_id: e.target.value }))
-              }
-              options={userOptions}
-              placeholder="Select a user"
-            />
+            <div>
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+                User *
+              </label>
+              <UserPicker
+                value={form.user_id || null}
+                selectedUsers={knownUsers}
+                onChange={(v) =>
+                  setForm((p) => ({
+                    ...p,
+                    user_id: typeof v === "string" ? v : "",
+                  }))
+                }
+                departmentIds={departmentFilterIds}
+                placeholder="Select a user"
+              />
+            </div>
             <Select
               label="User Category *"
               value={form.user_category}
@@ -436,18 +421,25 @@ export const CollaboratorsTab: React.FC<Props> = ({
             <p className="text-sm font-medium text-slate-700 dark:text-slate-300">
               Delegation (optional)
             </p>
-            <Select
-              label="Delegate For"
-              value={form.delegate_for_user_id ?? ""}
-              onChange={(e) =>
-                setForm((p) => ({
-                  ...p,
-                  delegate_for_user_id: e.target.value || undefined,
-                }))
-              }
-              options={userOptions}
-              placeholder="Select a user"
-            />
+            <div>
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+                Delegate For
+              </label>
+              <UserPicker
+                value={form.delegate_for_user_id ?? null}
+                selectedUsers={knownUsers}
+                onChange={(v) =>
+                  setForm((p) => ({
+                    ...p,
+                    delegate_for_user_id:
+                      typeof v === "string" && v ? v : undefined,
+                  }))
+                }
+                departmentIds={departmentFilterIds}
+                placeholder="Select a user"
+                allowClear
+              />
+            </div>
             <Textarea
               label="Delegation Reason"
               value={form.delegation_reason ?? ""}

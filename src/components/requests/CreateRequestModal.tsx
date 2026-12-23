@@ -19,13 +19,13 @@ import {
 } from "lucide-react";
 import { Button, TreeSelect } from "../ui";
 import { LazyLocationPicker as LocationPicker } from "../ui/LazyLocationPicker";
+import { UserPicker } from "../ui/UserPicker";
 import type { TreeSelectNode, LocationData } from "../ui";
 import {
   requestApi,
   classificationApi,
   workflowApi,
   departmentApi,
-  userApi,
   incidentApi,
   locationApi,
   lookupApi,
@@ -189,13 +189,6 @@ export const CreateRequestModal: React.FC<CreateRequestModalProps> = ({
     enabled: isOpen,
   });
 
-  // Query for users (potential assignees)
-  const { data: usersData } = useQuery({
-    queryKey: ["users"],
-    queryFn: () => userApi.list(1, 100),
-    enabled: isOpen,
-  });
-
   // Query for locations
   const { data: locationsData } = useQuery({
     queryKey: ["locations", "tree"],
@@ -259,7 +252,6 @@ export const CreateRequestModal: React.FC<CreateRequestModalProps> = ({
   const rawClassifications = classificationsData?.data || [];
   const workflows = workflowsData?.data || [];
   const departments = departmentsData?.data || [];
-  const users = usersData?.data || [];
   const rawLocations = locationsData?.data || [];
   const searchedIncidents = incidentsData?.data || [];
 
@@ -1443,29 +1435,17 @@ export const CreateRequestModal: React.FC<CreateRequestModalProps> = ({
                     )}
                   </h4>
 
-                  <select
-                    value={selectedAssignee?.id || ""}
-                    onChange={(e) => {
-                      const user = users.find((u) => u.id === e.target.value);
-                      setSelectedAssignee(user || null);
-                    }}
-                    className={cn(
-                      "w-full px-4 py-2 bg-[hsl(var(--background))] border rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500",
-                      errors.assignee
-                        ? "border-red-500"
-                        : "border-[hsl(var(--border))]",
-                    )}
-                  >
-                    <option value="">{t("requests.selectAssignee")}</option>
-                    {users.map((user) => (
-                      <option key={user.id} value={user.id}>
-                        {user.first_name} {user.last_name} ({user.username})
-                      </option>
-                    ))}
-                  </select>
-                  {errors.assignee && (
-                    <p className="text-xs text-red-500">{errors.assignee}</p>
-                  )}
+                  <UserPicker
+                    value={selectedAssignee?.id || null}
+                    selectedUsers={selectedAssignee ? [selectedAssignee] : []}
+                    onChange={(_v, picked) =>
+                      setSelectedAssignee(
+                        (Array.isArray(picked) ? picked[0] : picked) || null,
+                      )
+                    }
+                    placeholder={t("requests.selectAssignee")}
+                    error={errors.assignee}
+                  />
                 </div>
               )}
 

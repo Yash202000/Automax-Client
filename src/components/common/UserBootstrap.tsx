@@ -1,6 +1,5 @@
 import React, { useMemo } from "react";
 import { useAuthStore } from "../../stores/authStore";
-import { useAllUsers } from "../../hooks/useAllUsers";
 import SoftPhone from "../sip/Softphone";
 import { useSettings } from "../../contexts/SettingsContext";
 import { useSoftphoneStore } from "../../stores/softphoneStore";
@@ -40,10 +39,6 @@ export const UserBootstrap: React.FC<{ children: React.ReactNode }> = ({
   const isCintrixCti =
     (window.APP_CONFIG?.CTI_PROVIDER ?? import.meta.env.VITE_CTI_PROVIDER) ===
     "cintrix";
-
-  // Warm the shared user list once signed in (no-op until authenticated).
-  // Data is not read here, so refetches don't re-render this component.
-  useAllUsers();
 
   const { showWarning, remainingSeconds, totalWarningSeconds, stayLoggedIn } =
     useInactivityTimeout();

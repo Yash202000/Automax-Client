@@ -8,7 +8,7 @@ import { useCreateGoal, useGoal } from "../../hooks/useGoals";
 import { useActiveGoalTemplates } from "../../hooks/useGoalTemplates";
 import { useCategoryTree } from "../../hooks/useCategories";
 import { metricApi } from "../../api/goals";
-import { userApi, departmentApi } from "../../api/admin";
+import { departmentApi } from "../../api/admin";
 import { useAuthStore } from "../../stores/authStore";
 import { GOAL_PRIORITY_OPTIONS } from "../../types/goal";
 import type {
@@ -21,6 +21,8 @@ import type { Category } from "../../types/category";
 import { ParentGoalSelector } from "../../components/goals/ParentGoalSelector";
 import { isHiddenModulePath } from "../../constants/hiddenModules";
 import Select from "../../components/ui/SelectInput";
+import { UserPicker } from "../../components/ui/UserPicker";
+import { useUserById } from "../../hooks/useUserById";
 
 // Flatten the category tree into a sorted flat list for select rendering.
 const flattenCategories = (
@@ -91,15 +93,13 @@ export const GoalCreatePage: React.FC = () => {
     setParentInitialized(true);
   }
 
-  const { data: usersData } = useQuery({
-    queryKey: ["admin", "users"],
-    queryFn: () => userApi.list(1, 100),
-  });
+  // Searches the directory on the server as you type (FE-05), so any user
+  // can be set as owner rather than only the first page.
+  const { user: ownerUser } = useUserById(form.owner_id || null);
   const { data: departmentsData } = useQuery({
     queryKey: ["admin", "departments"],
     queryFn: () => departmentApi.list(),
   });
-  const users = usersData?.data || [];
   const departments = departmentsData?.data || [];
 
   const templateOptions = activeTemplates.map((tpl) => ({
@@ -116,11 +116,6 @@ export const GoalCreatePage: React.FC = () => {
   const priorityOptions = GOAL_PRIORITY_OPTIONS.map((opt) => ({
     value: opt.value,
     label: t(`goals.badges.priority.${opt.value}`, { defaultValue: opt.label }),
-  }));
-
-  const ownerOptions = users.map((u) => ({
-    value: u.id,
-    label: `${u.first_name} ${u.last_name} (${u.email})`,
   }));
 
   const departmentOptions = departments.map((d) => ({
@@ -399,14 +394,14 @@ export const GoalCreatePage: React.FC = () => {
                 {t("goals.create.fields.owner")}{" "}
                 <span className="text-red-500">*</span>
               </label>
-              <Select
-                value={form.owner_id}
-                onChange={(value) => handleChange("owner_id", value)}
-                options={ownerOptions}
+              <UserPicker
+                value={form.owner_id || null}
+                selectedUsers={ownerUser ? [ownerUser] : []}
+                onChange={(v) =>
+                  handleChange("owner_id", typeof v === "string" ? v : "")
+                }
                 placeholder={t("goals.create.fields.selectOwner")}
-                searchable
                 searchPlaceholder={t("goals.create.fields.searchOwner")}
-                clearable
               />
               {errors.owner_id && (
                 <p className="mt-1 text-sm text-red-600 dark:text-red-400">

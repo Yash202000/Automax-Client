@@ -41,6 +41,8 @@ import type {
 } from "../../types";
 import { cn } from "@/lib/utils";
 import { usePermissions } from "../../hooks/usePermissions";
+import { UserPicker } from "../../components/ui/UserPicker";
+import { useUserById } from "../../hooks/useUserById";
 import { PERMISSIONS } from "../../constants/permissions";
 import { toast } from "sonner";
 
@@ -260,12 +262,9 @@ export const DepartmentDetailPage: React.FC = () => {
     (r: Role) => r.code === "supervisor",
   )?.id;
 
-  const { data: supervisorUsers } = useQuery({
-    queryKey: ["admin", "users", "supervisor", supervisorRoleId],
-    queryFn: () =>
-      userApi.list(1, 100, "", supervisorRoleId ? [supervisorRoleId] : []),
-    enabled: !!supervisorRoleId && (isEditModalOpen || editingRoles),
-  });
+  // FE-05: supervisors are searched on the server as you type, so every user
+  // with the supervisor role is reachable; the saved pick is fetched by id.
+  const { user: supervisorUser } = useUserById(editForm.supervisor_id || null);
 
   const updateMutation = useMutation({
     mutationFn: (data: DepartmentUpdateRequest) =>
@@ -1651,25 +1650,19 @@ export const DepartmentDetailPage: React.FC = () => {
                     <label className="block text-sm font-medium text-[hsl(var(--foreground))] mb-2">
                       {t("departments.supervisor")}
                     </label>
-                    <select
-                      value={editForm.supervisor_id}
-                      onChange={(e) =>
+                    <UserPicker
+                      value={editForm.supervisor_id || null}
+                      selectedUsers={supervisorUser ? [supervisorUser] : []}
+                      onChange={(v) =>
                         setEditForm({
                           ...editForm,
-                          supervisor_id: e.target.value,
+                          supervisor_id: typeof v === "string" ? v : "",
                         })
                       }
-                      className="w-full px-4 py-2.5 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-xl text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))] transition-all"
-                    >
-                      <option value="">{t("departments.noSupervisor")}</option>
-                      {supervisorUsers?.data?.map((user: User) => (
-                        <option key={user.id} value={user.id}>
-                          {user.first_name || user.last_name
-                            ? `${user.first_name ?? ""} ${user.last_name ?? ""}`.trim()
-                            : user.username}
-                        </option>
-                      ))}
-                    </select>
+                      roleIds={supervisorRoleId ? [supervisorRoleId] : []}
+                      placeholder={t("departments.noSupervisor")}
+                      allowClear
+                    />
                   </div>
 
                   {/* Locations */}

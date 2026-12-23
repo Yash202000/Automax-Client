@@ -34,9 +34,11 @@ import {
   type TreeNode,
 } from "../../components/ui";
 import { DatePicker } from "../../components/ui/Datepicker";
-import { userApi, locationApi, classificationApi } from "../../api/admin";
+import { locationApi, classificationApi } from "../../api/admin";
 import type { TreeSelectNode } from "../../utils/treeUtils";
 import type { User } from "../../types";
+import { UserPicker } from "../../components/ui/UserPicker";
+import { useUserById } from "../../hooks/useUserById";
 import { parseApiError } from "./apiError";
 import {
   UNIT_FIELD_RULES,
@@ -229,10 +231,6 @@ const UnitFormInner: React.FC<{ id?: string; existing?: Resource }> = ({
     queryKey: ["dispatcher", "fire-stations", "all"],
     queryFn: servicePointApi.all,
   });
-  const { data: usersData } = useQuery({
-    queryKey: ["admin", "users", "dispatcher-drivers"],
-    queryFn: () => userApi.list(1, 100),
-  });
   const { data: locationsData } = useQuery({
     queryKey: ["admin", "locations", "tree"],
     queryFn: () => locationApi.getTree(),
@@ -242,11 +240,12 @@ const UnitFormInner: React.FC<{ id?: string; existing?: Resource }> = ({
     queryFn: () => classificationApi.getTree(),
   });
 
-  const users: User[] = usersData?.data ?? [];
-  const userOptions = users.map((u) => ({
-    value: u.id,
-    label: `${u.first_name ?? ""} ${u.last_name ?? ""}`.trim() || u.username,
-  }));
+  // FE-05: driver and partner are searched on the server instead of loading a
+  // page of users; the saved picks are fetched by id so their names still show.
+  const { user: driverUser } = useUserById(form.driver_user_id || null);
+  const { user: partnerUser } = useUserById(form.partner_user_id || null);
+  const userLabel = (u: User) =>
+    `${u.first_name ?? ""} ${u.last_name ?? ""}`.trim() || u.username;
   const locationsTree = useMemo(
     () => toTreeNodes(locationsData?.data),
     [locationsData?.data],
@@ -557,26 +556,43 @@ const UnitFormInner: React.FC<{ id?: string; existing?: Resource }> = ({
         icon={UserRound}
         title={t("unitManagement.tabDriver", "Unit Driver Details")}
       >
-        <Select
-          label={t("unitManagement.driver", "Driver")}
-          value={form.driver_user_id}
-          onChange={text("driver_user_id")}
-          placeholder={t("unitManagement.selectDriver", "Select driver")}
-          options={userOptions}
-          error={err("driver_user_id")}
-        />
-        <Select
-          label={t("unitManagement.partner", "Partner")}
-          value={form.partner_user_id}
-          onChange={text("partner_user_id")}
-          placeholder={t("unitManagement.selectPartner", "Select partner")}
-          options={userOptions.filter((o) => o.value !== form.driver_user_id)}
-          error={
-            submitted && partnerNeedsDriver
-              ? t("unitManagement.driverRequired", "Select a driver first")
-              : err("partner_user_id")
-          }
-        />
+        <div>
+          <label className="block text-sm font-medium text-[hsl(var(--foreground))] mb-1.5">
+            {t("unitManagement.driver", "Driver")}
+          </label>
+          <UserPicker
+            value={form.driver_user_id || null}
+            selectedUsers={driverUser ? [driverUser] : []}
+            onChange={(v) =>
+              set("driver_user_id")((typeof v === "string" ? v : "") as never)
+            }
+            getLabel={userLabel}
+            placeholder={t("unitManagement.selectDriver", "Select driver")}
+            error={err("driver_user_id")}
+            allowClear
+          />
+        </div>
+        <div>
+          <label className="block text-sm font-medium text-[hsl(var(--foreground))] mb-1.5">
+            {t("unitManagement.partner", "Partner")}
+          </label>
+          <UserPicker
+            value={form.partner_user_id || null}
+            selectedUsers={partnerUser ? [partnerUser] : []}
+            onChange={(v) =>
+              set("partner_user_id")((typeof v === "string" ? v : "") as never)
+            }
+            getLabel={userLabel}
+            excludeIds={form.driver_user_id ? [form.driver_user_id] : undefined}
+            placeholder={t("unitManagement.selectPartner", "Select partner")}
+            error={
+              submitted && partnerNeedsDriver
+                ? t("unitManagement.driverRequired", "Select a driver first")
+                : err("partner_user_id")
+            }
+            allowClear
+          />
+        </div>
       </Section>
 
       <Section

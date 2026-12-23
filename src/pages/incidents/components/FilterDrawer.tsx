@@ -23,6 +23,8 @@ import {
 import { usePermissions } from "../../../hooks/usePermissions";
 import { PERMISSIONS } from "../../../constants/permissions";
 import { useAuthStore } from "../../../stores/authStore";
+import { useDebounce } from "../../../hooks/useDebounce";
+import { useUsersByIds } from "../../../hooks/useUserById";
 import type { FeedFilters, SlaFilter } from "../../../types";
 import { priorityTone, stateTone } from "@/utils/incidentTone";
 import {
@@ -423,39 +425,37 @@ export function FilterDrawer({
   });
   const [transSearch, setTransSearch] = useState("");
 
-  /* assignees */
+  /* assignees — searched on the server (FE-05) rather than loading a fixed
+     first page, so every user is reachable from this filter. */
+  const [userSearch, setUserSearch] = useState("");
+  const debouncedUserSearch = useDebounce(userSearch, 300);
   const { data: usersData } = useQuery({
-    queryKey: ["admin", "users", 1, 100],
-    queryFn: () => userApi.list(1, 100),
+    queryKey: ["admin", "users", "filter-drawer", debouncedUserSearch],
+    queryFn: () => userApi.list(1, 50, debouncedUserSearch),
+    enabled: openBox === "assignee",
     staleTime: 300_000,
   });
-  const [userSearch, setUserSearch] = useState("");
-  const userOptions = useMemo(() => {
-    const users = usersData?.data || [];
-    const q = userSearch.trim().toLowerCase();
-    return users
-      .filter((u) => {
-        if (!q) return true;
-        const label =
-          `${u.first_name || ""} ${u.last_name || ""} ${u.username} ${u.email || ""}`.toLowerCase();
-        return label.includes(q);
-      })
-      .slice(0, 50)
-      .map((u) => ({
+  const userOptions = useMemo(
+    () =>
+      (usersData?.data || []).map((u) => ({
         id: u.id,
         label:
           [u.first_name, u.last_name].filter(Boolean).join(" ") || u.username,
-      }));
-  }, [usersData, userSearch]);
+      })),
+    [usersData],
+  );
+  // Chip labels come from per-id lookups so a selected user still shows a name
+  // when they are not in the current search results.
+  const { byId: assigneeById } = useUsersByIds(draft.assigneeIds);
   const userMap = useMemo(() => {
     const m = new Map<string, string>();
-    for (const u of usersData?.data || [])
+    for (const [id, u] of assigneeById)
       m.set(
-        u.id,
+        id,
         [u.first_name, u.last_name].filter(Boolean).join(" ") || u.username,
       );
     return m;
-  }, [usersData]);
+  }, [assigneeById]);
 
   /* trees */
   const { data: deptData } = useQuery({

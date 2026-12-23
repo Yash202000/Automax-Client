@@ -36,7 +36,6 @@ import { CreateRequestModal } from "../../components/requests";
 import {
   incidentApi,
   requestApi,
-  userApi,
   commentTemplateApi,
   feedbackTemplateApi,
   departmentApi,
@@ -49,7 +48,6 @@ import type {
   AvailableTransition,
   LookupValue,
   TransitionHistory,
-  User as UserType,
 } from "../../types";
 import { getNodePath, type TreeSelectNode } from "../../utils/treeUtils";
 import { cn, getLocalizedName } from "@/lib/utils";
@@ -57,6 +55,8 @@ import { usePermissions } from "../../hooks/usePermissions";
 import { PERMISSIONS } from "../../constants/permissions";
 import { generateRecordTitle } from "@/utils/generateLocalizedTitle";
 import { resolveSourceLabel } from "@/utils/sourceLabel";
+import { UserPicker } from "../../components/ui/UserPicker";
+import { useUserById } from "../../hooks/useUserById";
 
 export const RequestDetailPage: React.FC = () => {
   const { t, i18n } = useTranslation();
@@ -99,6 +99,8 @@ export const RequestDetailPage: React.FC = () => {
   );
   const [assignModalOpen, setAssignModalOpen] = useState(false);
   const [selectedAssignee, setSelectedAssignee] = useState<string>("");
+  // FE-05: the assignee list is searched on the server instead of loading the
+  // first 100 users; the current pick is fetched by id so it still renders.
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [deleteModalOpen, setDeleteModalOpen] = useState<boolean>(false);
 
@@ -156,11 +158,6 @@ export const RequestDetailPage: React.FC = () => {
     enabled: !!id,
   });
 
-  const { data: usersData } = useQuery({
-    queryKey: ["admin", "users", 1, 100],
-    queryFn: () => userApi.list(1, 100),
-  });
-
   const { data: fcDepartmentsData } = useQuery({
     queryKey: ["admin", "departments", "tree"],
     queryFn: () => departmentApi.getTree(),
@@ -186,12 +183,13 @@ export const RequestDetailPage: React.FC = () => {
     },
   });
 
+  const { user: assigneeUser } = useUserById(selectedAssignee || null);
+
   const request = requestData?.data;
   const availableTransitions = transitionsData?.data || [];
   const history = historyData?.data || [];
   const comments = combinedCommentData || [];
   const attachments = attachmentsData?.data || [];
-  const users = usersData?.data || [];
 
   const classificationPath = useMemo(() => {
     if (!request?.classification?.id || !fcClassificationsData?.data) return [];
@@ -1468,20 +1466,14 @@ export const RequestDetailPage: React.FC = () => {
                 <label className="block text-sm font-medium text-[hsl(var(--foreground))] mb-2">
                   {t("requests.selectAssignee")}
                 </label>
-                <select
-                  value={selectedAssignee}
-                  onChange={(e) => setSelectedAssignee(e.target.value)}
-                  className="w-full px-4 py-2.5 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm"
-                >
-                  <option value="">{t("requests.selectUser")}</option>
-                  {users.map((user: UserType) => (
-                    <option key={user.id} value={user.id}>
-                      {user.first_name
-                        ? `${user.first_name} ${user.last_name || ""}`
-                        : user.username}
-                    </option>
-                  ))}
-                </select>
+                <UserPicker
+                  value={selectedAssignee || null}
+                  selectedUsers={assigneeUser ? [assigneeUser] : []}
+                  onChange={(v) =>
+                    setSelectedAssignee(typeof v === "string" ? v : "")
+                  }
+                  placeholder={t("requests.selectUser")}
+                />
               </div>
 
               <div className="flex justify-end gap-3 pt-4 border-t border-[hsl(var(--border))]">

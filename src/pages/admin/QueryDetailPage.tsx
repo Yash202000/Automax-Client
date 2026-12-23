@@ -148,11 +148,6 @@ export const QueryDetailPage: React.FC = () => {
     enabled: !!id,
   });
 
-  useQuery({
-    queryKey: ["admin", "users", 1, 100],
-    queryFn: () => userApi.list(1, 100),
-  });
-
   const query = queryData?.data;
   const availableTransitions = transitionsData?.data || [];
   const history = historyData?.data || [];

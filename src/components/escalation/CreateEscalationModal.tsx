@@ -19,7 +19,6 @@ import MultiTreeSelect from "../ui/MultiTreeSelect";
 import type { TreeNode } from "../ui/HierarchicalTreeSelect";
 import {
   classificationApi,
-  userApi,
   // locationApi,
   escalationApi,
   notificationTemplateApi,
@@ -32,7 +31,7 @@ import type {
 } from "../../types";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "../../stores/authStore";
-import MultiSelect from "../ui/MultiSelect";
+import { UserPicker } from "../ui/UserPicker";
 import Select from "../ui/SelectInput";
 import { toast } from "sonner";
 import TargetPicker from "./TargetPicker";
@@ -98,25 +97,6 @@ export const CreateEscalationModal: React.FC<CreateEscalationProps> = ({
       enabled: isOpen,
     });
 
-  // Query for users (potential assignees).
-  // MultiSelect below filters client-side over whatever is fetched here, so every
-  // page must be pulled in — a fixed limit silently hides users past the cutoff
-  // as the user base grows.
-  const { data: usersData } = useQuery({
-    queryKey: ["users", "escalation-group-picker"],
-    queryFn: async () => {
-      const pageSize = 200;
-      const first = await userApi.list(1, pageSize);
-      let all = first.data;
-      for (let page = 2; page <= first.total_pages; page++) {
-        const next = await userApi.list(page, pageSize);
-        all = all.concat(next.data);
-      }
-      return { ...first, data: all };
-    },
-    enabled: isOpen,
-  });
-
   const { data: emailTemplatesData } = useQuery({
     queryKey: ["notification-templates", "email", "escalation"],
     queryFn: () =>
@@ -150,9 +130,6 @@ export const CreateEscalationModal: React.FC<CreateEscalationProps> = ({
   // });
 
   const rawClassifications = classificationsData?.data || [];
-  // Only offer active users as new escalation recipients; an already-selected
-  // user who was later deactivated is still preserved via the "invisible" merge below.
-  const users = (usersData?.data || []).filter((u) => u.is_active);
   // const rawLocations = locationsData?.data || [];
 
   // Filter classifications based on user's assignments (unless super admin)
@@ -505,26 +482,20 @@ export const CreateEscalationModal: React.FC<CreateEscalationProps> = ({
                   <span className="text-red-500">*</span>
                 </h4>
 
-                <MultiSelect
-                  options={users.map((u) => ({
-                    label: `${u.first_name} ${u.last_name} (${u.username})`,
-                    value: u.id,
-                  }))}
+                {/* Searches users on the server as you type and pages them
+                    in on scroll (FE-05), so any user is selectable however
+                    large the organisation grows. Passing `selectedUsers`
+                    back keeps an already-chosen user's name visible even
+                    when the current search doesn't return them. */}
+                <UserPicker
+                  multiple
                   value={selectedUsers.map((u) => u.id)}
-                  onChange={(ids) => {
-                    const idSet = new Set(ids);
-                    // Preserve already-selected users not visible in the options list
-                    const optionIds = new Set(users.map((u) => u.id));
-                    const invisible = selectedUsers.filter(
-                      (u) => !optionIds.has(u.id) && idSet.has(u.id),
-                    );
-                    const visible = users.filter((u) => idSet.has(u.id));
-                    setSelectedUsers([...invisible, ...visible]);
-                  }}
+                  selectedUsers={selectedUsers}
+                  onChange={(_ids, users) =>
+                    setSelectedUsers(users as UserType[])
+                  }
                   placeholder={t("escalation.userPlaceholder")}
                   error={errors?.assignee}
-                  maxTagCount={1}
-                  searchable
                 />
               </div>
               {/* Classifications — multi select */}

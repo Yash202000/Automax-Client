@@ -18,11 +18,12 @@ import {
 } from "lucide-react";
 import {
   callRecordingApi,
-  userApi,
   type CallRecordingHistoryEntry,
   type RecordingActivity,
 } from "../../api/admin";
 import Select from "@/components/ui/SelectInput";
+import { UserPicker } from "@/components/ui/UserPicker";
+import { useUserById } from "@/hooks/useUserById";
 import { DataTable, type DataTableColumn } from "@/components/ui/DataTable";
 import { DatePickerWithRange } from "@/ui/date-range-picker";
 import { useDebounce } from "@/hooks/useDebounce";
@@ -156,27 +157,9 @@ export const CallRecordingHistoryPage: React.FC = () => {
       count < 1,
   });
 
-  const { data: userData } = useQuery({
-    queryKey: ["admin", "users"],
-    queryFn: () => userApi.list(1, 1000),
-    retry: false,
-  });
-
-  const userOptions = useMemo(
-    () => [
-      {
-        label: t("callCentre.recordingHistory.filters.allUsers"),
-        value: "all",
-      },
-      ...(userData?.data?.map((user: any) => ({
-        label:
-          [user.first_name, user.last_name].filter(Boolean).join(" ") ||
-          user.username,
-        value: user.id,
-      })) ?? []),
-    ],
-    [userData, t],
-  );
+  // The chosen user, fetched by id so the filter can show their name without
+  // downloading the user list (FE-05).
+  const { user: selectedUser } = useUserById(userId);
 
   const activityOptions = [
     {
@@ -464,14 +447,14 @@ export const CallRecordingHistoryPage: React.FC = () => {
           <span className="block text-[11px] font-medium uppercase tracking-wide text-muted-foreground mb-1">
             {t("callCentre.recordingHistory.filters.user")}
           </span>
-          <Select
-            searchable
-            clearable
-            options={userOptions}
-            value={userId}
+          <UserPicker
+            value={userId ?? null}
+            selectedUsers={selectedUser ? [selectedUser] : []}
             onChange={(v) =>
-              updateParams({ user_id: v && v !== "all" ? v : null })
+              updateParams({ user_id: typeof v === "string" ? v : null })
             }
+            activeOnly={false}
+            placeholder={t("callCentre.recordingHistory.filters.allUsers")}
           />
         </div>
         <div className="w-full lg:w-auto">
