@@ -790,6 +790,8 @@
     "onTrack": "ضمن المسار",
     "convertedTo": "تم التحويل إلى",
     "viewRequest": "عرض الطلب",
+    "linkedComplaint": "الشكوى المرتبطة",
+    "viewComplaint": "عرض الشكوى",
     "convertToRequest": "تحويل إلى طلب",
     "feedback": "التقييم",
     "rateExperience": "قيّم تجربتك",
