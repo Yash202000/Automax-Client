@@ -108,11 +108,12 @@ export const CallHistory: React.FC<CallHistoryProps> = ({ userId }) => {
   const { byId: agentById } = useUsersByIds(agentIds);
   const agentUsers = useMemo(() => [...agentById.values()], [agentById]);
 
-  // "All users" and picked users exclude each other; none picked = All users.
+  // None picked = All users. The picker emits real ids only, so the "all"
+  // sentinel the old MultiSelect carried as an option can no longer arrive
+  // in `next`; it is still the stored value for "no filter".
   const changeUsers = (next: string[]) => {
-    const addedAll = next.includes("all") && !selectedUsers.includes("all");
     const picked = next.filter((v) => v !== "all");
-    setSelectedUsers(addedAll || picked.length === 0 ? ["all"] : picked);
+    setSelectedUsers(picked.length === 0 ? ["all"] : picked);
   };
 
   const { data, isLoading, refetch, isFetching, error } = useQuery({

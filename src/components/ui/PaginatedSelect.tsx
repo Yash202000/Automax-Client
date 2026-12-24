@@ -5,6 +5,7 @@ import React, {
   useRef,
   useState,
 } from "react";
+import { createPortal } from "react-dom";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Check, ChevronDown, Loader2, Search, X } from "lucide-react";
@@ -15,6 +16,9 @@ import {
   PICKER_PAGE_SIZE,
   pickerTermFor,
 } from "@/constants/pickers";
+
+/** Max height of the dropdown panel, in px; matches `max-h-60` on the list. */
+const PANEL_MAX_HEIGHT = 288;
 
 /** One page of results, as the paginated list APIs return them. */
 export interface PickerPage<T> {
@@ -119,8 +123,14 @@ export function PaginatedSelect<T>({
   // a selection keeps its label even once the search no longer returns it.
   // Deriving this rather than caching it keeps the component free of state
   // that could fall out of step with `value`.
+  // Records the user has picked in this session. Choosing from search results
+  // clears the term, and the default results that come back need not contain
+  // that record — without remembering it here its label would fall back to a
+  // raw id. Keyed by id, so it never grows beyond the records picked.
+  const pickedRef = useRef(new Map<string, T>());
+
   const known = useMemo(() => {
-    const merged = new Map<string, T>();
+    const merged = new Map<string, T>(pickedRef.current);
     for (const item of selectedItems ?? []) merged.set(getId(item), item);
     return merged;
   }, [selectedItems, getId]);
@@ -236,8 +246,11 @@ export function PaginatedSelect<T>({
   // it a no-op, so each page is fetched exactly once however often this runs.
   const requestedPageRef = useRef(1);
 
+  // Reset on close AND on a new term: a new search starts from one loaded
+  // page, so a guard left at the old term's page number would block its
+  // page 2 (`requestedPageRef.current >= nextPage`).
   useEffect(() => {
-    if (!open) requestedPageRef.current = 1;
+    requestedPageRef.current = 1;
   }, [open, searchTerm]);
 
   const handleListScroll = useCallback(
@@ -256,11 +269,56 @@ export function PaginatedSelect<T>({
     [hasNextPage, isFetchingNextPage, fetchNextPage, data],
   );
 
-  // Close on outside click.
+  // The panel is portalled to <body> so a scrollable ancestor (every modal
+  // body is `overflow-y-auto`) cannot clip it. That means positioning it
+  // against the viewport by hand, and re-measuring whenever anything moves.
+  const [panelRect, setPanelRect] = useState<{
+    top: number;
+    left: number;
+    width: number;
+    openUp: boolean;
+  } | null>(null);
+
+  useEffect(() => {
+    if (!open) {
+      setPanelRect(null);
+      return;
+    }
+    const measure = () => {
+      const el = containerRef.current;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      // Flip above the control when there is not room below for the panel.
+      const below = window.innerHeight - r.bottom;
+      const openUp = below < PANEL_MAX_HEIGHT && r.top > below;
+      setPanelRect({
+        top: openUp ? r.top : r.bottom,
+        left: r.left,
+        width: r.width,
+        openUp,
+      });
+    };
+    measure();
+    // `true` for the capture phase: catches scrolling of any ancestor, which
+    // is what moves the trigger inside a modal body.
+    window.addEventListener("scroll", measure, true);
+    window.addEventListener("resize", measure);
+    return () => {
+      window.removeEventListener("scroll", measure, true);
+      window.removeEventListener("resize", measure);
+    };
+  }, [open]);
+
+  // Close on outside click. The panel lives outside `containerRef` now, so it
+  // has to be checked separately or every click inside it would close it.
+  const panelRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
     const onDown = (e: MouseEvent) => {
-      if (!containerRef.current?.contains(e.target as Node)) setOpen(false);
+      const target = e.target as Node;
+      if (containerRef.current?.contains(target)) return;
+      if (panelRef.current?.contains(target)) return;
+      setOpen(false);
     };
     document.addEventListener("mousedown", onDown);
     return () => document.removeEventListener("mousedown", onDown);
@@ -288,6 +346,8 @@ export function PaginatedSelect<T>({
   const handleSelect = (item: T) => {
     if (isOptionDisabled?.(item)) return;
     const id = getId(item);
+    // Remember it so its label survives the search being cleared.
+    pickedRef.current.set(id, item);
     if (multiple) {
       const next = selectedIds.includes(id)
         ? selectedIds.filter((x) => x !== id)
@@ -307,7 +367,11 @@ export function PaginatedSelect<T>({
   };
 
   const selectedLabels = useMemo(() => {
-    const pool = new Map<string, T>(known);
+    // Read `pickedRef` here rather than relying on `known`: that memo keys on
+    // `selectedItems`, so a pick made in this session would not rebuild it,
+    // and the label would fall back to a raw id once the results changed.
+    const pool = new Map<string, T>(pickedRef.current);
+    for (const [id, item] of known) pool.set(id, item);
     for (const item of items) pool.set(getId(item), item);
     return selectedIds.map((id) => {
       const item = pool.get(id);
@@ -359,109 +423,126 @@ export function PaginatedSelect<T>({
 
       {error && <p className="mt-1 text-xs text-red-500">{error}</p>}
 
-      {open && (
-        <div className="absolute z-50 mt-1 w-full rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--background))] shadow-lg">
-          <div className="relative p-2 border-b border-[hsl(var(--border))]">
-            <Search className="absolute start-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[hsl(var(--muted-foreground))]" />
-            <input
-              ref={searchRef}
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder={
-                searchPlaceholder || t("common.searchPlaceholder", "Search…")
-              }
-              className="w-full ps-8 pe-2 py-1.5 text-sm bg-[hsl(var(--muted)/0.5)] border border-[hsl(var(--border))] rounded-md focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)]"
-            />
-          </div>
-
+      {open &&
+        panelRect &&
+        createPortal(
           <div
-            ref={listRef}
-            onScroll={handleListScroll}
-            className="max-h-60 overflow-y-auto py-1"
+            ref={panelRef}
+            style={{
+              position: "fixed",
+              top: panelRect.openUp ? undefined : panelRect.top + 4,
+              bottom: panelRect.openUp
+                ? window.innerHeight - panelRect.top + 4
+                : undefined,
+              left: panelRect.left,
+              width: panelRect.width,
+            }}
+            // Above the modal layer (z-[1001]); matches the portalled
+            // mention dropdown, which sits at the same level.
+            className="z-[9999] rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--background))] shadow-lg"
           >
-            {isLoading ? (
-              <div className="flex items-center justify-center gap-2 py-6 text-sm text-[hsl(var(--muted-foreground))]">
-                <Loader2 className="w-4 h-4 animate-spin" />
-                {t("common.loading", "Loading…")}
-              </div>
-            ) : isError ? (
-              <div className="py-6 text-center text-sm text-red-500">
-                {t("common.errorOccurred", "Something went wrong")}
-              </div>
-            ) : visibleItems.length === 0 ? (
-              <div className="py-6 text-center text-sm text-[hsl(var(--muted-foreground))]">
-                {emptyMessage || t("common.noResults", "No results")}
-              </div>
-            ) : (
-              <>
-                {visibleItems.map((item, index) => {
-                  const id = getId(item);
-                  const isSelected = selectedIds.includes(id);
-                  const description = getDescription?.(item);
-                  // Rule off the pinned block so it reads as a group rather
-                  // than as the first few results.
-                  // The rule sits under the pinned block, which is the
-                  // snapshot taken on open — not the live selection.
-                  const next = visibleItems[index + 1];
-                  const isPinned = pinnedIds.includes(id);
-                  const endsPinnedBlock =
-                    isPinning &&
-                    isPinned &&
-                    next !== undefined &&
-                    !pinnedIds.includes(getId(next));
-                  const optionDisabled = isOptionDisabled?.(item) ?? false;
-                  return (
-                    <button
-                      key={id}
-                      type="button"
-                      disabled={optionDisabled}
-                      onClick={() => handleSelect(item)}
-                      className={cn(
-                        "w-full flex items-start justify-between gap-2 px-3 py-2 text-sm text-start transition-colors",
-                        optionDisabled
-                          ? "opacity-50 cursor-not-allowed"
-                          : isSelected
-                            ? "bg-[hsl(var(--primary)/0.12)] hover:bg-[hsl(var(--primary)/0.18)]"
-                            : "hover:bg-[hsl(var(--muted)/0.6)]",
-                        endsPinnedBlock &&
-                          "border-b border-[hsl(var(--border))]",
-                      )}
-                    >
-                      <span className="min-w-0">
-                        <span
-                          className={cn(
-                            "block truncate",
-                            isSelected
-                              ? "font-medium text-[hsl(var(--primary))]"
-                              : "text-[hsl(var(--foreground))]",
-                          )}
-                        >
-                          {getLabel(item)}
-                        </span>
-                        {description && (
-                          <span className="block truncate text-xs text-[hsl(var(--muted-foreground))]">
-                            {description}
-                          </span>
+            <div className="relative p-2 border-b border-[hsl(var(--border))]">
+              <Search className="absolute start-4 top-1/2 -translate-y-1/2 w-4 h-4 text-[hsl(var(--muted-foreground))]" />
+              <input
+                ref={searchRef}
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder={
+                  searchPlaceholder || t("common.searchPlaceholder", "Search…")
+                }
+                className="w-full ps-8 pe-2 py-1.5 text-sm bg-[hsl(var(--muted)/0.5)] border border-[hsl(var(--border))] rounded-md focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)]"
+              />
+            </div>
+
+            <div
+              ref={listRef}
+              onScroll={handleListScroll}
+              className="max-h-60 overflow-y-auto py-1"
+            >
+              {isLoading ? (
+                <div className="flex items-center justify-center gap-2 py-6 text-sm text-[hsl(var(--muted-foreground))]">
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  {t("common.loading", "Loading…")}
+                </div>
+              ) : isError ? (
+                <div className="py-6 text-center text-sm text-red-500">
+                  {t("common.errorOccurred", "Something went wrong")}
+                </div>
+              ) : visibleItems.length === 0 ? (
+                <div className="py-6 text-center text-sm text-[hsl(var(--muted-foreground))]">
+                  {emptyMessage || t("common.noResults", "No results")}
+                </div>
+              ) : (
+                <>
+                  {visibleItems.map((item, index) => {
+                    const id = getId(item);
+                    const isSelected = selectedIds.includes(id);
+                    const description = getDescription?.(item);
+                    // Rule off the pinned block so it reads as a group rather
+                    // than as the first few results.
+                    // The rule sits under the pinned block, which is the
+                    // snapshot taken on open — not the live selection.
+                    const next = visibleItems[index + 1];
+                    const isPinned = pinnedIds.includes(id);
+                    const endsPinnedBlock =
+                      isPinning &&
+                      isPinned &&
+                      next !== undefined &&
+                      !pinnedIds.includes(getId(next));
+                    const optionDisabled = isOptionDisabled?.(item) ?? false;
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        disabled={optionDisabled}
+                        onClick={() => handleSelect(item)}
+                        className={cn(
+                          "w-full flex items-start justify-between gap-2 px-3 py-2 text-sm text-start transition-colors",
+                          optionDisabled
+                            ? "opacity-50 cursor-not-allowed"
+                            : isSelected
+                              ? "bg-[hsl(var(--primary)/0.12)] hover:bg-[hsl(var(--primary)/0.18)]"
+                              : "hover:bg-[hsl(var(--muted)/0.6)]",
+                          endsPinnedBlock &&
+                            "border-b border-[hsl(var(--border))]",
                         )}
-                      </span>
-                      {isSelected && (
-                        <Check className="w-4 h-4 shrink-0 text-[hsl(var(--primary))]" />
-                      )}
-                    </button>
-                  );
-                })}
-                {isFetchingNextPage && (
-                  <div className="flex items-center justify-center gap-2 py-2 text-xs text-[hsl(var(--muted-foreground))]">
-                    <Loader2 className="w-3 h-3 animate-spin" />
-                    {t("common.loading", "Loading…")}
-                  </div>
-                )}
-              </>
-            )}
-          </div>
-        </div>
-      )}
+                      >
+                        <span className="min-w-0">
+                          <span
+                            className={cn(
+                              "block truncate",
+                              isSelected
+                                ? "font-medium text-[hsl(var(--primary))]"
+                                : "text-[hsl(var(--foreground))]",
+                            )}
+                          >
+                            {getLabel(item)}
+                          </span>
+                          {description && (
+                            <span className="block truncate text-xs text-[hsl(var(--muted-foreground))]">
+                              {description}
+                            </span>
+                          )}
+                        </span>
+                        {isSelected && (
+                          <Check className="w-4 h-4 shrink-0 text-[hsl(var(--primary))]" />
+                        )}
+                      </button>
+                    );
+                  })}
+                  {isFetchingNextPage && (
+                    <div className="flex items-center justify-center gap-2 py-2 text-xs text-[hsl(var(--muted-foreground))]">
+                      <Loader2 className="w-3 h-3 animate-spin" />
+                      {t("common.loading", "Loading…")}
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
+          </div>,
+          document.body,
+        )}
     </div>
   );
 }
