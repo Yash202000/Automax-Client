@@ -449,7 +449,7 @@ export function ForgotPasswordPage() {
             >
               {t("auth.sendCode")}
               {!sendOtpMutation.isPending && (
-                <ArrowRight className="w-5 h-5 rtl:rotate-180 ml-2 rtl:mr-2" />
+                <ArrowRight className="w-5 h-5 rtl:-rotate-180 ml-2 rtl:mr-2" />
               )}
             </Button>
           </form>
@@ -534,7 +534,7 @@ export function ForgotPasswordPage() {
             >
               {t("auth.verifyCode")}
               {!verifyOtpMutation.isPending && (
-                <ArrowRight className="w-5 h-5 rtl:rotate-180 ml-2 rtl:mr-2" />
+                <ArrowRight className="w-5 h-5 rtl:-rotate-180 ml-2 rtl:mr-2" />
               )}
             </Button>
           </form>
@@ -652,7 +652,7 @@ export function ForgotPasswordPage() {
             >
               {t("auth.resetPassword")}
               {!resetPasswordMutation.isPending && (
-                <ArrowRight className="w-5 h-5 rtl:rotate-180 ml-2 rtl:mr-2" />
+                <ArrowRight className="w-5 h-5 rtl:-rotate-180 ml-2 rtl:mr-2" />
               )}
             </Button>
           </form>
@@ -676,7 +676,7 @@ export function ForgotPasswordPage() {
             onClick={() => navigate("/login")}
           >
             {t("auth.backToLogin")}
-            {<ArrowRight className="w-5 h-5 rtl:rotate-180 ml-2 rtl:mr-2" />}
+            {<ArrowRight className="w-5 h-5 rtl:-rotate-180 ml-2 rtl:mr-2" />}
           </Button>
         </div>
       )}

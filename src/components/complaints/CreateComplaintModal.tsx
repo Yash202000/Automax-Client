@@ -376,7 +376,7 @@ export const CreateComplaintModal: React.FC<CreateComplaintModalProps> = ({
       (c) => c.code === "PRIORITY",
     );
     const priorityLookup = priorityCategory?.values?.find(
-      (v) => v.id === lookupValues[priorityCategory?.id ?? ""],
+      (v) => String(v.id) === lookupValues[priorityCategory?.id ?? ""],
     );
     const priority = priorityLookup?.sort_order;
 

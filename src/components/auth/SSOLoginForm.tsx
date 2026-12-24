@@ -87,7 +87,7 @@ export const SSOLoginForm: React.FC<SSOLoginFormProps> = ({
 
         <Button className="w-full" type="submit" size="2xl" loading={isLoading}>
           {t("auth.signIn")}
-          {!isLoading && <ArrowRight className="w-5 h-5" />}
+          {!isLoading && <ArrowRight className="w-5 h-5 rtl:-rotate-180" />}
         </Button>
       </form>
 

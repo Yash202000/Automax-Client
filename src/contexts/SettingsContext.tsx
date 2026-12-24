@@ -104,10 +104,10 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({
     );
     return () => window.clearTimeout(timer);
   }, [isLoading]);
-  const appReady = !isLoading || waitedTooLong;
+  const splashCanLeave = !isLoading || waitedTooLong;
 
   const [splashDone, setSplashDone] = useState(() => Boolean(cached));
-  const splashLeaving = !splashDone && appReady;
+  const splashLeaving = !splashDone && splashCanLeave;
   useEffect(() => {
     if (!splashLeaving) return;
     const timer = window.setTimeout(() => setSplashDone(true), SPLASH_FADE_MS);
@@ -164,8 +164,9 @@ export const SettingsProvider: React.FC<{ children: ReactNode }> = ({
 
   return (
     <SettingsContext.Provider value={{ settings, isLoading }}>
-      {/* App renders once settings are known; the splash fades out on top. */}
-      {appReady && children}
+      {/* The app mounts straight away (router, auth redirects, toasts) under
+          the splash, which covers it until settings load or the wait ends. */}
+      {children}
       {!splashDone && <AppSplash leaving={splashLeaving} />}
     </SettingsContext.Provider>
   );

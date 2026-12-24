@@ -1,5 +1,4 @@
 import React from "react";
-import { getResolvedTheme } from "@/hooks/useTheme";
 
 // Letters of the Automax wordmark (from public/epm940_rebranding/automax.svg),
 // one path each so they can animate in a wave.
@@ -34,8 +33,6 @@ const LETTERS: { d: string; transform: string }[] = [
   },
 ];
 
-const prefersDark = () => getResolvedTheme() === "dark";
-
 interface AppSplashProps {
   /** Fade the splash out (the parent unmounts it afterwards). */
   leaving?: boolean;
@@ -46,17 +43,11 @@ interface AppSplashProps {
  * load, so the app never flashes the default colours first.
  */
 export const AppSplash: React.FC<AppSplashProps> = ({ leaving }) => {
-  const [dark] = React.useState(prefersDark);
-
   return (
     <div
       role="status"
       aria-live="polite"
       className={`app-splash ${leaving ? "app-splash--leaving" : ""}`}
-      style={{
-        background: dark ? "hsl(222 47% 11%)" : "#ffffff",
-        color: dark ? "#ffffff" : "#0f172a",
-      }}
     >
       <div className="app-splash__logo">
         <svg

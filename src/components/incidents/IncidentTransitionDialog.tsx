@@ -1055,10 +1055,13 @@ export function IncidentTransitionDialog({
                     className="w-full"
                     options={[
                       { value: "", label: t("common.selectComment") },
-                      ...commentTemplates.map((tpl) => ({
-                        value: tpl.comment_text ?? "",
-                        label: tpl.comment_text,
-                      })),
+                      // Templates without text would duplicate the placeholder.
+                      ...commentTemplates
+                        .filter((tpl) => tpl.comment_text)
+                        .map((tpl) => ({
+                          value: tpl.comment_text as string,
+                          label: tpl.comment_text,
+                        })),
                     ]}
                   />
                 </div>
@@ -1315,10 +1318,13 @@ export function IncidentTransitionDialog({
                       className="w-full"
                       options={[
                         { value: "", label: t("common.selectFeedback") },
-                        ...feedbackTemplates.map((tpl) => ({
-                          value: tpl.feedback_text ?? "",
-                          label: tpl.feedback_text,
-                        })),
+                        // Templates without text would duplicate the placeholder.
+                        ...feedbackTemplates
+                          .filter((tpl) => tpl.feedback_text)
+                          .map((tpl) => ({
+                            value: tpl.feedback_text as string,
+                            label: tpl.feedback_text,
+                          })),
                       ]}
                     />
                   ) : (

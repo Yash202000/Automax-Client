@@ -776,6 +776,10 @@ input[type="password"]::-webkit-credentials-auto-fill-button {
   align-items: center;
   justify-content: center;
   gap: 28px;
+  /* Theme tokens: the light/dark class is set before React renders
+     (hooks/useTheme), and a saved brand theme repaints this with the app. */
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
   animation: app-splash-in 0.3s ease-out both;
 }
 

@@ -253,6 +253,7 @@ export const KpiPerformanceBandsPage: React.FC = () => {
                 KPI
               </label>
               <Select
+                size="default"
                 value={overrideKpiCode}
                 onChange={(v) => setOverrideKpiCode(v)}
                 options={[

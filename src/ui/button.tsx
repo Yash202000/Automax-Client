@@ -85,14 +85,10 @@ function Button({
       aria-busy={loading || undefined}
       {...props}
     >
-      {asChild ? (
-        children
-      ) : (
-        <>
-          {lead}
-          {children}
-        </>
-      )}
+      {lead}
+      {/* With asChild, Slottable marks the element that receives the button
+          props, so the spinner / icon still render inside it. */}
+      {asChild ? <Slot.Slottable>{children}</Slot.Slottable> : children}
     </Comp>
   );
 }

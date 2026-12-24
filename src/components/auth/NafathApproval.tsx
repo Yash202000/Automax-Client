@@ -138,7 +138,7 @@ export const NafathApproval: React.FC<NafathApprovalProps> = ({
         onClick={cancel}
         className="flex items-center gap-2 text-sm font-medium text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] transition-colors"
       >
-        <ArrowLeft className="w-4 h-4" />
+        <ArrowLeft className="w-4 h-4 rtl:-rotate-180" />
         {t("auth.backToLogin")}
       </button>
 

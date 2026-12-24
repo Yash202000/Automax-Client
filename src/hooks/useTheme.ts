@@ -67,10 +67,17 @@ export const getResolvedTheme = (): ResolvedTheme => {
 // Apply once at startup (before React renders) and on every change.
 if (typeof document !== "undefined") {
   applyToDocument(getResolvedTheme());
-  useThemeStore.subscribe(() => applyToDocument(getResolvedTheme()));
-  darkQuery?.addEventListener("change", (e) =>
-    useThemeStore.setState({ systemDark: e.matches }),
+  const unsubscribe = useThemeStore.subscribe(() =>
+    applyToDocument(getResolvedTheme()),
   );
+  const onSystemChange = (e: MediaQueryListEvent) =>
+    useThemeStore.setState({ systemDark: e.matches });
+  darkQuery?.addEventListener("change", onSystemChange);
+  // Dev only: drop the listeners when this module hot-reloads.
+  import.meta.hot?.dispose(() => {
+    unsubscribe();
+    darkQuery?.removeEventListener("change", onSystemChange);
+  });
 }
 
 export function useTheme() {

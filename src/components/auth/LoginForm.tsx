@@ -427,7 +427,7 @@ export const LoginForm: React.FC = () => {
                   : "text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
               }`}
             >
-              <Mail className="w-4 h-4 inline mr-1" />
+              <Mail className="w-4 h-4 inline me-1" />
               {t("auth.regularLogin")}
             </button>
           )}
@@ -441,7 +441,7 @@ export const LoginForm: React.FC = () => {
                   : "text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
               }`}
             >
-              <Building2 className="w-4 h-4 inline mr-1" />
+              <Building2 className="w-4 h-4 inline me-1" />
               {t("auth.adLogin")}
             </button>
           )}
@@ -455,7 +455,7 @@ export const LoginForm: React.FC = () => {
                   : "text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
               }`}
             >
-              <Fingerprint className="w-4 h-4 inline mr-1" />
+              <Fingerprint className="w-4 h-4 inline me-1" />
               {t("auth.ssoLogin")}
             </button>
           )}
@@ -516,7 +516,9 @@ export const LoginForm: React.FC = () => {
             loading={isLoginPending}
           >
             {t("auth.signIn")}
-            {!isLoginPending && <ArrowRight className="w-5 h-5" />}
+            {!isLoginPending && (
+              <ArrowRight className="w-5 h-5 rtl:-rotate-180" />
+            )}
           </Button>
         </form>
       ) : isLdap && adChallengeId ? (
@@ -530,7 +532,7 @@ export const LoginForm: React.FC = () => {
             }}
             className="flex items-center gap-2 text-sm font-medium text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] transition-colors"
           >
-            <ArrowLeft className="w-4 h-4" />
+            <ArrowLeft className="w-4 h-4 rtl:-rotate-180" />
             {t("auth.backToLogin")}
           </button>
 
@@ -562,7 +564,9 @@ export const LoginForm: React.FC = () => {
             loading={isLoginPending}
           >
             {t("auth.verify")}
-            {!isLoginPending && <ArrowRight className="w-5 h-5" />}
+            {!isLoginPending && (
+              <ArrowRight className="w-5 h-5 rtl:-rotate-180" />
+            )}
           </Button>
         </form>
       ) : isLdap ? (
@@ -593,7 +597,9 @@ export const LoginForm: React.FC = () => {
             loading={isLoginPending}
           >
             {t("auth.signIn")}
-            {!isLoginPending && <ArrowRight className="w-5 h-5" />}
+            {!isLoginPending && (
+              <ArrowRight className="w-5 h-5 rtl:-rotate-180" />
+            )}
           </Button>
         </form>
       ) : loginStep === "login" ? (
@@ -708,7 +714,9 @@ export const LoginForm: React.FC = () => {
             {shouldVerifyTotp
               ? t("auth.getVerificationCode")
               : t("auth.signIn")}
-            {!isLoginPending && <ArrowRight className="w-5 h-5" />}
+            {!isLoginPending && (
+              <ArrowRight className="w-5 h-5 rtl:-rotate-180" />
+            )}
           </Button>
         </form>
       ) : loginStep === "otp" && loginData && pendingAuth ? (
@@ -723,7 +731,7 @@ export const LoginForm: React.FC = () => {
             }}
             className="flex items-center gap-2 text-sm font-medium text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] transition-colors"
           >
-            <ArrowLeft className="w-4 h-4" />
+            <ArrowLeft className="w-4 h-4 rtl:-rotate-180" />
             {t("auth.backToLogin")}
           </button>
 

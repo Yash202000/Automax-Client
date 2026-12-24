@@ -1178,8 +1178,9 @@ export const KpiTargetsPage: React.FC = () => {
                 value={formMetricId}
                 disabled={formScopeLocked}
                 onChange={(v) => {
+                  // Option values are strings; ids may arrive as numbers.
                   const metric = (formMetrics ?? kpiMetrics ?? []).find(
-                    (m: any) => m.id === v,
+                    (m: any) => String(m.id) === v,
                   );
                   setFormMetricId(v);
                   setFormPeriodCode("");

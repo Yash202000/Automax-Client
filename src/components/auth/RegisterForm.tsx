@@ -183,7 +183,7 @@ export const RegisterForm: React.FC = () => {
         <Button className="w-full" type="submit" size="2xl" loading={isLoading}>
           {isLoading ? t("auth.creatingAccount") : t("auth.signUp")}
           {!isLoading && (
-            <ArrowRight className="w-5 h-5 rtl:rotate-180 ml-2 rtl:mr-2" />
+            <ArrowRight className="w-5 h-5 rtl:-rotate-180 ml-2 rtl:mr-2" />
           )}
         </Button>
       </form>
