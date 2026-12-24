@@ -824,6 +824,10 @@ export const IncidentFilters: React.FC<IncidentFiltersProps> = ({
               <UserPicker
                 value={filter.assignee_id || null}
                 selectedUsers={assigneeUser ? [assigneeUser] : []}
+                // A filter over existing incidents, not an assignment: past
+                // incidents may be assigned to since-deactivated users, so
+                // they have to stay selectable here.
+                activeOnly={false}
                 onChange={(v) =>
                   onFilterChange(
                     "assignee_id",

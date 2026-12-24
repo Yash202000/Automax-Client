@@ -103,8 +103,8 @@ export function UserPicker({
         page,
         limit,
         search,
-        roleIds ?? [],
-        departmentIds ?? [],
+        roleKey ? roleKey.split(",") : [],
+        deptKey ? deptKey.split(",") : [],
         [],
         [],
         undefined,
@@ -118,8 +118,9 @@ export function UserPicker({
         total_pages: res.total_pages,
       };
     },
-    // Depend on the joined strings, not the array identities.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // Reads the joined strings rather than the arrays, so the deps are
+    // complete: a stale closure here would send the previous filters on the
+    // refetch the changed query key triggers.
     [roleKey, deptKey, activeOnly],
   );
 

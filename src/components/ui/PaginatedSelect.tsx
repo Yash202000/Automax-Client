@@ -223,7 +223,12 @@ export function PaginatedSelect<T>({
 
     const pinned: T[] = [];
     const seen = new Set<string>();
+    // Pinned records come from `known`, which never passes through the
+    // `excludeIds` filter applied to `items` — without this check an excluded
+    // id that happens to be selected would still be listed.
+    const hidden = new Set(excludeKey ? excludeKey.split(",") : []);
     for (const id of pinnedIds) {
+      if (hidden.has(id)) continue;
       const item = known.get(id) ?? items.find((x) => getId(x) === id);
       if (item && !seen.has(id)) {
         pinned.push(item);
@@ -235,7 +240,7 @@ export function PaginatedSelect<T>({
     // `pinnedKey` stands in for `pinnedIds` so a fresh array each render
     // does not rebuild this list.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [items, known, searchTerm, pinnedKey, getId]);
+  }, [items, known, searchTerm, pinnedKey, excludeKey, getId]);
 
   // Fetch the next page when the user scrolls to the end of the list.
   //
@@ -308,6 +313,28 @@ export function PaginatedSelect<T>({
       window.removeEventListener("resize", measure);
     };
   }, [open]);
+
+  // Exclusions are applied after the fetch, so a page can arrive fully hidden
+  // (every id excluded). The list then has nothing to scroll, the scroll
+  // handler never fires, and paging stalls with results still unseen. Pull the
+  // next page until something is visible or the list runs out.
+  useEffect(() => {
+    if (!open || !hasNextPage || isFetchingNextPage) return;
+    if (items.length > 0) return;
+    const loadedPages = data?.pages.length ?? 0;
+    if (loadedPages === 0) return;
+    const nextPage = loadedPages + 1;
+    if (requestedPageRef.current >= nextPage) return;
+    requestedPageRef.current = nextPage;
+    fetchNextPage();
+  }, [
+    open,
+    items.length,
+    hasNextPage,
+    isFetchingNextPage,
+    data,
+    fetchNextPage,
+  ]);
 
   // Close on outside click. The panel lives outside `containerRef` now, so it
   // has to be checked separately or every click inside it would close it.
