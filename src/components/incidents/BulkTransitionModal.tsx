@@ -1030,6 +1030,10 @@ export const BulkTransitionModal: React.FC<BulkTransitionModalProps> = ({
                             />
                           );
                         }
+                        // "multiselect" categories intentionally use a single-value Select here:
+                        // a transition sends field_changes as one string per field, and the API
+                        // links exactly one lookup value per change (a joined "A,B" would be
+                        // stored as a new, wrong value). Same behaviour as the old native <select>.
                         if (
                           (fieldType === "select" ||
                             fieldType === "multiselect") &&

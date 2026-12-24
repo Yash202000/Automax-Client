@@ -2122,6 +2122,10 @@ function FieldChangeInput({
           const code = fc.field_name.replace("lookup:", "");
           const cat = lookupCategories.find((c) => c.code === code);
           const fieldType = cat?.field_type || "text";
+          // "multiselect" categories intentionally use the single-value Select
+          // below: field_changes carries one string per field and the API links
+          // exactly one lookup value per change (a joined "A,B" would be stored
+          // as a new, wrong value). Same behaviour as the old native <select>.
           const handleChange = (val: string) => onChange(val);
           return (
             <>
