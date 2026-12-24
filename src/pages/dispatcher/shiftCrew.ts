@@ -50,8 +50,12 @@ const isOpen = (row: ShiftAssignment) =>
   row.status === "active" || row.status === "scheduled";
 
 /**
- * People already on this shift on this date, on any other unit.
- * A different shift, or the same shift on another date, leaves them free.
+ * People already on an active duty on this date, on any other unit.
+ * Scope is PER DAY, not per shift — the backend enforces "one active duty
+ * per user per day", so a driver on the Morning shift elsewhere today
+ * cannot also be scheduled on the Night shift today. Picking them would
+ * eventually 409 the assignment POST and surface a misleading
+ * "shift assignment could not be updated" error.
  *
  * Booked status is derived from the DUTY rows themselves (user_id /
  * partner_user_id), NOT from the resource's current `driver_user_ids` /
@@ -60,7 +64,9 @@ const isOpen = (row: ShiftAssignment) =>
  * yesterday must not be flagged as booked for an older duty they were never
  * actually on.
  *
- * The `resources` arg is kept for API compatibility but intentionally unused.
+ * `shiftId` is kept in the signature so callers don't have to change, but
+ * the day scope is wider than any single shift. `resources` is kept for
+ * API compatibility but intentionally unused.
  */
 export const bookedCrew = (
   _resources: Resource[],
@@ -76,7 +82,7 @@ export const bookedCrew = (
   const asList = (v: string | string[] | null | undefined): string[] =>
     Array.isArray(v) ? v : v ? [v] : [];
   for (const duty of assignments) {
-    if (!isOpen(duty) || duty.shift_id !== shiftId) continue;
+    if (!isOpen(duty)) continue;
     if (exceptResourceId && duty.resource_id === exceptResourceId) continue;
     if (!duty.start_at || !sameLocalDay(duty.start_at, day)) continue;
     for (const id of asList(duty.user_id)) booked.add(id);
