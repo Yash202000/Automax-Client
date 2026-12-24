@@ -402,6 +402,15 @@ const UnitFormInner: React.FC<{ id?: string; existing?: Resource }> = ({
   const partnerNeedsDriver =
     form.partner_user_ids.length > 0 && form.driver_user_ids.length === 0;
   const shiftDateMissing = !!form.shift_id && !form.shift_date;
+  // A duty cannot start in the past. Backstop in case the picker was bypassed
+  // (keyboard entry, migrated existing form value, etc.).
+  // Only reject past dates if the USER picked them. A legacy past date
+  // prefilled from an existing assignment must not block saves to unrelated
+  // fields like name or plate_number.
+  const shiftDateInPast =
+    !!touched.shift_date &&
+    !!form.shift_date &&
+    form.shift_date < startOfToday();
   const booked = useMemo(
     () => bookedCrew(units, assignments, form.shift_id, form.shift_date, id),
     [units, assignments, form.shift_id, form.shift_date, id],
@@ -448,7 +457,8 @@ const UnitFormInner: React.FC<{ id?: string; existing?: Resource }> = ({
     !Object.values(missing).some(Boolean) &&
     !(Object.keys(UNIT_FIELD_RULES) as UnitRuleField[]).some(badFormat) &&
     !partnerNeedsDriver &&
-    !shiftDateMissing;
+    !shiftDateMissing &&
+    !shiftDateInPast;
   const required = t("common.required", "Required");
   const err = (k: keyof Form) =>
     (submitted || touched[k]) &&
@@ -562,8 +572,29 @@ const UnitFormInner: React.FC<{ id?: string; existing?: Resource }> = ({
       form.shift_date,
     );
 
-    // Nothing to do: no desired rows and no existing rows.
-    if (desired.length === 0 && existing.length === 0) return;
+    // When the user SWITCHES the unit to a different shift, the previous
+    // shift's open rows on the same day fall outside `assignmentsForSave`
+    // (which filters by the new shift_id). Without clearing them, the next
+    // POST collides with the backend's "one active duty per driver per day"
+    // rule and surfaces as a spurious partial-save error. Delete the stale
+    // other-shift rows up front; the unit can only be on one shift per day.
+    const staleOtherShift = rows.filter(
+      (row) =>
+        row.resource_id === resourceId &&
+        isOpenStatus(row) &&
+        row.shift_id !== form.shift_id &&
+        !!row.start_at &&
+        sameLocalDay(row.start_at, form.shift_date!),
+    );
+
+    // Nothing to do: no desired rows, no existing rows, no stale rows.
+    if (
+      desired.length === 0 &&
+      existing.length === 0 &&
+      staleOtherShift.length === 0
+    ) {
+      return;
+    }
 
     // Match existing rows to desired entries by driver id. Any existing row
     // whose driver is still desired gets UPDATED (so the partner/time window
@@ -585,6 +616,16 @@ const UnitFormInner: React.FC<{ id?: string; existing?: Resource }> = ({
       status: "active" as const,
     });
 
+    // Phase 1: clear the stale previous-shift rows BEFORE creating the new
+    // ones. Running these concurrently with POST would race against the
+    // "one active duty per driver per day" rule and 409 the POST.
+    if (staleOtherShift.length > 0) {
+      await Promise.all(
+        staleOtherShift.map((row) => shiftAssignmentApi.remove(row.id)),
+      );
+    }
+
+    // Phase 2: reconcile the (resource, new-shift, day) scope.
     const ops: Promise<unknown>[] = [];
     const desiredDrivers = new Set(desired.map((d) => d.driver_user_id));
 
@@ -594,7 +635,7 @@ const UnitFormInner: React.FC<{ id?: string; existing?: Resource }> = ({
       if (match) ops.push(shiftAssignmentApi.update(match.id, bodyFor(d)));
       else ops.push(shiftAssignmentApi.create(bodyFor(d)));
     }
-    // Deletes for drivers removed from the form
+    // Deletes for drivers removed from the form (same-shift rows)
     for (const row of existing) {
       const did = firstUserId(row.user_id);
       if (did && !desiredDrivers.has(did)) {
@@ -875,10 +916,21 @@ const UnitFormInner: React.FC<{ id?: string; existing?: Resource }> = ({
             value={form.shift_date}
             onChange={(day) => set("shift_date")(day)}
             placeholder={t("unitManagement.selectShiftDate", "Select date")}
+            // A duty can't start in the past. Blocks the calendar so there is
+            // no way to save an assignment for a day that is already over.
+            disabledDate={{ before: startOfToday() }}
           />
           {submitted && shiftDateMissing && (
             <p className="mt-2 text-sm text-[hsl(var(--destructive))]">
               {required}
+            </p>
+          )}
+          {shiftDateInPast && (
+            <p className="mt-2 text-sm text-[hsl(var(--destructive))]">
+              {t(
+                "unitManagement.shiftDatePast",
+                "Shift date cannot be in the past",
+              )}
             </p>
           )}
         </div>
@@ -909,7 +961,10 @@ const UnitFormInner: React.FC<{ id?: string; existing?: Resource }> = ({
               ...option,
               disabled: booked.has(option.value),
               description: booked.has(option.value)
-                ? t("unitManagement.crewBooked", "Already on this shift")
+                ? t(
+                    "unitManagement.crewBooked",
+                    "Already on another duty this day",
+                  )
                 : undefined,
             }))}
           error={err("driver_user_ids")}
@@ -926,7 +981,10 @@ const UnitFormInner: React.FC<{ id?: string; existing?: Resource }> = ({
               ...option,
               disabled: booked.has(option.value),
               description: booked.has(option.value)
-                ? t("unitManagement.crewBooked", "Already on this shift")
+                ? t(
+                    "unitManagement.crewBooked",
+                    "Already on another duty this day",
+                  )
                 : undefined,
             }))}
           error={
