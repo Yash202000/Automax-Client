@@ -574,8 +574,29 @@ const UnitFormInner: React.FC<{ id?: string; existing?: Resource }> = ({
       form.shift_date,
     );
 
-    // Nothing to do: no desired rows and no existing rows.
-    if (desired.length === 0 && existing.length === 0) return;
+    // When the user SWITCHES the unit to a different shift, the previous
+    // shift's open rows on the same day fall outside `assignmentsForSave`
+    // (which filters by the new shift_id). Without clearing them, the next
+    // POST collides with the backend's "one active duty per driver per day"
+    // rule and surfaces as a spurious partial-save error. Delete the stale
+    // other-shift rows up front; the unit can only be on one shift per day.
+    const staleOtherShift = rows.filter(
+      (row) =>
+        row.resource_id === resourceId &&
+        isOpenStatus(row) &&
+        row.shift_id !== form.shift_id &&
+        !!row.start_at &&
+        sameLocalDay(row.start_at, form.shift_date!),
+    );
+
+    // Nothing to do: no desired rows, no existing rows, no stale rows.
+    if (
+      desired.length === 0 &&
+      existing.length === 0 &&
+      staleOtherShift.length === 0
+    ) {
+      return;
+    }
 
     // Match existing rows to desired entries by driver id. Any existing row
     // whose driver is still desired gets UPDATED (so the partner/time window
@@ -597,6 +618,16 @@ const UnitFormInner: React.FC<{ id?: string; existing?: Resource }> = ({
       status: "active" as const,
     });
 
+    // Phase 1: clear the stale previous-shift rows BEFORE creating the new
+    // ones. Running these concurrently with POST would race against the
+    // "one active duty per driver per day" rule and 409 the POST.
+    if (staleOtherShift.length > 0) {
+      await Promise.all(
+        staleOtherShift.map((row) => shiftAssignmentApi.remove(row.id)),
+      );
+    }
+
+    // Phase 2: reconcile the (resource, new-shift, day) scope.
     const ops: Promise<unknown>[] = [];
     const desiredDrivers = new Set(desired.map((d) => d.driver_user_id));
 
@@ -606,7 +637,7 @@ const UnitFormInner: React.FC<{ id?: string; existing?: Resource }> = ({
       if (match) ops.push(shiftAssignmentApi.update(match.id, bodyFor(d)));
       else ops.push(shiftAssignmentApi.create(bodyFor(d)));
     }
-    // Deletes for drivers removed from the form
+    // Deletes for drivers removed from the form (same-shift rows)
     for (const row of existing) {
       const did = firstUserId(row.user_id);
       if (did && !desiredDrivers.has(did)) {
@@ -932,7 +963,10 @@ const UnitFormInner: React.FC<{ id?: string; existing?: Resource }> = ({
               ...option,
               disabled: booked.has(option.value),
               description: booked.has(option.value)
-                ? t("unitManagement.crewBooked", "Already on this shift")
+                ? t(
+                    "unitManagement.crewBooked",
+                    "Already on another duty this day",
+                  )
                 : undefined,
             }))}
           error={err("driver_user_ids")}
@@ -949,7 +983,10 @@ const UnitFormInner: React.FC<{ id?: string; existing?: Resource }> = ({
               ...option,
               disabled: booked.has(option.value),
               description: booked.has(option.value)
-                ? t("unitManagement.crewBooked", "Already on this shift")
+                ? t(
+                    "unitManagement.crewBooked",
+                    "Already on another duty this day",
+                  )
                 : undefined,
             }))}
           error={
