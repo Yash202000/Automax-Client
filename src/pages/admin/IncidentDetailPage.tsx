@@ -2191,6 +2191,32 @@ export const IncidentDetailPage: React.FC = () => {
               </Link>
             </div>
           )}
+
+          {/* Linked Complaint */}
+          {incident.complaint?.id && (
+            <div className="mt-2 flex items-center gap-2 flex-wrap">
+              <span className="text-sm text-[hsl(var(--muted-foreground))]">
+                {t("incidents.linkedComplaint", "Linked Complaint")}:
+              </span>
+              <Link
+                to={`/complaints/${incident.complaint.id}`}
+                title={incident.complaint.title}
+                className="inline-flex items-center gap-1.5 text-sm font-medium text-emerald-600 hover:text-emerald-700 hover:underline"
+              >
+                <ExternalLink className="w-3.5 h-3.5" />
+                {incident.complaint.incident_number ||
+                  t("incidents.viewComplaint", "View Complaint")}
+              </Link>
+              {(incident.complaint.state_name ||
+                incident.complaint.state_name_ar) && (
+                <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))]">
+                  {i18n.language === "ar" && incident.complaint.state_name_ar
+                    ? incident.complaint.state_name_ar
+                    : incident.complaint.state_name}
+                </span>
+              )}
+            </div>
+          )}
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">

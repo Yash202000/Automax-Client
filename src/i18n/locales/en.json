@@ -789,6 +789,8 @@
     "onTrack": "On Track",
     "convertedTo": "Converted to",
     "viewRequest": "View Request",
+    "linkedComplaint": "Linked Complaint",
+    "viewComplaint": "View Complaint",
     "convertToRequest": "Convert to Request",
     "feedback": "Feedback",
     "rateExperience": "Rate your experience",
