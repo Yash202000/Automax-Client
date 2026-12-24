@@ -23,7 +23,8 @@ import {
 } from "lucide-react";
 import { RichTextEditor } from "../../components/RichTextEditor";
 import { useAuthStore } from "@/stores/authStore";
-import { Button } from "@/components/ui";
+import { Button } from "@/ui/button";
+import { Select } from "@/components/form";
 import { EmailChipInput } from "@/components/ui/EmailChipInput";
 import { ConfirmationModal } from "../../components/common/ConfirmationModal";
 import DOMPurify from "dompurify";
@@ -527,13 +528,14 @@ export const EmailPage: React.FC = () => {
       <div className="w-64 bg-card border-r border-border flex flex-col hidden md:flex">
         <div className="p-4">
           <Button
+            size="xl"
             onClick={() => {
               resetCompose();
               setIsComposeOpen(true);
               setIsNewEmail(true);
             }}
             className="w-full"
-            leftIcon={<Plus className="w-5 h-5" />}
+            icon={<Plus className="w-5 h-5" />}
           >
             <span>{t("email.compose")}</span>
           </Button>
@@ -580,19 +582,21 @@ export const EmailPage: React.FC = () => {
             >
               {t("email.compose")}
             </button>
-            <select
+            <Select
               value={currentFolder}
-              onChange={(e) => {
-                setCurrentFolder(e.target.value as Folder);
+              onChange={(v) => {
+                setCurrentFolder(v as Folder);
                 setSelectedEmail(null);
               }}
-              className="bg-slate-50 border border-border rounded-lg px-2 text-sm"
-            >
-              <option value="inbox">{t("email.inbox")}</option>
-              <option value="sent">{t("email.sent")}</option>
-              <option value="drafts">{t("email.drafts")}</option>
-              <option value="trash">{t("email.trash")}</option>
-            </select>
+              size="default"
+              className="w-32 shrink-0"
+              options={[
+                { value: "inbox", label: t("email.inbox") },
+                { value: "sent", label: t("email.sent") },
+                { value: "drafts", label: t("email.drafts") },
+                { value: "trash", label: t("email.trash") },
+              ]}
+            />
           </div>
 
           <div className="relative">
@@ -1037,7 +1041,7 @@ export const EmailPage: React.FC = () => {
                 </button>
 
                 <div className="flex gap-3">
-                  <Button variant={"ghost"} onClick={closeCompose}>
+                  <Button size="xl" variant={"ghost"} onClick={closeCompose}>
                     {t("common.cancel")}
                   </Button>
                   <button

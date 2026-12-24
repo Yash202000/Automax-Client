@@ -34,6 +34,7 @@ import {
   useAwardSubCriteria,
 } from "../../../hooks/useKpi";
 import { Link } from "react-router-dom";
+import { Select } from "@/components/form";
 import { MultiSelectFilter } from "../../../components/kpi/MultiSelectFilter";
 import {
   DASHBOARD_PERIOD_OPTIONS,
@@ -245,82 +246,86 @@ export const KpiDashboardPage: React.FC = () => {
       </div>
 
       <div className="flex items-center gap-4 flex-wrap">
-        <select
+        <Select
+          size="default"
+          className="w-44"
           value={kpiTypeFilter}
-          onChange={(e) => {
-            setKpiTypeFilter(e.target.value);
+          onChange={(v) => {
+            setKpiTypeFilter(v);
             // A KPI or Metric of another type would filter to nothing.
-            if (e.target.value && kpiFilterType !== e.target.value) {
+            if (v && kpiFilterType !== v) {
               setKpiFilter("");
               setMetricFilter("");
             }
           }}
-          className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-        >
-          <option value="">{t("kpi.dashboard.allTypes")}</option>
-          <option value="strategic">{t("kpi.dictionary.strategic")}</option>
-          <option value="operational">{t("kpi.dictionary.operational")}</option>
-          <option value="award">{t("kpi.dictionary.award")}</option>
-        </select>
-        <select
+          options={[
+            { value: "", label: t("kpi.dashboard.allTypes") },
+            { value: "strategic", label: t("kpi.dictionary.strategic") },
+            { value: "operational", label: t("kpi.dictionary.operational") },
+            { value: "award", label: t("kpi.dictionary.award") },
+          ]}
+        />
+        <Select
+          size="default"
+          className="w-64"
           value={kpiFilter}
-          onChange={(e) => {
-            setKpiFilter(e.target.value);
+          onChange={(v) => {
+            setKpiFilter(v);
             setMetricFilter("");
           }}
-          className="max-w-[16rem] px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-        >
-          <option value="">{t("kpi.dashboard.allKpis", "All KPIs")}</option>
-          {(dashboard?.kpi_options ?? []).map((k) => (
-            <option key={`${k.type}:${k.id}`} value={`${k.type}:${k.code}`}>
-              {k.code} — {k.name_en}
-            </option>
-          ))}
-        </select>
-        <select
+          options={[
+            { value: "", label: t("kpi.dashboard.allKpis", "All KPIs") },
+            ...(dashboard?.kpi_options ?? []).map((k) => ({
+              value: `${k.type}:${k.code}`,
+              label: `${k.code} — ${k.name_en}`,
+            })),
+          ]}
+        />
+        <Select
+          size="default"
+          className="w-64"
           value={metricFilter}
-          onChange={(e) => setMetricFilter(e.target.value)}
-          className="max-w-[16rem] px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-        >
-          <option value="">
-            {t("kpi.dashboard.allMetrics", "All Metrics")}
-          </option>
-          {(dashboard?.metric_options ?? []).map((m) => (
-            <option key={m.id} value={m.id}>
-              {kpiFilter ? m.name : `${m.name} (${m.kpi_code})`}
-            </option>
-          ))}
-        </select>
-        <select
+          onChange={(v) => setMetricFilter(v)}
+          options={[
+            {
+              value: "",
+              label: t("kpi.dashboard.allMetrics", "All Metrics"),
+            },
+            ...(dashboard?.metric_options ?? []).map((m) => ({
+              value: String(m.id),
+              label: kpiFilter ? m.name : `${m.name} (${m.kpi_code})`,
+            })),
+          ]}
+        />
+        <Select
+          size="default"
+          className="w-36"
           value={yearFilter}
-          onChange={(e) => setYearFilter(e.target.value)}
-          className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-        >
-          <option value="">{t("kpi.dashboard.allYears")}</option>
-          {years.map((y) => (
-            <option key={y} value={y}>
-              {y}
-            </option>
-          ))}
-        </select>
-        <select
+          onChange={(v) => setYearFilter(v)}
+          options={[
+            { value: "", label: t("kpi.dashboard.allYears") },
+            ...years.map((y) => ({ value: String(y), label: y })),
+          ]}
+        />
+        <Select
+          size="default"
+          className="w-44"
           value={periodFilter}
-          onChange={(e) => setPeriodFilter(e.target.value)}
-          className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-        >
-          <option value="">
-            {t("kpi.dashboard.allPeriods", "All Periods")}
-          </option>
-          {DASHBOARD_PERIOD_OPTIONS.map((g) => (
-            <optgroup key={g.group} label={g.group}>
-              {g.options.map((o) => (
-                <option key={o.value} value={o.value}>
-                  {o.label}
-                </option>
-              ))}
-            </optgroup>
-          ))}
-        </select>
+          onChange={(v) => setPeriodFilter(v)}
+          options={[
+            {
+              value: "",
+              label: t("kpi.dashboard.allPeriods", "All Periods"),
+            },
+            ...DASHBOARD_PERIOD_OPTIONS.flatMap((g) =>
+              g.options.map((o) => ({
+                value: o.value,
+                label: o.label,
+                group: g.group,
+              })),
+            ),
+          ]}
+        />
         <MultiSelectFilter
           placeholder={t("kpi.dashboard.allObjectives")}
           selected={objectiveFilter}
@@ -551,23 +556,23 @@ export const KpiDashboardPage: React.FC = () => {
                 {/* SEG-PERIOD: one period level only, so overlapping
                     periods are not counted twice */}
                 {segLevels.length > 0 && (
-                  <select
-                    value={segLevels.includes(segLevel) ? segLevel : ""}
-                    onChange={(e) => setSegLevel(e.target.value)}
+                  <Select
                     aria-label={t("kpi.segmentation.level")}
-                    className="ms-auto me-3 px-2 py-1 text-xs rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200"
-                  >
-                    <option value="">
-                      {t("kpi.segmentation.level")}:{" "}
-                      {t(`kpi.segmentation.periodTypes.${segLevels[0]}`)}
-                    </option>
-                    {segLevels.slice(1).map((lv) => (
-                      <option key={lv} value={lv}>
-                        {t("kpi.segmentation.level")}:{" "}
-                        {t(`kpi.segmentation.periodTypes.${lv}`)}
-                      </option>
-                    ))}
-                  </select>
+                    size="sm"
+                    className="ms-auto me-3 w-48"
+                    value={segLevels.includes(segLevel) ? segLevel : ""}
+                    onChange={(v) => setSegLevel(v)}
+                    options={[
+                      {
+                        value: "",
+                        label: `${t("kpi.segmentation.level")}: ${t(`kpi.segmentation.periodTypes.${segLevels[0]}`)}`,
+                      },
+                      ...segLevels.slice(1).map((lv) => ({
+                        value: lv,
+                        label: `${t("kpi.segmentation.level")}: ${t(`kpi.segmentation.periodTypes.${lv}`)}`,
+                      })),
+                    ]}
+                  />
                 )}
                 <ModuleLink
                   to="/goals/kpi/segmentation"

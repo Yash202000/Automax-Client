@@ -20,7 +20,9 @@ import {
   Mic,
   Square,
 } from "lucide-react";
-import { Button, TreeSelect } from "../ui";
+import { TreeSelect } from "../ui";
+import { Button } from "@/ui/button";
+import { Select } from "@/components/form";
 import { LazyLocationPicker as LocationPicker } from "../ui/LazyLocationPicker";
 import type { TreeSelectNode, LocationData } from "../ui";
 import {
@@ -837,20 +839,17 @@ export const CreateQueryModal: React.FC<CreateQueryModalProps> = ({
                     <span className="text-red-500 ml-1">*</span>
                   )}
                 </label>
-                <select
+                <Select
                   value={source || ""}
-                  onChange={(e) =>
-                    setSource((e.target.value as string) || undefined)
-                  }
-                  className="w-full px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"
-                >
-                  <option value="">{t("queries.selectSource")}</option>
-                  {sourceOptions.map((s) => (
-                    <option key={s.value} value={s.value}>
-                      {s.label}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(v) => setSource((v as string) || undefined)}
+                  options={[
+                    { value: "", label: t("queries.selectSource") },
+                    ...sourceOptions.map((s) => ({
+                      value: s.value,
+                      label: s.label,
+                    })),
+                  ]}
+                />
               </div>
               {/* Priority */}
               {requestLookupCategories
@@ -867,27 +866,21 @@ export const CreateQueryModal: React.FC<CreateQueryModalProps> = ({
                           <span className="text-red-500 ml-1">*</span>
                         )}
                       </label>
-                      <select
+                      <Select
+                        invalid={!!errors[lookupFieldKey]}
                         value={lookupValues[category.id] || ""}
-                        onChange={(e) =>
-                          handleLookupChange(category.id, e.target.value)
-                        }
-                        className={cn(
-                          "w-full px-3 py-2 bg-[hsl(var(--background))] border rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500",
-                          errors[lookupFieldKey]
-                            ? "border-red-500"
-                            : "border-[hsl(var(--border))]",
-                        )}
-                      >
-                        <option value="">{t("common.select")}</option>
-                        {(category.values || []).map((v) => (
-                          <option key={v.id} value={v.id}>
-                            {i18n.language === "ar" && v.name_ar
-                              ? v.name_ar
-                              : v.name}
-                          </option>
-                        ))}
-                      </select>
+                        onChange={(val) => handleLookupChange(category.id, val)}
+                        options={[
+                          { value: "", label: t("common.select") },
+                          ...(category.values || []).map((v) => ({
+                            value: String(v.id),
+                            label:
+                              i18n.language === "ar" && v.name_ar
+                                ? v.name_ar
+                                : v.name,
+                          })),
+                        ]}
+                      />
                       {errors[lookupFieldKey] && (
                         <p className="text-xs text-red-500">
                           {errors[lookupFieldKey]}
@@ -1275,27 +1268,21 @@ export const CreateQueryModal: React.FC<CreateQueryModalProps> = ({
                           <span className="text-red-500 ml-1">*</span>
                         )}
                       </h4>
-                      <select
+                      <Select
+                        invalid={!!errors[lookupFieldKey]}
                         value={lookupValues[category.id] || ""}
-                        onChange={(e) =>
-                          handleLookupChange(category.id, e.target.value)
-                        }
-                        className={cn(
-                          "w-full px-4 py-2 bg-[hsl(var(--background))] border rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500",
-                          errors[lookupFieldKey]
-                            ? "border-red-500"
-                            : "border-[hsl(var(--border))]",
-                        )}
-                      >
-                        <option value="">{t("common.select")}</option>
-                        {(category.values || []).map((v) => (
-                          <option key={v.id} value={v.id}>
-                            {i18n.language === "ar" && v.name_ar
-                              ? v.name_ar
-                              : v.name}
-                          </option>
-                        ))}
-                      </select>
+                        onChange={(val) => handleLookupChange(category.id, val)}
+                        options={[
+                          { value: "", label: t("common.select") },
+                          ...(category.values || []).map((v) => ({
+                            value: String(v.id),
+                            label:
+                              i18n.language === "ar" && v.name_ar
+                                ? v.name_ar
+                                : v.name,
+                          })),
+                        ]}
+                      />
                       {errors[lookupFieldKey] && (
                         <p className="text-xs text-red-500">
                           {errors[lookupFieldKey]}
@@ -1364,28 +1351,25 @@ export const CreateQueryModal: React.FC<CreateQueryModalProps> = ({
                     )}
                   </h4>
 
-                  <select
+                  <Select
+                    invalid={!!errors.department}
                     value={selectedDepartment?.id || ""}
-                    onChange={(e) => {
-                      const dept = departments.find(
-                        (d) => d.id === e.target.value,
-                      );
+                    onChange={(v) => {
+                      const dept = departments.find((d) => d.id === v);
                       setSelectedDepartment(dept || null);
                     }}
-                    className={cn(
-                      "w-full px-4 py-2 bg-[hsl(var(--background))] border rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500",
-                      errors.department
-                        ? "border-red-500"
-                        : "border-[hsl(var(--border))]",
-                    )}
-                  >
-                    <option value="">{t("queries.selectDepartment")}</option>
-                    {flattenDepartments(departments).map((dept) => (
-                      <option key={dept.id} value={dept.id}>
-                        {"—".repeat(dept.level)} {dept.name}
-                      </option>
-                    ))}
-                  </select>
+                    options={[
+                      { value: "", label: t("queries.selectDepartment") },
+                      ...flattenDepartments(departments).map((dept) => ({
+                        value: String(dept.id),
+                        label: (
+                          <>
+                            {"—".repeat(dept.level)} {dept.name}
+                          </>
+                        ),
+                      })),
+                    ]}
+                  />
                   {errors.department && (
                     <p className="text-xs text-red-500">{errors.department}</p>
                   )}
@@ -1408,26 +1392,25 @@ export const CreateQueryModal: React.FC<CreateQueryModalProps> = ({
                     )}
                   </h4>
 
-                  <select
+                  <Select
+                    invalid={!!errors.assignee}
                     value={selectedAssignee?.id || ""}
-                    onChange={(e) => {
-                      const user = users.find((u) => u.id === e.target.value);
+                    onChange={(v) => {
+                      const user = users.find((u) => u.id === v);
                       setSelectedAssignee(user || null);
                     }}
-                    className={cn(
-                      "w-full px-4 py-2 bg-[hsl(var(--background))] border rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500",
-                      errors.assignee
-                        ? "border-red-500"
-                        : "border-[hsl(var(--border))]",
-                    )}
-                  >
-                    <option value="">{t("queries.selectAssignee")}</option>
-                    {users.map((user) => (
-                      <option key={user.id} value={user.id}>
-                        {user.first_name} {user.last_name} ({user.username})
-                      </option>
-                    ))}
-                  </select>
+                    options={[
+                      { value: "", label: t("queries.selectAssignee") },
+                      ...users.map((user) => ({
+                        value: String(user.id),
+                        label: (
+                          <>
+                            {user.first_name} {user.last_name} ({user.username})
+                          </>
+                        ),
+                      })),
+                    ]}
+                  />
                   {errors.assignee && (
                     <p className="text-xs text-red-500">{errors.assignee}</p>
                   )}
@@ -1614,6 +1597,8 @@ export const CreateQueryModal: React.FC<CreateQueryModalProps> = ({
         {/* Footer */}
         <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-[hsl(var(--border))] bg-[hsl(var(--muted)/0.3)]">
           <Button
+            className="text-muted-foreground"
+            size="xl"
             variant="ghost"
             onClick={onClose}
             disabled={createMutation.isPending}
@@ -1621,10 +1606,11 @@ export const CreateQueryModal: React.FC<CreateQueryModalProps> = ({
             {t("common.cancel")}
           </Button>
           <Button
+            size="xl"
             onClick={handleSubmit}
             disabled={createMutation.isPending}
-            isLoading={createMutation.isPending}
-            leftIcon={
+            loading={createMutation.isPending}
+            icon={
               !createMutation.isPending ? (
                 <CheckCircle2 className="w-4 h-4" />
               ) : undefined

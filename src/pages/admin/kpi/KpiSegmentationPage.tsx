@@ -19,7 +19,8 @@ import {
   useKpiCardDefinitions,
   useSegmentationDimensions,
 } from "../../../hooks/useKpi";
-import { Button } from "../../../components/ui/Button";
+import { Button } from "@/ui/button";
+import { Select } from "@/components/form";
 import type { KpiSegmentGroup, KpiSegmentSplitKey } from "../../../types/kpi";
 import { useConfirm } from "@/components/common/ConfirmProvider";
 // SEG-POPUP: the graph opens per KPI in a popup (was the page-wide
@@ -199,7 +200,7 @@ export const KpiSegmentationPage: React.FC = () => {
             </p>
           </div>
         </div>
-        <Button onClick={openAdd}>
+        <Button size="xl" onClick={openAdd}>
           <Plus className="w-4 h-4" />
           {t("kpi.segmentation.addSegment")}
         </Button>
@@ -216,18 +217,18 @@ export const KpiSegmentationPage: React.FC = () => {
             className={`ps-9 pe-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 w-64`}
           />
         </div>
-        <select
+        <Select
           value={dimensionFilter}
-          onChange={(e) => setDimensionFilter(e.target.value)}
-          className={filterCls}
-        >
-          <option value="">{t("kpi.segmentation.allDimensions")}</option>
-          {dimensionOptions.map((d) => (
-            <option key={d} value={d}>
-              {dimensionLabel(d)}
-            </option>
-          ))}
-        </select>
+          onChange={(v) => setDimensionFilter(v)}
+          className="w-48"
+          options={[
+            { value: "", label: t("kpi.segmentation.allDimensions") },
+            ...dimensionOptions.map((d) => ({
+              value: d,
+              label: dimensionLabel(d),
+            })),
+          ]}
+        />
         <input
           type="number"
           value={yearFilter}
@@ -236,34 +237,38 @@ export const KpiSegmentationPage: React.FC = () => {
           className={`${filterCls} placeholder-slate-400 w-24`}
         />
         {/* SEG-PERIOD: period type and period filters */}
-        <select
+        <Select
           value={periodTypeFilter}
-          onChange={(e) => {
-            setPeriodTypeFilter(e.target.value as SegPeriodType | "");
+          onChange={(v) => {
+            setPeriodTypeFilter(v as SegPeriodType | "");
             setPeriodFilter("");
           }}
-          className={filterCls}
-        >
-          <option value="">{t("kpi.segmentation.allPeriodTypes")}</option>
-          {SEG_PERIOD_TYPES.map((pt) => (
-            <option key={pt} value={pt}>
-              {t(`kpi.segmentation.periodTypes.${pt}`)}
-            </option>
-          ))}
-        </select>
+          className="w-44"
+          options={[
+            { value: "", label: t("kpi.segmentation.allPeriodTypes") },
+            ...SEG_PERIOD_TYPES.map((pt) => ({
+              value: pt,
+              label: t(`kpi.segmentation.periodTypes.${pt}`),
+            })),
+          ]}
+        />
         {periodTypeFilter && periodTypeFilter !== "year" && (
-          <select
+          <Select
             value={periodFilter}
-            onChange={(e) => setPeriodFilter(e.target.value)}
-            className={filterCls}
-          >
-            <option value="">{t("kpi.segmentation.allPeriods")}</option>
-            {periodCodesOf(periodTypeFilter).map((c) => (
-              <option key={c} value={c}>
-                {periodName(c, i18n.language, t("kpi.segmentation.fullYear"))}
-              </option>
-            ))}
-          </select>
+            onChange={(v) => setPeriodFilter(v)}
+            className="w-44"
+            options={[
+              { value: "", label: t("kpi.segmentation.allPeriods") },
+              ...periodCodesOf(periodTypeFilter).map((c) => ({
+                value: c,
+                label: periodName(
+                  c,
+                  i18n.language,
+                  t("kpi.segmentation.fullYear"),
+                ),
+              })),
+            ]}
+          />
         )}
       </div>
 
@@ -274,10 +279,10 @@ export const KpiSegmentationPage: React.FC = () => {
             {t("kpi.segmentation.graphHint")}
           </p>
           <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm" onClick={expandAll}>
+            <Button variant="outline" size="lg" onClick={expandAll}>
               {t("kpi.segmentation.expandAll")}
             </Button>
-            <Button variant="outline" size="sm" onClick={collapseAll}>
+            <Button variant="outline" size="lg" onClick={collapseAll}>
               {t("kpi.segmentation.collapseAll")}
             </Button>
           </div>

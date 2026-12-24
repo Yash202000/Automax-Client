@@ -1308,6 +1308,11 @@ function App() {
                         />
                       }
                     >
+                      {/* Old URL from the removed ReportLayout menu. */}
+                      <Route
+                        path="/report-templates"
+                        element={<Navigate to="/reports/templates" replace />}
+                      />
                       <Route element={<ReportsLayout />}>
                         <Route
                           path="/reports"

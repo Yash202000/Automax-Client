@@ -26,7 +26,7 @@ import {
   Link2,
   Play,
 } from "lucide-react";
-import { Button, Checkbox } from "../../components/ui";
+import { Button } from "@/ui/button";
 import { incidentApi, workflowApi, incidentMergeApi } from "../../api/admin";
 import type {
   Incident,
@@ -58,6 +58,7 @@ import {
 } from "@/stores/incidentFilterStore";
 import { LocationMap } from "@/components/maps";
 import { generateRecordTitle } from "@/utils/generateLocalizedTitle";
+import { Checkbox } from "@/components/form";
 
 // Column configuration
 interface ColumnConfig {
@@ -621,12 +622,7 @@ export const IncidentsPage: React.FC = () => {
     });
   };
 
-  const handleCheckboxChange = (
-    e: React.ChangeEvent<HTMLInputElement>,
-    item: Incident,
-  ) => {
-    const { checked } = e.target;
-
+  const handleCheckboxChange = (checked: boolean, item: Incident) => {
     setSelectedIncidents((prev) =>
       checked ? [...prev, item] : prev.filter((i) => i.id !== item.id),
     );
@@ -724,8 +720,9 @@ export const IncidentsPage: React.FC = () => {
             {t("incidents.errorLoading")}
           </p>
           <Button
+            size="xl"
             onClick={() => refetch()}
-            leftIcon={<RefreshCw className="w-4 h-4" />}
+            icon={<RefreshCw className="w-4 h-4" />}
           >
             {t("common.tryAgain")}
           </Button>
@@ -766,35 +763,32 @@ export const IncidentsPage: React.FC = () => {
         <div className="flex items-center gap-3">
           <Button
             variant={showMap ? "secondary" : "outline"}
-            size="sm"
+            size="lg"
             onClick={() => setShowMap(!showMap)}
-            leftIcon={<Map className="w-4 h-4" />}
-            rightIcon={
-              showMap ? (
-                <ChevronUp className="w-4 h-4" />
-              ) : (
-                <ChevronDown className="w-4 h-4" />
-              )
-            }
+            icon={<Map className="w-4 h-4" />}
           >
             {showMap
               ? t("common.hideMap", "Hide Map")
               : t("common.showMap", "Show Map")}
+            {showMap ? (
+              <ChevronUp className="w-4 h-4" />
+            ) : (
+              <ChevronDown className="w-4 h-4" />
+            )}
           </Button>
           <Button
             variant="outline"
-            size="sm"
+            size="lg"
             onClick={() => refetch()}
-            isLoading={isFetching}
-            leftIcon={
-              !isFetching ? <RefreshCw className="w-4 h-4" /> : undefined
-            }
+            loading={isFetching}
+            icon={!isFetching ? <RefreshCw className="w-4 h-4" /> : undefined}
           >
             {t("common.refresh")}
           </Button>
           {canCreateIncident && (
             <Button
-              leftIcon={<Plus className="w-4 h-4" />}
+              size="xl"
+              icon={<Plus className="w-4 h-4" />}
               onClick={() => navigate("/incidents/new")}
             >
               {t("incidents.createIncident")}
@@ -928,11 +922,11 @@ export const IncidentsPage: React.FC = () => {
         >
           {showMergeAction && (
             <Button
-              size="xs"
+              size="default"
               variant="outline"
               onClick={() => setShowMergeModal(true)}
-              isLoading={isValidationLoading}
-              leftIcon={<ArrowRightLeft className="w-3.5 h-3.5" />}
+              loading={isValidationLoading}
+              icon={<ArrowRightLeft className="w-3.5 h-3.5" />}
               disabled={isMergeDisabled}
             >
               {t("incidents.merge.title")}
@@ -940,22 +934,22 @@ export const IncidentsPage: React.FC = () => {
           )}
           {showConvertAction && (
             <Button
-              size="xs"
+              size="default"
               variant="outline"
               disabled={!allSameState}
               onClick={() => setShowConvertModal(true)}
-              leftIcon={<Repeat className="w-3.5 h-3.5" />}
+              icon={<Repeat className="w-3.5 h-3.5" />}
             >
               {t("incidents.convertToRequest")}
             </Button>
           )}
           {showTransitionAction && (
             <Button
-              size="xs"
+              size="default"
               variant="outline"
               disabled={!canBulkTransition}
               onClick={() => setShowBulkTransitionModal(true)}
-              leftIcon={<Play className="w-3.5 h-3.5" />}
+              icon={<Play className="w-3.5 h-3.5" />}
               title={
                 !canBulkTransition
                   ? t("incidents.bulkTransitionDisabled")
@@ -996,12 +990,13 @@ export const IncidentsPage: React.FC = () => {
                   : t("incidents.noIncidentsDesc")}
             </p>
             {!isShortSearch && hasActiveFilters ? (
-              <Button variant="outline" onClick={clearFilters}>
+              <Button size="xl" variant="outline" onClick={clearFilters}>
                 {t("common.clearFilters")}
               </Button>
             ) : !isShortSearch && canCreateIncident ? (
               <Button
-                leftIcon={<Plus className="w-4 h-4" />}
+                size="xl"
+                icon={<Plus className="w-4 h-4" />}
                 onClick={() => navigate("/incidents/new")}
               >
                 {t("incidents.createIncident")}
@@ -1026,8 +1021,8 @@ export const IncidentsPage: React.FC = () => {
                           selectedIncidents.length === incidents.length &&
                           incidents.length > 0
                         }
-                        onChange={(e) =>
-                          toggleSelectAll(e.target.checked, incidents)
+                        onChange={(checked) =>
+                          toggleSelectAll(checked, incidents)
                         }
                       />
                     </th>
@@ -1149,9 +1144,9 @@ export const IncidentsPage: React.FC = () => {
                             id={incident.id}
                             checked={isSelected(incident)}
                             disabled={isChildIncident}
-                            onChange={(e) =>
+                            onChange={(checked) =>
                               !isChildIncident &&
-                              handleCheckboxChange(e, incident)
+                              handleCheckboxChange(checked, incident)
                             }
                           />
                         </td>
@@ -1417,10 +1412,11 @@ export const IncidentsPage: React.FC = () => {
                         {isColumnVisible("actions") && (
                           <td className="px-6 py-4 text-start">
                             <Button
+                              className="text-muted-foreground"
                               variant="ghost"
-                              size="sm"
+                              size="lg"
                               disabled={isChildIncident}
-                              leftIcon={<Eye className="w-4 h-4" />}
+                              icon={<Eye className="w-4 h-4" />}
                               onClick={(e) => {
                                 e.stopPropagation();
                                 if (!isChildIncident) {
