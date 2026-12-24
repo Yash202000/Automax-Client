@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import {
@@ -20,7 +20,7 @@ import { incidentApi } from "../../api/admin";
 import type { IncidentRevisionActionType } from "../../types";
 import { loadExcelJS } from "@/utils/loadExcelJS";
 import { saveAs } from "file-saver";
-import { useAllUsers } from "../../hooks/useAllUsers";
+import { useUsersByIds } from "../../hooks/useUserById";
 import RenderWithIncidentMentions from "../common/RenderWithIncidentMentions";
 import CallablePhone from "../common/CallablePhone";
 
@@ -39,8 +39,6 @@ export const RevisionHistory: React.FC<RevisionHistoryProps> = ({
   const [filterType, setFilterType] = useState<IncidentRevisionActionType | "">(
     "",
   );
-  const { users } = useAllUsers();
-
   const actionTypeLabels: Record<IncidentRevisionActionType, string> = {
     field_change: t("revisionHistory.actionTypes.fieldChange"),
     comment_added: t("revisionHistory.actionTypes.commentAdded"),
@@ -63,6 +61,15 @@ export const RevisionHistory: React.FC<RevisionHistoryProps> = ({
       }),
     enabled: !!incidentId,
   });
+
+  // Only the authors of the revisions on this page are fetched, one cached
+  // request each (FE-05), instead of downloading the whole user list to look
+  // up a handful of departments.
+  const revisionAuthorIds = useMemo(
+    () => (data?.data ?? []).map((r) => r.performed_by_id),
+    [data],
+  );
+  const { byId: usersById } = useUsersByIds(revisionAuthorIds);
 
   const revisions = data?.data || [];
   const totalPages = data?.total_pages || 1;
@@ -120,10 +127,8 @@ export const RevisionHistory: React.FC<RevisionHistoryProps> = ({
           rev.performed_by.username
         : "System",
       Department:
-        (users.find((u) => u.id === rev.performed_by_id) || rev.performed_by)
-          ?.department?.name ||
-        (users.find((u) => u.id === rev.performed_by_id) || rev.performed_by)
-          ?.departments?.[0]?.name ||
+        rev.performed_by?.department?.name ||
+        rev.performed_by?.departments?.[0]?.name ||
         "-",
       Role: rev.performed_by?.roles?.map((role) => role.name)?.join(", ") || "",
       Mobile: rev.performed_by_phone || rev.performed_by?.phone || "",
@@ -355,9 +360,9 @@ export const RevisionHistory: React.FC<RevisionHistoryProps> = ({
                       <span className="text-sm text-[hsl(var(--foreground))]">
                         {(() => {
                           const user =
-                            users.find(
-                              (u) => u.id === revision.performed_by_id,
-                            ) || revision.performed_by;
+                            (revision.performed_by_id
+                              ? usersById.get(revision.performed_by_id)
+                              : undefined) || revision.performed_by;
                           return (
                             user?.department?.name ||
                             user?.departments?.[0]?.name ||

@@ -1,12 +1,13 @@
 import React, { useState, useRef, useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
+import { UserPicker } from "../ui/UserPicker";
+import { useUserById } from "../../hooks/useUserById";
 import { Search, Filter, Settings2, Check, X } from "lucide-react";
 import { Button, Input } from "../ui";
 import { MultiTreeSelect } from "../ui/MultiTreeSelect";
 import {
   workflowApi,
-  userApi,
   departmentApi,
   classificationApi,
   locationApi,
@@ -16,7 +17,6 @@ import {
 import {
   type IncidentFilter,
   type Workflow,
-  type User as UserType,
   type WorkflowState,
   type Classification,
   type Location,
@@ -124,6 +124,8 @@ export const IncidentFilters: React.FC<IncidentFiltersProps> = ({
   }, []);
 
   // Fetch workflows based on record type
+  const { user: assigneeUser } = useUserById(filter.assignee_id || null);
+
   const { data: workflowsData } = useQuery({
     queryKey: ["workflows", recordType],
     queryFn: async () => {
@@ -178,13 +180,6 @@ export const IncidentFilters: React.FC<IncidentFiltersProps> = ({
         incidentApi.getTransitionsByState(filter.current_state_id || ""),
       enabled: !!filter.current_state_id,
     });
-
-  // Users for assignee filter
-  const { data: usersData } = useQuery({
-    queryKey: ["admin", "users", 1, 100],
-    queryFn: () => userApi.list(1, 100),
-    enabled: showAssigneeFilter,
-  });
 
   // Tree data for multi-selects
   const { data: rawDepartmentsData } = useQuery({
@@ -826,22 +821,22 @@ export const IncidentFilters: React.FC<IncidentFiltersProps> = ({
               <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
                 {t("common.assignee")}
               </label>
-              <select
-                value={filter.assignee_id || ""}
-                onChange={(e) =>
-                  onFilterChange("assignee_id", e.target.value || undefined)
+              <UserPicker
+                value={filter.assignee_id || null}
+                selectedUsers={assigneeUser ? [assigneeUser] : []}
+                // A filter over existing incidents, not an assignment: past
+                // incidents may be assigned to since-deactivated users, so
+                // they have to stay selectable here.
+                activeOnly={false}
+                onChange={(v) =>
+                  onFilterChange(
+                    "assignee_id",
+                    typeof v === "string" && v ? v : undefined,
+                  )
                 }
-                className="w-full px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))]"
-              >
-                <option value="">{t("common.allAssignees")}</option>
-                {usersData?.data?.map((user: UserType) => (
-                  <option key={user.id} value={user.id}>
-                    {user.first_name
-                      ? `${user.first_name} ${user.last_name || ""}`
-                      : user.username}
-                  </option>
-                ))}
-              </select>
+                placeholder={t("common.allAssignees")}
+                allowClear
+              />
             </div>
           )}
           <MultiTreeSelect

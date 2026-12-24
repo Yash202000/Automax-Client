@@ -135,7 +135,8 @@ import {
 import { useIncidentWebSocket } from "../../lib/services/incidentWebSocket";
 import { ZoomableImage } from "@/components/common/ZoomableImage";
 import { useFullscreen } from "@/hooks/useFullscreen";
-import { useAllUsers } from "../../hooks/useAllUsers";
+import { useUserById, useUsersByIds } from "../../hooks/useUserById";
+import { UserPicker } from "../../components/ui/UserPicker";
 import { integrationApi } from "../../api/integration";
 import type { IncidentBridge } from "../../api/integration";
 import { useSoftphoneStore } from "../../stores/softphoneStore";
@@ -274,7 +275,6 @@ export const IncidentDetailPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const queryClient = useQueryClient();
   const { hasPermission, isSuperAdmin, canViewAllIncidents } = usePermissions();
-  const { users } = useAllUsers();
 
   const isEPM940 =
     window.APP_CONFIG?.CLIENT === "EPM940" ||
@@ -529,11 +529,6 @@ export const IncidentDetailPage: React.FC = () => {
     enabled: !!id && activeTab === "linked-systems",
   });
   const bridges: IncidentBridge[] = bridgesData?.data?.data ?? [];
-
-  const { data: usersData } = useQuery({
-    queryKey: ["admin", "users", 1, 100],
-    queryFn: () => userApi.list(1, 100),
-  });
 
   const { data: lookupCategoriesData } = useQuery({
     queryKey: ["admin", "lookups", "categories"],
@@ -1162,6 +1157,22 @@ export const IncidentDetailPage: React.FC = () => {
 
   const attachments = attachmentsData?.data || [];
   const fullWorkflow = fullWorkflowData?.data;
+
+  // The timeline and attachment rows show the department of whoever acted.
+  // Fetch just those users by id (FE-05) rather than downloading the whole
+  // organisation to look a handful of them up.
+  const shownUserIds = useMemo(
+    () => [
+      ...history.map((h: TransitionHistory) => h.performed_by?.id),
+      ...attachments.map(
+        (a: IncidentAttachment) =>
+          (a.uploaded_by as { id?: string } | undefined)?.id,
+      ),
+    ],
+    [history, attachments],
+  );
+  const { byId: shownUsersById } = useUsersByIds(shownUserIds);
+  const { user: assigneeUser } = useUserById(selectedAssignee || null);
 
   const formatDateTime = (dateStr?: string) => {
     if (!dateStr) return "-";
@@ -2819,10 +2830,11 @@ export const IncidentDetailPage: React.FC = () => {
                                     (
                                     <bdi>
                                       {(() => {
-                                        const u = users.find(
-                                          (user) =>
-                                            user.id === item.performed_by?.id,
-                                        );
+                                        const u = item.performed_by?.id
+                                          ? shownUsersById.get(
+                                              item.performed_by.id,
+                                            )
+                                          : undefined;
                                         return (
                                           getLocalizedName(u?.department) ||
                                           getLocalizedName(
@@ -3551,11 +3563,10 @@ export const IncidentDetailPage: React.FC = () => {
                                             </span>
                                             <span className="ml-1 opacity-60">
                                               ·{" "}
-                                              {users
-                                                .find(
-                                                  (user: any) =>
-                                                    user.id ===
-                                                    attachment.uploaded_by?.id,
+                                              {shownUsersById
+                                                .get(
+                                                  attachment.uploaded_by?.id ??
+                                                    "",
                                                 )
                                                 ?.departments?.map(
                                                   (department: any) =>
@@ -3687,11 +3698,10 @@ export const IncidentDetailPage: React.FC = () => {
                                           </span>
                                           <span className="ml-1 opacity-60">
                                             ·{" "}
-                                            {users
-                                              .find(
-                                                (user: any) =>
-                                                  user.id ===
-                                                  attachment.uploaded_by?.id,
+                                            {shownUsersById
+                                              .get(
+                                                attachment.uploaded_by?.id ??
+                                                  "",
                                               )
                                               ?.departments?.map(
                                                 (department: any) =>
@@ -6585,25 +6595,24 @@ export const IncidentDetailPage: React.FC = () => {
               <label className="block text-sm font-medium text-[hsl(var(--foreground))] mb-2">
                 {t("incidents.selectAssignee")}
               </label>
-              <select
-                value={selectedAssignee}
-                onChange={(e) => setSelectedAssignee(e.target.value)}
-                className="w-full px-4 py-3 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))]"
-              >
-                <option value="">{t("incidents.selectUser")}</option>
-                {usersData?.data?.map((user: UserType) => (
-                  <option key={user.id} value={user.id}>
-                    {withCallStatusDot(
-                      `${
-                        user.first_name
-                          ? `${user.first_name} ${user.last_name || ""}`
-                          : user.username
-                      } (${user.email})`,
-                      user.call_status,
-                    )}
-                  </option>
-                ))}
-              </select>
+              <UserPicker
+                value={selectedAssignee || null}
+                selectedUsers={assigneeUser ? [assigneeUser] : []}
+                onChange={(v) =>
+                  setSelectedAssignee(typeof v === "string" ? v : "")
+                }
+                getLabel={(u) =>
+                  withCallStatusDot(
+                    `${
+                      u.first_name
+                        ? `${u.first_name} ${u.last_name || ""}`
+                        : u.username
+                    } (${u.email})`,
+                    u.call_status,
+                  )
+                }
+                placeholder={t("incidents.selectUser")}
+              />
             </div>
             <div className="flex justify-end gap-3 px-6 py-4 border-t border-[hsl(var(--border))] bg-[hsl(var(--muted)/0.3)]">
               <Button

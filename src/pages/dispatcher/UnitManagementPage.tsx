@@ -41,13 +41,10 @@ import {
 import { DispatchIcon } from "./DispatchIcon";
 import { Button, Select, TreeSelect, type TreeNode } from "../../components/ui";
 import { DatePicker } from "../../components/ui/Datepicker";
-import {
-  userApi,
-  locationApi,
-  classificationApi,
-  departmentApi,
-} from "../../api/admin";
+import { locationApi, classificationApi, departmentApi } from "../../api/admin";
 import type { User } from "../../types";
+import { UserPicker } from "../../components/ui/UserPicker";
+import { useUserById } from "../../hooks/useUserById";
 import { usePermissions } from "../../hooks/usePermissions";
 import { PERMISSIONS } from "../../constants/permissions";
 import { ConfirmationModal } from "../../components/common/ConfirmationModal";
@@ -504,10 +501,6 @@ const UnitsTable: React.FC = () => {
   const [deleting, setDeleting] = useState<Resource | null>(null);
   const debouncedSearch = useDebouncedValue(search.trim(), 300);
 
-  const { data: driversData } = useQuery({
-    queryKey: ["admin", "users", "dispatcher-drivers"],
-    queryFn: () => userApi.list(1, 100),
-  });
   const { data: locationsData } = useQuery({
     queryKey: ["admin", "locations", "tree"],
     queryFn: () => locationApi.getTree(),
@@ -528,7 +521,9 @@ const UnitsTable: React.FC = () => {
     () => new Map(servicePoints.map((x) => [x.id, x.name])),
     [servicePoints],
   );
-  const drivers: User[] = driversData?.data ?? [];
+  // FE-05: the driver filter searches the server instead of loading a page of
+  // users; the current pick is fetched by id so its name still shows.
+  const { user: driverUser } = useUserById(fDriver || null);
   const locationsTree = useMemo(
     () => asTreeSelect(toTreeNodes(locationsData?.data)),
     [locationsData?.data],
@@ -666,16 +661,21 @@ const UnitsTable: React.FC = () => {
                   )}
                 />
               </div>
-              <Select
-                label={t("unitManagement.driver", "Driver")}
-                value={fDriver}
-                onChange={(e) => reset(setFDriver)(e.target.value)}
-                placeholder={t("common.all", "All")}
-                options={drivers.map((d) => ({
-                  value: d.id,
-                  label: driverName(d),
-                }))}
-              />
+              <div>
+                <label className="block text-sm font-medium text-[hsl(var(--foreground))] mb-1.5">
+                  {t("unitManagement.driver", "Driver")}
+                </label>
+                <UserPicker
+                  value={fDriver || null}
+                  selectedUsers={driverUser ? [driverUser] : []}
+                  onChange={(v) =>
+                    reset(setFDriver)(typeof v === "string" ? v : "")
+                  }
+                  getLabel={driverName}
+                  placeholder={t("common.all", "All")}
+                  allowClear
+                />
+              </div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <TreeSelect

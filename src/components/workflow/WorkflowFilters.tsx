@@ -2,9 +2,9 @@ import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Search, Filter } from "lucide-react";
 import { Button } from "../ui";
-import type { WorkflowFilter, User } from "../../types";
-import { useQuery } from "@tanstack/react-query";
-import { userApi } from "@/api/admin";
+import type { WorkflowFilter } from "../../types";
+import { UserPicker } from "@/components/ui/UserPicker";
+import { useUserById } from "@/hooks/useUserById";
 import { PERMISSIONS } from "@/constants/permissions";
 import { usePermissions } from "@/hooks/usePermissions";
 
@@ -28,10 +28,9 @@ const WorkflowFilters: React.FC<WorkflowFilterProps> = ({
   const [showFilters, setShowFilters] = useState(false);
   const { hasPermission } = usePermissions();
 
-  const { data: usersData } = useQuery({
-    queryKey: ["admin", "users", 1, 100],
-    queryFn: () => userApi.list(1, 100),
-  });
+  // Searches the directory on the server as you type (FE-05); clearing the
+  // picker means "all users".
+  const { user: selectedCreator } = useUserById(filter.created_by || null);
 
   const RECORD_TYPE_PERMISSION_MAP = [
     {
@@ -158,20 +157,15 @@ const WorkflowFilters: React.FC<WorkflowFilterProps> = ({
             <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
               {t("common.createdBy", "Created By")}
             </label>
-            <select
-              className="w-full px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))]"
-              value={filter.created_by ?? ""}
-              onChange={(e) => onFilterChange("created_by", e.target.value)}
-            >
-              <option value={""}>{t("common.allUsers", "All Users")}</option>
-              {usersData?.data?.map((user: User) => (
-                <option key={user.id} value={user.id}>
-                  {user.first_name
-                    ? `${user.first_name} ${user.last_name || ""}`
-                    : user.username}
-                </option>
-              ))}
-            </select>
+            <UserPicker
+              value={filter.created_by || null}
+              selectedUsers={selectedCreator ? [selectedCreator] : []}
+              onChange={(v) =>
+                onFilterChange("created_by", typeof v === "string" ? v : "")
+              }
+              activeOnly={false}
+              placeholder={t("common.allUsers", "All Users")}
+            />
           </div>
 
           {/* Created From */}

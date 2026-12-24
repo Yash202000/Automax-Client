@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -17,13 +17,14 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui";
 import { useNavigate } from "react-router-dom";
-import { callLogApi, callRecordingApi, userApi } from "../../../api/admin";
+import { callLogApi, callRecordingApi } from "../../../api/admin";
 import { AudioPlayer } from "../../../components/common/AudioPlayer";
 import { cn } from "@/lib/utils";
 import CallablePhone from "../../../components/common/CallablePhone";
+import { UserPicker } from "@/components/ui/UserPicker";
+import { useUserById, useUsersByIds } from "@/hooks/useUserById";
 import usePermissions from "@/hooks/usePermissions";
 import { PERMISSIONS } from "@/constants/permissions";
-import MultiSelect from "@/components/ui/MultiSelect";
 import { useDebounce } from "@/hooks/useDebounce";
 import { EMPTY_CALL_FILTERS, toSearchParams } from "@/utils/callSearch";
 import { CallSearchFilters } from "./CallSearchFilters";
@@ -102,11 +103,17 @@ export const CallHistory: React.FC<CallHistoryProps> = ({ userId }) => {
     setSelectedUsers(["all"]);
   };
 
-  // "All users" and picked users exclude each other; none picked = All users.
+  // Chip labels come from per-id lookups (FE-05), so a picked agent still
+  // shows a name without the page downloading the whole user list.
+  const { byId: agentById } = useUsersByIds(agentIds);
+  const agentUsers = useMemo(() => [...agentById.values()], [agentById]);
+
+  // None picked = All users. The picker emits real ids only, so the "all"
+  // sentinel the old MultiSelect carried as an option can no longer arrive
+  // in `next`; it is still the stored value for "no filter".
   const changeUsers = (next: string[]) => {
-    const addedAll = next.includes("all") && !selectedUsers.includes("all");
     const picked = next.filter((v) => v !== "all");
-    setSelectedUsers(addedAll || picked.length === 0 ? ["all"] : picked);
+    setSelectedUsers(picked.length === 0 ? ["all"] : picked);
   };
 
   const { data, isLoading, refetch, isFetching, error } = useQuery({
@@ -128,34 +135,17 @@ export const CallHistory: React.FC<CallHistoryProps> = ({ userId }) => {
     refetchOnWindowFocus: true,
   });
 
-  const { data: userData } = useQuery({
-    queryKey: ["admin", "users"],
-    queryFn: () => userApi.list(1, 1000),
-    enabled: !!viewAllCallLogs && !userId,
-  });
-
-  const users = [
-    {
-      label: t("callCentre.allUsers"),
-      value: "all",
-    },
-    ...(userData?.data.map((user) => ({
-      label:
-        [user.first_name, user.last_name].filter(Boolean).join(" ") ||
-        user.username,
-      value: user.id,
-    })) ?? []),
-  ];
-
   const getUserName = (user: any) =>
     [user?.first_name, user?.last_name].filter(Boolean).join(" ") ||
     user?.username;
 
   const singleUser = agentIds.length === 1 ? agentIds[0] : "all";
-  const selectedAgent =
-    !userId && singleUser !== "all"
-      ? userData?.data.find((u: any) => u.id === singleUser)
-      : undefined;
+  // The chosen agent is fetched by id (FE-05) rather than looked up in a
+  // preloaded list, so their name and extension show without downloading
+  // every user.
+  const { user: selectedAgent } = useUserById(
+    !userId && singleUser !== "all" ? singleUser : null,
+  );
   const selectedAgentId =
     userId || (singleUser !== "all" ? singleUser : undefined);
   const isAllView = !!viewAllCallLogs && !userId && singleUser === "all";
@@ -315,15 +305,14 @@ export const CallHistory: React.FC<CallHistoryProps> = ({ userId }) => {
               </Button>
             )}
             {viewAllCallLogs && !userId ? (
-              <MultiSelect
-                searchable
+              <UserPicker
+                multiple
                 className="w-72"
-                options={users}
-                value={selectedUsers}
-                onChange={changeUsers}
-                maxTagCount={2}
+                value={agentIds}
+                selectedUsers={agentUsers}
+                onChange={(v) => changeUsers(Array.isArray(v) ? v : [])}
+                activeOnly={false}
                 placeholder={t("callCentre.allUsers")}
-                size="sm"
               />
             ) : null}
           </div>

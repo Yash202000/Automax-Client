@@ -30,7 +30,6 @@ import { Button } from "../../components/ui";
 import { RevisionHistory } from "../../components/incidents";
 import {
   complaintApi,
-  userApi,
   commentTemplateApi,
   feedbackTemplateApi,
   departmentApi,
@@ -110,11 +109,6 @@ export const ComplaintDetailPage: React.FC = () => {
     queryKey: ["complaint", id, "attachments"],
     queryFn: () => complaintApi.listAttachments(id!),
     enabled: !!id,
-  });
-
-  useQuery({
-    queryKey: ["admin", "users", 1, 100],
-    queryFn: () => userApi.list(1, 100),
   });
 
   const { data: settingsResponse } = useQuery({

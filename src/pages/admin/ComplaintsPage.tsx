@@ -25,7 +25,6 @@ import { MultiTreeSelect } from "../../components/ui/MultiTreeSelect";
 import CallablePhone from "../../components/common/CallablePhone";
 import {
   workflowApi,
-  userApi,
   departmentApi,
   classificationApi,
   locationApi,
@@ -35,9 +34,10 @@ import type {
   Incident,
   IncidentFilter,
   Workflow,
-  User as UserType,
   WorkflowState,
 } from "../../types";
+import { UserPicker } from "@/components/ui/UserPicker";
+import { useUserById } from "@/hooks/useUserById";
 import { cn } from "@/lib/utils";
 import { CreateComplaintModal } from "@/components/complaints/CreateComplaintModal";
 import { usePermissions } from "../../hooks/usePermissions";
@@ -275,10 +275,9 @@ export const ComplaintsPage: React.FC<ComplaintsPageProps> = ({ listType }) => {
     placeholderData: keepPreviousData,
   });
 
-  const { data: usersData } = useQuery({
-    queryKey: ["admin", "users", 1, 100],
-    queryFn: () => userApi.list(1, 100),
-  });
+  // Searches the directory on the server as you type (FE-05); clearing the
+  // picker means "all assignees".
+  const { user: selectedAssignee } = useUserById(filter.assignee_id || null);
 
   const { data: departmentsData } = useQuery({
     queryKey: ["admin", "departments", "tree"],
@@ -601,22 +600,18 @@ export const ComplaintsPage: React.FC<ComplaintsPageProps> = ({ listType }) => {
               <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
                 {t("common.assignee")}
               </label>
-              <select
-                value={filter.assignee_id || ""}
-                onChange={(e) =>
-                  handleFilterChange("assignee_id", e.target.value || undefined)
+              <UserPicker
+                value={filter.assignee_id || null}
+                selectedUsers={selectedAssignee ? [selectedAssignee] : []}
+                onChange={(v) =>
+                  handleFilterChange(
+                    "assignee_id",
+                    typeof v === "string" && v ? v : undefined,
+                  )
                 }
-                className="w-full px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500"
-              >
-                <option value="">{t("common.allAssignees")}</option>
-                {usersData?.data?.map((user: UserType) => (
-                  <option key={user.id} value={user.id}>
-                    {user.first_name
-                      ? `${user.first_name} ${user.last_name || ""}`
-                      : user.username}
-                  </option>
-                ))}
-              </select>
+                activeOnly={false}
+                placeholder={t("common.allAssignees")}
+              />
             </div>
             <MultiTreeSelect
               data={departmentsData?.data || []}

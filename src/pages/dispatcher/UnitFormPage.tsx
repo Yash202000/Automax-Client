@@ -34,13 +34,14 @@ import {
   Textarea,
   TreeSelect,
   MultiTreeSelect,
-  MultiSelect,
   type TreeNode,
 } from "../../components/ui";
 import { DatePicker } from "../../components/ui/Datepicker";
-import { userApi, locationApi, classificationApi } from "../../api/admin";
+import { locationApi, classificationApi } from "../../api/admin";
 import type { TreeSelectNode } from "../../utils/treeUtils";
 import type { User } from "../../types";
+import { UserPicker } from "../../components/ui/UserPicker";
+import { useUsersByIds } from "../../hooks/useUserById";
 import { parseApiError } from "./apiError";
 import { bookedCrew, dutyBounds, sameLocalDay } from "./shiftCrew";
 import {
@@ -304,10 +305,6 @@ const UnitFormInner: React.FC<{ id?: string; existing?: Resource }> = ({
     queryKey: ["dispatcher", "fire-stations", "all"],
     queryFn: servicePointApi.all,
   });
-  const { data: usersData } = useQuery({
-    queryKey: ["admin", "users", "dispatcher-drivers"],
-    queryFn: () => userApi.list(1, 100),
-  });
   const { data: locationsData } = useQuery({
     queryKey: ["admin", "locations", "tree"],
     queryFn: () => locationApi.getTree(),
@@ -356,11 +353,18 @@ const UnitFormInner: React.FC<{ id?: string; existing?: Resource }> = ({
     }));
   }, [assignments, id, isEdit]);
 
-  const users: User[] = usersData?.data ?? [];
-  const userOptions = users.map((u) => ({
-    value: u.id,
-    label: `${u.first_name ?? ""} ${u.last_name ?? ""}`.trim() || u.username,
-  }));
+  // FE-05: crew is searched on the server instead of loading a page of users;
+  // the saved picks are fetched by id so their names show before any search.
+  // Drivers and partners share one lookup: both pickers draw from the same
+  // pool, and a user in either list resolves for both.
+  const crewIds = useMemo(
+    () => [...form.driver_user_ids, ...form.partner_user_ids],
+    [form.driver_user_ids, form.partner_user_ids],
+  );
+  const { byId: crewById } = useUsersByIds(crewIds);
+  const crewUsers = useMemo(() => [...crewById.values()], [crewById]);
+  const userLabel = (u: User) =>
+    `${u.first_name ?? ""} ${u.last_name ?? ""}`.trim() || u.username;
   const locationsTree = useMemo(
     () => toTreeNodes(locationsData?.data),
     [locationsData?.data],
@@ -951,50 +955,64 @@ const UnitFormInner: React.FC<{ id?: string; existing?: Resource }> = ({
             }))}
           error={err("shift_id")}
         />
-        <MultiSelect
-          label={t("unitManagement.driver", "Driver")}
-          value={form.driver_user_ids}
-          onChange={(ids) => set("driver_user_ids")(ids)}
-          placeholder={t("unitManagement.selectDrivers", "Select drivers")}
-          searchable
-          options={userOptions
-            .filter((option) => !form.partner_user_ids.includes(option.value))
-            .map((option) => ({
-              ...option,
-              disabled: booked.has(option.value),
-              description: booked.has(option.value)
+        <div>
+          <label className="block text-sm font-medium text-[hsl(var(--foreground))] mb-1.5">
+            {t("unitManagement.driver", "Driver")}
+          </label>
+          <UserPicker
+            multiple
+            value={form.driver_user_ids}
+            selectedUsers={crewUsers}
+            onChange={(v) =>
+              set("driver_user_ids")((Array.isArray(v) ? v : []) as never)
+            }
+            getLabel={userLabel}
+            excludeIds={form.partner_user_ids}
+            isOptionDisabled={(u) => booked.has(u.id)}
+            getDescription={(u) =>
+              booked.has(u.id)
                 ? t(
                     "unitManagement.crewBooked",
                     "Already on another duty this day",
                   )
-                : undefined,
-            }))}
-          error={err("driver_user_ids")}
-        />
-        <MultiSelect
-          label={t("unitManagement.partner", "Partner")}
-          value={form.partner_user_ids}
-          onChange={(ids) => set("partner_user_ids")(ids)}
-          placeholder={t("unitManagement.selectPartners", "Select partners")}
-          searchable
-          options={userOptions
-            .filter((option) => !form.driver_user_ids.includes(option.value))
-            .map((option) => ({
-              ...option,
-              disabled: booked.has(option.value),
-              description: booked.has(option.value)
+                : u.email || u.username
+            }
+            placeholder={t("unitManagement.selectDrivers", "Select drivers")}
+            error={err("driver_user_ids")}
+            allowClear
+          />
+        </div>
+        <div>
+          <label className="block text-sm font-medium text-[hsl(var(--foreground))] mb-1.5">
+            {t("unitManagement.partner", "Partner")}
+          </label>
+          <UserPicker
+            multiple
+            value={form.partner_user_ids}
+            selectedUsers={crewUsers}
+            onChange={(v) =>
+              set("partner_user_ids")((Array.isArray(v) ? v : []) as never)
+            }
+            getLabel={userLabel}
+            excludeIds={form.driver_user_ids}
+            isOptionDisabled={(u) => booked.has(u.id)}
+            getDescription={(u) =>
+              booked.has(u.id)
                 ? t(
                     "unitManagement.crewBooked",
                     "Already on another duty this day",
                   )
-                : undefined,
-            }))}
-          error={
-            submitted && partnerNeedsDriver
-              ? t("unitManagement.driverRequired", "Select a driver first")
-              : err("partner_user_ids")
-          }
-        />
+                : u.email || u.username
+            }
+            placeholder={t("unitManagement.selectPartners", "Select partners")}
+            error={
+              submitted && partnerNeedsDriver
+                ? t("unitManagement.driverRequired", "Select a driver first")
+                : err("partner_user_ids")
+            }
+            allowClear
+          />
+        </div>{" "}
       </Section>
 
       <Section

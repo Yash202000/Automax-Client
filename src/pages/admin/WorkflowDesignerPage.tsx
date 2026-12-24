@@ -33,7 +33,6 @@ import {
   classificationApi,
   locationApi,
   departmentApi,
-  userApi,
   lookupApi,
   escalationPolicyApi,
   feedbackTemplateApi,
@@ -55,7 +54,6 @@ import type {
   Classification,
   Location,
   Department,
-  User,
   IncidentFormField,
   LookupCategory,
   NotificationTemplate,
@@ -70,6 +68,8 @@ import {
 import { NAZAHA_LOOKUP_CATEGORIES, isNazahaClient } from "../../utils/nazaha";
 import { cn } from "@/lib/utils";
 import { Button } from "../../components/ui";
+import { UserPicker } from "../../components/ui/UserPicker";
+import { useUserById } from "../../hooks/useUserById";
 import { WorkflowCanvas } from "../../components/workflow";
 import { IntegrationTriggersPanel } from "./components/IntegrationTriggersPanel";
 import {
@@ -831,25 +831,6 @@ export const WorkflowDesignerPage: React.FC = () => {
     queryFn: () => departmentApi.list(),
   });
 
-  const { data: usersData } = useQuery({
-    queryKey: ["admin", "users", { is_active: true }],
-    // Get all active users (inactive users can't be assigned)
-    queryFn: () =>
-      userApi.list(
-        1,
-        1000,
-        "",
-        [],
-        [],
-        [],
-        [],
-        undefined,
-        undefined,
-        undefined,
-        true,
-      ),
-  });
-
   const { data: lookupCategoriesData } = useQuery({
     queryKey: ["admin", "lookups", "categories"],
     queryFn: () => lookupApi.listCategories(),
@@ -884,7 +865,15 @@ export const WorkflowDesignerPage: React.FC = () => {
   const classifications: Classification[] = classificationsData?.data || [];
   const locations: Location[] = locationsData?.data || [];
   const departments: Department[] = departmentsData?.data || [];
-  const users: User[] = usersData?.data || [];
+  // FE-05: both assign-user dropdowns search active users on the server as you
+  // type instead of downloading the whole directory. The saved picks are
+  // fetched by id so their names render before any search runs.
+  const { user: stateAssignUser } = useUserById(
+    stateFormData.assign_user_id || null,
+  );
+  const { user: transitionAssignUser } = useUserById(
+    transitionFormData.assign_user_id || null,
+  );
   const states = statesData?.data || [];
   const transitions = transitionsData?.data || [];
   const roles = rolesData?.data || [];
@@ -4245,27 +4234,23 @@ export const WorkflowDesignerPage: React.FC = () => {
                             <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
                               {t("incidents.selectUser")}
                             </label>
-                            <select
-                              value={stateFormData.assign_user_id}
-                              onChange={(e) =>
+                            <UserPicker
+                              value={stateFormData.assign_user_id || null}
+                              selectedUsers={
+                                stateAssignUser ? [stateAssignUser] : []
+                              }
+                              onChange={(v) =>
                                 setStateFormData({
                                   ...stateFormData,
-                                  assign_user_id: e.target.value,
+                                  assign_user_id:
+                                    typeof v === "string" ? v : "",
                                 })
                               }
-                              className="w-full border border-[hsl(var(--border))] rounded-lg px-3 py-2 text-sm bg-[hsl(var(--background))] text-[hsl(var(--foreground))]"
-                            >
-                              <option value="">
-                                {t("common.none")} (
-                                {t("common.noUserAssignment")})
-                              </option>
-                              {users.map((user) => (
-                                <option key={user.id} value={user.id}>
-                                  {user.first_name} {user.last_name}
-                                  {user.email ? ` (${user.email})` : ""}
-                                </option>
-                              ))}
-                            </select>
+                              placeholder={`${t("common.none")} (${t(
+                                "common.noUserAssignment",
+                              )})`}
+                              allowClear
+                            />
                           </div>
                         )}
                     </div>
@@ -5053,12 +5038,15 @@ export const WorkflowDesignerPage: React.FC = () => {
                           {t("workflows.selectUser")}
                           <span className="text-red-500 ml-0.5">*</span>
                         </label>
-                        <select
-                          value={transitionFormData.assign_user_id}
-                          onChange={(e) => {
+                        <UserPicker
+                          value={transitionFormData.assign_user_id || null}
+                          selectedUsers={
+                            transitionAssignUser ? [transitionAssignUser] : []
+                          }
+                          onChange={(v) => {
                             setTransitionFormData({
                               ...transitionFormData,
-                              assign_user_id: e.target.value,
+                              assign_user_id: typeof v === "string" ? v : "",
                             });
                             if (transitionErrors.assignUser) {
                               setTransitionErrors((prev) => ({
@@ -5067,22 +5055,9 @@ export const WorkflowDesignerPage: React.FC = () => {
                               }));
                             }
                           }}
-                          className={`w-full px-4 py-2.5 bg-[hsl(var(--background))] rounded-xl text-sm focus:outline-none ${
-                            transitionErrors.assignUser
-                              ? "border border-red-500 focus:border-red-500 focus:ring-2 focus:ring-red-200"
-                              : "border border-[hsl(var(--border))] focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))]"
-                          }`}
-                        >
-                          <option value="" disabled>
-                            {t("workflows.selectUser")}
-                          </option>
-                          {users.map((user) => (
-                            <option key={user.id} value={user.id}>
-                              {user.first_name} {user.last_name} ({user.email})
-                            </option>
-                          ))}
-                        </select>
-                        {renderFieldError(transitionErrors.assignUser)}
+                          placeholder={t("workflows.selectUser")}
+                          error={transitionErrors.assignUser}
+                        />
                       </div>
                     )}
                   </div>

@@ -62,6 +62,8 @@ import type {
   Workflow,
 } from "../../types";
 import { usePermissions } from "../../hooks/usePermissions";
+import { UserPicker } from "../../components/ui/UserPicker";
+import { useUserById } from "../../hooks/useUserById";
 import {
   Select as AppSelect,
   SelectContent,
@@ -622,11 +624,11 @@ function NazahaIncidentForm({
   });
   const showAssigneeFallback =
     !isEdit && assignmentMode === "none" && isShown("assignee_id");
-  const { data: usersData } = useQuery({
-    queryKey: ["admin", "users"],
-    queryFn: () => userApi.list(1, 100),
-    enabled: showAssigneeFallback,
-  });
+  // FE-05: the fallback assignee is searched on the server as you type rather
+  // than loading a fixed first page; the saved pick is fetched by id.
+  const { user: fallbackAssignee } = useUserById(
+    showAssigneeFallback ? form.assignee_id || null : null,
+  );
   const { data: departmentsData } = useQuery({
     queryKey: ["admin", "departments", "all", "", ""],
     queryFn: () => departmentApi.list(),
@@ -2563,17 +2565,14 @@ function NazahaIncidentForm({
                     <span>{t("incidents.specificUserWillBeAssigned")}</span>
                   </div>
                 )}
-                {(assignmentMode === "manual" || showAssigneeFallback) && (
+                {assignmentMode === "manual" && (
                   <Select
                     label={t("incidents.assignee")}
                     value={form.assignee_id}
                     onChange={(e) => setField("assignee_id", e.target.value)}
                     options={[
                       { value: "", label: t("incidents.selectAssignee") },
-                      ...(assignmentMode === "manual"
-                        ? matchingUsersData?.data || []
-                        : usersData?.data || []
-                      ).map((u) => ({
+                      ...(matchingUsersData?.data || []).map((u) => ({
                         value: u.id,
                         label:
                           [u.first_name, u.last_name]
@@ -2581,11 +2580,29 @@ function NazahaIncidentForm({
                             .join(" ") || u.username,
                       })),
                     ]}
-                    required={
-                      assignmentMode === "manual" || isRequired("assignee_id")
-                    }
+                    required
                     error={errors.assignee_id}
                   />
+                )}
+                {assignmentMode !== "manual" && showAssigneeFallback && (
+                  <div>
+                    <label className="block text-sm font-medium text-[hsl(var(--foreground))] mb-1.5">
+                      {t("incidents.assignee")}
+                      {isRequired("assignee_id") ? (
+                        <span className="text-red-500 ms-1">*</span>
+                      ) : null}
+                    </label>
+                    <UserPicker
+                      value={form.assignee_id || null}
+                      selectedUsers={fallbackAssignee ? [fallbackAssignee] : []}
+                      onChange={(v) =>
+                        setField("assignee_id", typeof v === "string" ? v : "")
+                      }
+                      placeholder={t("incidents.selectAssignee")}
+                      error={errors.assignee_id}
+                      allowClear
+                    />
+                  </div>
                 )}
                 {(isEdit || isShown("department_id")) && (
                   <Select

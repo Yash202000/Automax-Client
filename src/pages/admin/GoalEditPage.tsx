@@ -6,7 +6,9 @@ import { toast } from "sonner";
 import { useQuery } from "@tanstack/react-query";
 import { useGoal, useUpdateGoal } from "../../hooks/useGoals";
 import { useCategoryTree } from "../../hooks/useCategories";
-import { userApi, departmentApi } from "../../api/admin";
+import { departmentApi } from "../../api/admin";
+import { UserPicker } from "@/components/ui/UserPicker";
+import { useUserById } from "@/hooks/useUserById";
 import { GOAL_PRIORITY_OPTIONS } from "../../types/goal";
 import type {
   GoalUpdateRequest,
@@ -38,15 +40,10 @@ export const GoalEditPage: React.FC = () => {
   const { data: goalData, isLoading, error } = useGoal(id!);
   const updateGoal = useUpdateGoal();
 
-  const { data: usersData } = useQuery({
-    queryKey: ["admin", "users"],
-    queryFn: () => userApi.list(1, 100),
-  });
   const { data: departmentsData } = useQuery({
     queryKey: ["admin", "departments"],
     queryFn: () => departmentApi.list(),
   });
-  const users = usersData?.data || [];
   const departments = departmentsData?.data || [];
 
   const goal = goalData?.data;
@@ -66,6 +63,10 @@ export const GoalEditPage: React.FC = () => {
 
   const { data: categoryTreeData } = useCategoryTree();
   const flatCategories = flattenCategories(categoryTreeData?.data ?? []);
+
+  // Searches the directory on the server as you type (FE-05), so any user
+  // can be set as owner rather than only the first page.
+  const { user: ownerUser } = useUserById(form.owner_id || null);
 
   const [initialized, setInitialized] = useState(false);
   const [parentGoal, setParentGoal] = useState<GoalBrief | null>(null);
@@ -303,19 +304,14 @@ export const GoalEditPage: React.FC = () => {
                 {t("goals.create.fields.owner")}{" "}
                 <span className="text-red-500">*</span>
               </label>
-              <select
-                value={form.owner_id ?? ""}
-                onChange={(e) => handleChange("owner_id", e.target.value)}
-                required
-                className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
-              >
-                <option value="">{t("goals.create.fields.selectOwner")}</option>
-                {users.map((u) => (
-                  <option key={u.id} value={u.id}>
-                    {u.first_name} {u.last_name} ({u.email})
-                  </option>
-                ))}
-              </select>
+              <UserPicker
+                value={form.owner_id || null}
+                selectedUsers={ownerUser ? [ownerUser] : []}
+                onChange={(v) =>
+                  handleChange("owner_id", typeof v === "string" ? v : "")
+                }
+                placeholder={t("goals.create.fields.selectOwner")}
+              />
             </div>
 
             {/* Department */}
