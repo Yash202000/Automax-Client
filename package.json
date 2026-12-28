@@ -28,19 +28,19 @@
     "@vis.gl/react-google-maps": "^1.10.1",
     "@xyflow/react": "^12.10.0",
     "autoprefixer": "^10.4.23",
-    "axios": "^1.13.2",
+    "axios": "^1.23.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",
     "date-fns": "^4.4.0",
-    "dompurify": "^3.4.12",
+    "dompurify": "^3.5.2",
     "exceljs": "^4.4.0",
-    "fabric": "^7.2.0",
+    "fabric": "^7.4.0",
     "file-saver": "^2.0.5",
     "html2pdf.js": "^0.14.0",
-    "i18next": "^25.7.4",
+    "i18next": "^27.2.17",
     "i18next-browser-languagedetector": "^8.2.0",
-    "jssip": "^3.11.1",
+    "jssip": "^3.15.1",
     "leaflet": "^1.9.4",
     "leaflet.markercluster": "^1.5.3",
     "lucide-react": "^0.562.0",
@@ -52,17 +52,23 @@
     "react-hook-form": "^7.71.1",
     "react-i18next": "^16.5.3",
     "react-leaflet": "^5.0.0",
-    "react-router-dom": "^7.12.0",
+    "react-router-dom": "^7.18.8",
     "recharts": "^3.8.1",
     "sonner": "^2.0.7",
     "tailwind-merge": "^3.4.0",
     "tailwindcss": "^4.1.18",
-    "uuid": "^13.0.0",
+    "uuid": "^13.0.2",
     "zod": "^4.3.5",
     "zustand": "^5.0.13"
   },
   "overrides": {
-    "uuid": "$uuid"
+    "uuid": "$uuid",
+    "exceljs": {
+      "unzipper": "^0.12.5"
+    },
+    "fabric": {
+      "jsdom": "^29.1.1"
+    }
   },
   "devDependencies": {
     "@eslint/js": "^9.39.1",
@@ -85,7 +91,7 @@
     "prettier": "^3.8.1",
     "typescript": "~5.9.3",
     "typescript-eslint": "^8.46.4",
-    "vite": "^7.2.4"
+    "vite": "^7.3.8"
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx}": [
