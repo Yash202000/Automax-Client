@@ -1,3 +1,4 @@
+import type { TFunction } from "i18next";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -38,8 +39,6 @@ interface NearbyIncidentsMapModalProps {
 }
 
 type LatLng = google.maps.LatLngLiteral;
-// eslint-disable-next-line no-unused-vars
-type Translate = (key: string, opts?: Record<string, unknown>) => string;
 
 interface MarkerGroup {
   key: string;
@@ -259,7 +258,7 @@ function GroupPopup({
   group: MarkerGroup;
   latitude: number;
   longitude: number;
-  t: Translate;
+  t: TFunction;
   onClose: () => void;
   // eslint-disable-next-line no-unused-vars
   onNavigate: (id: string) => void;
@@ -545,7 +544,6 @@ export default function GoogleNearbyIncidentsMapModal({
 
   const radiusKm = (radiusMeters / 1000).toFixed(0);
   const openGroup = markerGroups.find((g) => g.key === openGroupKey);
-  const translate = t as Translate;
 
   return (
     <>
@@ -694,7 +692,7 @@ export default function GoogleNearbyIncidentsMapModal({
                   group={openGroup}
                   latitude={latitude}
                   longitude={longitude}
-                  t={translate}
+                  t={t}
                   onClose={() => setOpenGroupKey(null)}
                   onNavigate={handleNavigate}
                 />
