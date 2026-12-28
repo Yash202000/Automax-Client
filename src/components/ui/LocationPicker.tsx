@@ -458,6 +458,10 @@ export function LocationPicker({
 
         if (response.ok) {
           const data: NominatimResponse[] = await response.json();
+          // Checked after awaiting the body, as the Google path does above:
+          // without it a slow earlier reply can overwrite newer suggestions
+          // or reopen a dropdown the user has since closed.
+          if (isStale()) return;
           setSuggestions(
             data.map((result) => ({
               label: result.display_name,
@@ -510,7 +514,13 @@ export function LocationPicker({
   const debouncedSearchQuery = useDebounce(searchQuery, GEOCODE_DEBOUNCE_MS);
   useEffect(() => {
     const q = debouncedSearchQuery.trim();
-    if (q.length < GEOCODE_MIN_CHARS) return;
+    if (q.length < GEOCODE_MIN_CHARS) {
+      // The cleanup below marks an in-flight lookup stale, so its own
+      // `finally` returns early and never lowers the flag; lower it here or
+      // the spinner keeps turning after the box is cleared.
+      setIsSearching(false);
+      return;
+    }
     // Consume the flag: this run is the echo of a selection, so skip the
     // lookup. Cleared either way, so the next keystroke searches normally.
     if (skipNextSearchRef.current) {

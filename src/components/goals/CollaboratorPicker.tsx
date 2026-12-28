@@ -171,8 +171,13 @@ export const CollaboratorPicker: React.FC<CollaboratorPickerProps> = ({
             <div className="absolute top-full left-0 right-0 mt-1 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700/60 rounded-lg shadow-lg z-10 max-h-48 overflow-y-auto">
               {searchResults.length === 0 ? (
                 <div className="p-3 text-center text-sm text-slate-500 dark:text-slate-400">
-                  {debouncedSearch.length < 2
-                    ? t("goals.components.collaborator.typeAtLeast")
+                  {/* Same term and threshold the effect uses, so "type at
+                      least N" and "no users found" can never disagree with
+                      what was actually searched. */}
+                  {searchTerm.length < SEARCH_MIN_CHARS
+                    ? t("goals.components.collaborator.typeAtLeast", {
+                        count: SEARCH_MIN_CHARS,
+                      })
                     : t("goals.components.collaborator.noUsersFound")}
                 </div>
               ) : (
