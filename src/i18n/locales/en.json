@@ -5446,7 +5446,12 @@
     },
     "removeThresholdOverrideConfirm": "Remove this KPI's threshold override?",
     "removeAssignmentConfirm": "Remove this assignment?",
-    "noCollaboratorAssignments": "No collaborator assignments yet."
+    "noCollaboratorAssignments": "No collaborator assignments yet.",
+    "noEntriesForMetric": "No entries yet for this metric.",
+    "noEntriesForKpi": "No entries yet for this KPI.",
+    "noAccessTitle": "You don't have access to this KPI",
+    "noAccessMessage": "Only the KPI's assigned collaborators can open it. Ask the KPI Owner or an administrator to assign you.",
+    "backToDictionary": "Back to KPI Dictionary"
   },
   "categories": {
     "subtitle": "Manage goal category hierarchy",
@@ -6518,5 +6523,12 @@
     "rowsPerPage": "Rows per page",
     "expandRow": "Show details",
     "staleError": "Could not refresh this list. Showing the last loaded results."
+  },
+  "integrations": {
+    "noScripts": "No scripts yet",
+    "noExecutionsTitle": "No executions yet",
+    "noExecutionsMessage": "Use the Test button to run this script against an incident.",
+    "noVariablesTitle": "No variables yet",
+    "noVariablesMessage": "Add your first secret to use in integration scripts"
   }
 }

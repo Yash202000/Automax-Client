@@ -2492,6 +2492,8 @@ export const UsersPage: React.FC = () => {
         columns={columns}
         isLoading={isLoading}
         isFetching={isFetching}
+        isError={!!error}
+        onRetry={() => refetch()}
         rowClassName={() => "group"}
         caption={t("users.title")}
         pagination={{

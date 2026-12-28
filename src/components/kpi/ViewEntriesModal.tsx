@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   X,
   BarChart3,
@@ -226,6 +227,7 @@ export const ViewEntriesModal: React.FC<ViewEntriesModalProps> = ({
   isOpen,
   onClose,
 }) => {
+  const { t } = useTranslation();
   const { data: entries, isLoading } = useKpiEntries(kpiType, kpiId, metricId);
   const { data: metrics } = useKpiMetrics(kpiType, kpiId);
   const { hasPermission } = usePermissions();
@@ -332,8 +334,8 @@ export const ViewEntriesModal: React.FC<ViewEntriesModalProps> = ({
                 }
                 message={
                   metricId
-                    ? "No entries yet for this metric."
-                    : "No entries yet for this KPI."
+                    ? t("kpi.noEntriesForMetric")
+                    : t("kpi.noEntriesForKpi")
                 }
               />
             )}

@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   Plus,
@@ -25,6 +26,7 @@ const emptyForm = (): IntegrationVariableCreateRequest => ({
 });
 
 export const IntegrationVariablesPage: React.FC = () => {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] =
@@ -293,8 +295,8 @@ export const IntegrationVariablesPage: React.FC = () => {
                 <Lock className="w-8 h-8 text-[hsl(var(--muted-foreground))]" />
               </div>
             }
-            title="No variables yet"
-            message="Add your first secret to use in integration scripts"
+            title={t("integrations.noVariablesTitle")}
+            message={t("integrations.noVariablesMessage")}
             action={
               <button
                 onClick={() => setShowForm(true)}

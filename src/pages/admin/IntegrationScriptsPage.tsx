@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   Plus,
@@ -132,6 +133,7 @@ const inputCls =
   "w-full px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-[hsl(var(--foreground))] text-sm focus:outline-none focus:ring-2 focus:ring-[hsl(var(--ring))] transition-colors";
 
 export const IntegrationScriptsPage: React.FC = () => {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [isNew, setIsNew] = useState(false);
@@ -344,7 +346,7 @@ export const IntegrationScriptsPage: React.FC = () => {
                 icon={
                   <FileCode2 className="w-10 h-10 text-[hsl(var(--muted-foreground))]" />
                 }
-                message="No scripts yet"
+                message={t("integrations.noScripts")}
               />
             ) : (
               <div className="divide-y divide-[hsl(var(--border))]">
@@ -966,8 +968,8 @@ export const IntegrationScriptsPage: React.FC = () => {
                     icon={
                       <ScrollText className="w-10 h-10 text-[hsl(var(--muted-foreground))]" />
                     }
-                    title="No executions yet"
-                    message="Use the Test button to run this script against an incident."
+                    title={t("integrations.noExecutionsTitle")}
+                    message={t("integrations.noExecutionsMessage")}
                   />
                 ) : (
                   <div className="divide-y divide-[hsl(var(--border))]">

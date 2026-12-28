@@ -5449,7 +5449,12 @@
     },
     "removeThresholdOverrideConfirm": "إزالة تجاوز الحد لمؤشر الأداء هذا؟",
     "removeAssignmentConfirm": "إزالة هذا التعيين؟",
-    "noCollaboratorAssignments": "لا توجد تعيينات متعاونين بعد."
+    "noCollaboratorAssignments": "لا توجد تعيينات متعاونين بعد.",
+    "noEntriesForMetric": "لا توجد إدخالات لهذا المقياس بعد.",
+    "noEntriesForKpi": "لا توجد إدخالات لمؤشر الأداء هذا بعد.",
+    "noAccessTitle": "ليس لديك حق الوصول إلى مؤشر الأداء هذا",
+    "noAccessMessage": "يمكن للمتعاونين المعيّنين لمؤشر الأداء فقط فتحه. اطلب من مالك المؤشر أو المسؤول تعيينك.",
+    "backToDictionary": "العودة إلى قاموس مؤشرات الأداء"
   },
   "navigation": {
     "streamlineYour": "بسط",
@@ -6547,5 +6552,12 @@
     "rowsPerPage": "عدد الصفوف في الصفحة",
     "expandRow": "عرض التفاصيل",
     "staleError": "تعذّر تحديث هذه القائمة. يتم عرض آخر النتائج المحمّلة."
+  },
+  "integrations": {
+    "noScripts": "لا توجد نصوص برمجية بعد",
+    "noExecutionsTitle": "لا توجد عمليات تنفيذ بعد",
+    "noExecutionsMessage": "استخدم زر الاختبار لتشغيل هذا النص البرمجي على بلاغ.",
+    "noVariablesTitle": "لا توجد متغيرات بعد",
+    "noVariablesMessage": "أضف أول سر لاستخدامه في النصوص البرمجية للتكامل"
   }
 }
