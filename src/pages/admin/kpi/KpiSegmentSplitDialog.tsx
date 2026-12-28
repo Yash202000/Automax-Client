@@ -95,6 +95,9 @@ export const KpiSegmentSplitDialog: React.FC<Props> = ({
   const [period, setPeriod] = useState(currentPeriod("quarter"));
   const [dimension, setDimension] = useState(defaultDimension);
   const [rows, setRows] = useState<Row[]>([newRow()]);
+  // SEG-LIMIT: "Limit total to the Metric Actual" — checked each time the
+  // dialog opens (not saved with the split).
+  const [limitTotal, setLimitTotal] = useState(true);
   const loadedFor = useRef<string>("");
 
   // Reset whenever the dialog opens.
@@ -115,6 +118,7 @@ export const KpiSegmentSplitDialog: React.FC<Props> = ({
       setDimension(defaultDimension);
     }
     setRows([newRow()]);
+    setLimitTotal(true); // SEG-LIMIT
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, editKey]);
 
@@ -182,7 +186,10 @@ export const KpiSegmentSplitDialog: React.FC<Props> = ({
     );
   }, [split, splitLoading, keyString]);
 
-  const view = useMemo(() => evaluate(rows, split ?? undefined), [rows, split]);
+  const view = useMemo(
+    () => evaluate(rows, split ?? undefined, limitTotal),
+    [rows, split, limitTotal],
+  );
 
   const updateRow = (k: string, patch: Partial<Row>) =>
     setRows((rs) => rs.map((r) => (r.key === k ? { ...r, ...patch } : r)));
@@ -200,6 +207,7 @@ export const KpiSegmentSplitDialog: React.FC<Props> = ({
           zone: r.zone.trim() || undefined,
           actual: Number(r.actual),
         })),
+        limit_total: limitTotal, // SEG-LIMIT
       });
       onClose();
     } catch {
@@ -213,6 +221,12 @@ export const KpiSegmentSplitDialog: React.FC<Props> = ({
       maximumFractionDigits: Math.max(precision, 2),
     });
   const actual = split?.actual.actual ?? null;
+  // SEG-LIMIT: amounts on the status line carry a percent sign for
+  // percentage metrics ("5% over the Metric Actual").
+  const isPercent = ["%", "percent", "percentage"].includes(
+    (split?.unit ?? "").trim().toLowerCase(),
+  );
+  const fmtU = (v: number) => (isPercent ? `${fmt(v)}%` : fmt(v));
   const reason =
     split && !split.actual.available ? split.actual.reason : undefined;
   // PARTIAL-QUARTER: note shown when the Actual covers only some months.
@@ -463,6 +477,17 @@ export const KpiSegmentSplitDialog: React.FC<Props> = ({
               {t("kpi.segmentation.addRow")}
             </button>
 
+            {/* SEG-LIMIT: switch the total limit on or off */}
+            <label className="mt-4 flex items-center gap-3 rounded-lg border border-amber-300 bg-amber-50 dark:border-amber-700 dark:bg-amber-900/20 px-3 py-2.5 text-sm font-medium text-slate-900 dark:text-white cursor-pointer">
+              <input
+                type="checkbox"
+                checked={limitTotal}
+                onChange={(e) => setLimitTotal(e.target.checked)}
+                className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+              />
+              {t("kpi.segmentation.limitTotal")}
+            </label>
+
             {/* Status line */}
             <div className="mt-4 rounded-lg bg-slate-50 dark:bg-slate-900/40 px-3 py-2">
               <div className="flex items-center justify-between text-sm">
@@ -479,20 +504,25 @@ export const KpiSegmentSplitDialog: React.FC<Props> = ({
                     role="status"
                     className={`font-medium ${
                       view.status === "over"
-                        ? "text-red-600 dark:text-red-400"
+                        ? limitTotal
+                          ? "text-red-600 dark:text-red-400"
+                          : "text-amber-600 dark:text-amber-400" // SEG-LIMIT
                         : view.status === "full"
                           ? "text-green-600 dark:text-green-400"
                           : "text-slate-600 dark:text-slate-300"
                     }`}
                   >
                     {view.status === "over"
-                      ? t("kpi.segmentation.statusOver", {
-                          value: fmt(-view.remaining!),
-                        })
+                      ? t(
+                          limitTotal
+                            ? "kpi.segmentation.statusOver"
+                            : "kpi.segmentation.statusOverAllowed", // SEG-LIMIT
+                          { value: fmtU(-view.remaining!) },
+                        )
                       : view.status === "full"
                         ? t("kpi.segmentation.statusFull")
                         : t("kpi.segmentation.statusRemaining", {
-                            value: fmt(view.remaining!),
+                            value: fmtU(view.remaining!),
                           })}
                     {/* SEG-EXACT v2: a partial total can be saved, so the
                         "statusRemainingMustEqual" text is no longer shown. */}
@@ -504,7 +534,9 @@ export const KpiSegmentSplitDialog: React.FC<Props> = ({
                   <div
                     className={`h-full ${
                       view.status === "over"
-                        ? "bg-red-500"
+                        ? limitTotal
+                          ? "bg-red-500"
+                          : "bg-amber-500" // SEG-LIMIT
                         : view.status === "full"
                           ? "bg-green-600"
                           : "bg-blue-500"
@@ -522,7 +554,11 @@ export const KpiSegmentSplitDialog: React.FC<Props> = ({
               </p>
             )}
             <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
-              {t("kpi.segmentation.footnote")}
+              {t(
+                limitTotal
+                  ? "kpi.segmentation.footnote"
+                  : "kpi.segmentation.footnoteLimitOff", // SEG-LIMIT
+              )}
             </p>
           </div>
         )}
@@ -550,7 +586,7 @@ export const KpiSegmentSplitDialog: React.FC<Props> = ({
 
 // evaluate works out the dialog's totals, status and whether Save is allowed
 // — the same rule the server enforces (services.CheckSegmentAllocation).
-function evaluate(rows: Row[], split?: KpiSegmentGroup) {
+function evaluate(rows: Row[], split?: KpiSegmentGroup, limitTotal = true) {
   const filled = rows.filter(
     (r) => r.segment_name.trim() !== "" || r.actual !== "",
   );
@@ -585,8 +621,10 @@ function evaluate(rows: Row[], split?: KpiSegmentGroup) {
   );
   if (new Set(names).size !== names.length) problem = "duplicateRow";
 
-  const hadSegments = (split?.segments.length ?? 0) > 0;
-  if (!filled.length && !hadSegments) problem = problem ?? "enterValue";
+  // SEG-LIMIT: Save needs at least one segment with a value ("Enter at
+  // least one segment with a value"); a split is deleted from the list.
+  // Was: only when the split had no saved segments (clearing allowed).
+  if (!filled.some((r) => r.actual !== "")) problem = problem ?? "enterValue";
 
   // SEG-EXACT: Save only when the segments total at most the metric Actual —
   // never over, even when lowering an over split; clearing is still allowed.
@@ -596,18 +634,15 @@ function evaluate(rows: Row[], split?: KpiSegmentGroup) {
   void savedTotal;
   // SEG-EXACT v2 ("equal and less than equal both allow"): total <= Actual.
   // For an exact total use: Math.abs(total - round(actual)) <= EPS
+  // SEG-LIMIT: with "Limit total to the Metric Actual" unticked any total
+  // may be saved; an approved Actual is still needed.
   const equalsActual =
     !!split?.actual.available &&
     actual !== null &&
-    total <= round(actual) + EPS;
-  const clearing = !filled.length && hadSegments;
+    (!limitTotal || total <= round(actual) + EPS);
 
   const canSave =
-    !!split &&
-    !split.legacy &&
-    !invalid &&
-    !problem &&
-    (equalsActual || clearing);
+    !!split && !split.legacy && !invalid && !problem && equalsActual;
 
   return { filled, total, remaining, status, canSave, problem };
 }
