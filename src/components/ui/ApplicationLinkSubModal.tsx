@@ -3,6 +3,7 @@ import { X, ExternalLink, ArrowRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { ApplicationLink } from "../../types";
 import { getApplicationLinkIcon as getIconComponent } from "../../constants/applicationLinkIcons";
+import { EmptyState } from "@/components/common/EmptyState";
 
 interface Props {
   parent: ApplicationLink | null;
@@ -107,12 +108,13 @@ export const ApplicationLinkSubModal: React.FC<Props> = ({
         {/* Sub-link grid */}
         <div className="p-6">
           {children.length === 0 ? (
-            <p className="text-center text-[hsl(var(--muted-foreground))] py-8">
-              {t(
+            <EmptyState
+              bare
+              message={t(
                 "applicationLinks.noSubLinks",
                 "No sub-links configured for this group.",
               )}
-            </p>
+            />
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {children.map((child) => {

@@ -50,6 +50,7 @@ import { departmentApi } from "../../api/admin";
 import { useAuthStore } from "../../stores/authStore";
 import { GoalPriorityBadge } from "../../components/goals/GoalPriorityBadge";
 import { GoalProgressBar } from "../../components/goals/GoalProgressBar";
+import { EmptyState } from "@/components/common/EmptyState";
 
 // ──────────────────────────────────────────────────
 // Print styles (retained as fallback for ctrl+P)
@@ -868,12 +869,12 @@ export function GoalAnalyticsPage() {
             )}
           </>
         ) : (
-          <div className="p-8 text-center">
-            <CheckCircle className="w-10 h-10 mx-auto mb-3 text-green-400" />
-            <p className="text-sm text-slate-500 dark:text-slate-400">
-              {t("goals.analytics.atRisk.empty")}
-            </p>
-          </div>
+          <EmptyState
+            bare
+            size="sm"
+            icon={<CheckCircle className="w-10 h-10 text-green-400" />}
+            message={t("goals.analytics.atRisk.empty")}
+          />
         )}
       </div>
 

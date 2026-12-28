@@ -16,6 +16,7 @@ import {
   StatusColors,
   STATUSES,
 } from "../../constants/errorLog";
+import { EmptyState } from "@/components/common/EmptyState";
 
 const RelatedLink = (
   type?: string,
@@ -75,9 +76,10 @@ export const ErrorLogDetailPage: React.FC = () => {
   }
   if (!log) {
     return (
-      <div className="p-12 text-center text-[hsl(var(--muted-foreground))]">
-        {t("errorLogs.notFound", "Error log not found")}
-      </div>
+      <EmptyState
+        bare
+        message={t("errorLogs.notFound", "Error log not found")}
+      />
     );
   }
 

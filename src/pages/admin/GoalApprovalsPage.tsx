@@ -12,7 +12,6 @@ import {
   FileText,
   BarChart3,
   LineChart,
-  Inbox,
 } from "lucide-react";
 import {
   usePendingApprovals,
@@ -33,6 +32,7 @@ import { EvidenceTransitionModal } from "../../components/goals/EvidenceTransiti
 import { MetricTransitionModal } from "../../components/goals/MetricTransitionModal";
 import { MetricValueChangeTransitionModal } from "../../components/goals/MetricValueChangeTransitionModal";
 import { useGoalListWebSocket } from "../../lib/services/goalListWebSocket";
+import { EmptyState } from "@/components/common/EmptyState";
 
 type TabType = "pending" | "completed";
 type PendingSubTab = "evidence" | "metrics" | "value-changes";
@@ -90,13 +90,6 @@ const ApprovalPagination: React.FC<{
     </div>
   );
 };
-
-const EmptyState: React.FC<{ message: string }> = ({ message }) => (
-  <div className="rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 p-12 text-center">
-    <Inbox className="w-12 h-12 mx-auto mb-4 text-slate-300 dark:text-slate-600" />
-    <p className="text-sm text-slate-500 dark:text-slate-400">{message}</p>
-  </div>
-);
 
 const LoadingState: React.FC = () => (
   <div className="flex items-center justify-center py-20">

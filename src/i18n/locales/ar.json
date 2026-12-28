@@ -282,7 +282,13 @@
     "unsavedChangesTitle": "لديك تغييرات غير محفوظة",
     "unsavedChangesDesc": "احفظ تغييراتك قبل المغادرة، أو تجاهلها.",
     "continue": "متابعة",
-    "areYouSure": "هل أنت متأكد؟"
+    "areYouSure": "هل أنت متأكد؟",
+    "emptyState": {
+      "emptyMessage": "لا يوجد شيء هنا بعد.",
+      "errorMessage": "حدث خطأ أثناء تحميل هذا المحتوى. يرجى المحاولة مرة أخرى.",
+      "retry": "إعادة المحاولة",
+      "create": "إنشاء"
+    }
   },
   "search": {
     "minCharsTitle": "استمر في الكتابة...",

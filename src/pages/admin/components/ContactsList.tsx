@@ -695,6 +695,8 @@ export const ContactsList: React.FC<ContactsListProps> = ({
         data={data?.data}
         columns={columns}
         isLoading={isLoading}
+        isError={!!error}
+        onRetry={() => refetch()}
         isFetching={isFetching}
         caption={t("users.users")}
         pagination={{

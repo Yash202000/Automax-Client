@@ -282,7 +282,13 @@
     "unsavedChangesTitle": "You have unsaved changes",
     "unsavedChangesDesc": "Save your changes before leaving, or discard them.",
     "continue": "Continue",
-    "areYouSure": "Are you sure?"
+    "areYouSure": "Are you sure?",
+    "emptyState": {
+      "emptyMessage": "There is nothing here yet.",
+      "errorMessage": "Something went wrong while loading this. Please try again.",
+      "retry": "Retry",
+      "create": "Create"
+    }
   },
   "search": {
     "minCharsTitle": "Keep Typing…",

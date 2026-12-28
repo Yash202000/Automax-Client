@@ -19,6 +19,7 @@ import { Select } from "@/components/form";
 import { useAuthStore } from "@/stores/authStore";
 import { ConfirmationModal } from "../../components/common/ConfirmationModal";
 import CallablePhone from "../../components/common/CallablePhone";
+import { EmptyState } from "@/components/common/EmptyState";
 
 const linkifyText = (text: string) => {
   const urlRegex = /(https?:\/\/[^\s]+)/g;
@@ -309,9 +310,7 @@ export const SMSPage: React.FC = () => {
               <Loader2 className="w-6 h-6 animate-spin text-primary" />
             </div>
           ) : smsList.length === 0 ? (
-            <div className="p-8 text-center text-slate-500">
-              <p>{t("sms.noMessagesFound")}</p>
-            </div>
+            <EmptyState bare size="sm" message={t("sms.noMessagesFound")} />
           ) : (
             <div className="divide-y divide-slate-100">
               {smsList.map((sms) => (

@@ -9,6 +9,7 @@ import {
   Inbox,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { EmptyState } from "@/components/common/EmptyState";
 import { AppPagination } from "../AppPagination";
 import {
   ColumnVisibilityMenu,
@@ -59,6 +60,14 @@ export interface DataTableProps<T, F = unknown> {
   /** Number of skeleton rows. Defaults to the page size, capped at 10. */
   skeletonRows?: number;
   emptyState?: DataTableEmptyState;
+  /**
+   * Set when the fetch failed: the table shows the error placeholder with a
+   * retry instead of "no records found", which would otherwise read as an
+   * empty table and hide the failure.
+   */
+  isError?: boolean;
+  /** Retry handler for the error placeholder, e.g. React Query's `refetch`. */
+  onRetry?: () => void;
 
   // --- Sorting -------------------------------------------------------------
   /** Controlled sort state. Omit to let the table manage it. */
@@ -158,6 +167,8 @@ export function DataTable<T, F = unknown>({
   isFetching = false,
   skeletonRows,
   emptyState,
+  isError = false,
+  onRetry,
   sorting: sortingProp,
   defaultSorting = null,
   onSortingChange,
@@ -686,24 +697,28 @@ export function DataTable<T, F = unknown>({
               ))
             ) : isEmpty ? (
               <tr>
-                <td colSpan={colSpan} className="p-12">
-                  <div className="flex flex-col items-center text-center gap-2">
-                    <div className="p-3 rounded-full bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))]">
-                      {emptyState?.icon ?? <Inbox className="w-6 h-6" />}
-                    </div>
-                    <p className="text-[hsl(var(--foreground))] font-medium">
-                      {emptyState?.title ??
-                        t("dataTable.emptyTitle", "No records found")}
-                    </p>
-                    {emptyState?.description && (
-                      <p className="text-sm text-[hsl(var(--muted-foreground))] max-w-md">
-                        {emptyState.description}
-                      </p>
-                    )}
-                    {emptyState?.action && (
-                      <div className="mt-2">{emptyState.action}</div>
-                    )}
-                  </div>
+                <td colSpan={colSpan}>
+                  {/* The shared placeholder, so a table reads the same as
+                      every other list and widget. `bare` because the table
+                      already provides the card around it. */}
+                  {isError ? (
+                    <EmptyState bare variant="error" onAction={onRetry} />
+                  ) : (
+                    <EmptyState
+                      bare
+                      icon={
+                        <div className="p-3 rounded-full bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))]">
+                          {emptyState?.icon ?? <Inbox className="w-6 h-6" />}
+                        </div>
+                      }
+                      title={
+                        (emptyState?.title as string) ??
+                        t("dataTable.emptyTitle", "No records found")
+                      }
+                      message={emptyState?.description as string | undefined}
+                      action={emptyState?.action}
+                    />
+                  )}
                 </td>
               </tr>
             ) : (

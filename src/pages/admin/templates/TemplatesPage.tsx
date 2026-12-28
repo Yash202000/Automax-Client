@@ -100,7 +100,7 @@ export default function TemplatesPage() {
     };
   }, [searchParams]);
 
-  const { data, isLoading, refetch, isFetching } = useQuery({
+  const { data, isLoading, refetch, isFetching, error } = useQuery({
     queryKey: ["notification-templates", filters],
 
     queryFn: () => notificationTemplateApi.list(filters),
@@ -526,6 +526,8 @@ export default function TemplatesPage() {
         data={templates}
         columns={columns}
         isLoading={isLoading}
+        isError={!!error}
+        onRetry={() => refetch()}
         isFetching={isFetching}
         caption={t("notificationTemplates.title")}
         pagination={{
