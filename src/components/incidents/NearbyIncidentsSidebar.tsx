@@ -107,7 +107,7 @@ export default function NearbyIncidentsSidebar({
             size="sm"
             message={
               searchFilter
-                ? `No incidents match "${searchFilter}"`
+                ? t("incidents.nearby.noMatch", { query: searchFilter })
                 : t("incidents.nearby.empty")
             }
           />

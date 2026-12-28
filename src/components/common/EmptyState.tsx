@@ -33,8 +33,12 @@ export interface EmptyStateProps {
   icon?: React.ReactNode;
   /** The bold line. Optional: a message alone reads fine. */
   title?: string;
-  /** The explanation under the title. Falls back to the variant's wording. */
-  message?: string;
+  /**
+   * The explanation under the title. Falls back to the variant's wording;
+   * pass an explicit `null` to render no paragraph at all, for a caller whose
+   * title already says everything or that wants the icon alone.
+   */
+  message?: string | null;
   /** The button label. Falls back to "Create" / "Retry" per variant. */
   actionLabel?: string;
   /** Omit to render no button — a read-only table has nothing to offer. */
@@ -90,14 +94,19 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
   // means "no icon", which `??` alone would not distinguish.
   const resolvedIcon = icon === undefined ? defaultIcon : icon;
 
+  // As with `icon`: `undefined` means "use the variant's wording", an explicit
+  // `null` means "no paragraph". A caller that passes an empty string gets
+  // nothing rendered too, rather than an empty <p> taking up a line.
   const resolvedMessage =
-    message ??
-    (isError
-      ? t(
-          "common.emptyState.errorMessage",
-          "Something went wrong while loading this. Please try again.",
-        )
-      : t("common.emptyState.emptyMessage", "There is nothing here yet."));
+    message === null
+      ? null
+      : (message ??
+        (isError
+          ? t(
+              "common.emptyState.errorMessage",
+              "Something went wrong while loading this. Please try again.",
+            )
+          : t("common.emptyState.emptyMessage", "There is nothing here yet.")));
 
   const resolvedActionLabel =
     actionLabel ??
@@ -131,9 +140,11 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
         </h3>
       )}
 
-      <p className="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto">
-        {resolvedMessage}
-      </p>
+      {resolvedMessage && (
+        <p className="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto">
+          {resolvedMessage}
+        </p>
+      )}
 
       {/* Callers commonly write `action={canCreate && <Button/>}`, which is
           `false` when the permission is missing. Testing for a real node

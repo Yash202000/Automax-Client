@@ -7,6 +7,8 @@ import {
   ChevronDown,
   ChevronsUpDown,
   Inbox,
+  AlertTriangle,
+  RefreshCw,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { EmptyState } from "@/components/common/EmptyState";
@@ -586,6 +588,36 @@ export function DataTable<T, F = unknown>({
         </div>
       )}
 
+      {/* A fetch can fail while rows from the last successful load are still
+          on screen. Those rows stay — losing them on a transient failure is
+          worse than keeping them — but they are stale, so the failure is
+          announced here instead of only in the empty placeholder, which an
+          occupied table never reaches. */}
+      {isError && !isEmpty && (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center gap-3 border-b border-[hsl(var(--border))] bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:bg-amber-500/10 dark:text-amber-200"
+        >
+          <AlertTriangle className="h-4 w-4 shrink-0" />
+          <span className="flex-1">
+            {t(
+              "dataTable.staleError",
+              "Could not refresh this list. Showing the last loaded results.",
+            )}
+          </span>
+          {onRetry && (
+            <button
+              type="button"
+              onClick={onRetry}
+              className="inline-flex items-center gap-1.5 rounded-md border border-amber-300 px-2.5 py-1 font-medium hover:bg-amber-100 dark:border-amber-500/40 dark:hover:bg-amber-500/20"
+            >
+              <RefreshCw className="h-3.5 w-3.5" />
+              {t("common.emptyState.retry", "Retry")}
+            </button>
+          )}
+        </div>
+      )}
+
       <div className="overflow-x-auto">
         <table className="min-w-full" aria-busy={isLoading || isFetching}>
           {caption && <caption className="sr-only">{caption}</caption>}
@@ -695,30 +727,37 @@ export function DataTable<T, F = unknown>({
                   {expansionEnabled && <td className="w-10 px-4 py-4" />}
                 </tr>
               ))
+            ) : isError && isEmpty ? (
+              /* Tested before plain emptiness: a failed fetch that left no
+                 rows must read as a failure with a retry, not as "no records
+                 found", which would pass the error off as an empty table.
+                 A failure that kept its rows is announced by the banner
+                 above instead. */
+              <tr>
+                <td colSpan={colSpan}>
+                  <EmptyState bare variant="error" onAction={onRetry} />
+                </td>
+              </tr>
             ) : isEmpty ? (
               <tr>
                 <td colSpan={colSpan}>
                   {/* The shared placeholder, so a table reads the same as
                       every other list and widget. `bare` because the table
                       already provides the card around it. */}
-                  {isError ? (
-                    <EmptyState bare variant="error" onAction={onRetry} />
-                  ) : (
-                    <EmptyState
-                      bare
-                      icon={
-                        <div className="p-3 rounded-full bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))]">
-                          {emptyState?.icon ?? <Inbox className="w-6 h-6" />}
-                        </div>
-                      }
-                      title={
-                        (emptyState?.title as string) ??
-                        t("dataTable.emptyTitle", "No records found")
-                      }
-                      message={emptyState?.description as string | undefined}
-                      action={emptyState?.action}
-                    />
-                  )}
+                  <EmptyState
+                    bare
+                    icon={
+                      <div className="p-3 rounded-full bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))]">
+                        {emptyState?.icon ?? <Inbox className="w-6 h-6" />}
+                      </div>
+                    }
+                    title={
+                      (emptyState?.title as string) ??
+                      t("dataTable.emptyTitle", "No records found")
+                    }
+                    message={emptyState?.description as string | undefined}
+                    action={emptyState?.action}
+                  />
                 </td>
               </tr>
             ) : (

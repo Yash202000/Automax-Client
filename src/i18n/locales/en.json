@@ -579,7 +579,8 @@
       "withinRadius": "within {{radius}}km radius",
       "radiusCircle": "{{radius}}km Circle",
       "away": "{{distance}} away",
-      "incidentsAtLocation": "{{count}} incidents at this location"
+      "incidentsAtLocation": "{{count}} incidents at this location",
+      "noMatch": "No incidents match \"{{query}}\""
     },
     "locationRecurrence": {
       "title": "Recurrence detected",
@@ -6514,6 +6515,7 @@
     "emptyTitle": "No records found",
     "showingRange": "Showing {{from}}–{{to}} of {{total}}",
     "rowsPerPage": "Rows per page",
-    "expandRow": "Show details"
+    "expandRow": "Show details",
+    "staleError": "Could not refresh this list. Showing the last loaded results."
   }
 }
