@@ -788,7 +788,8 @@ export interface KpiSegmentSplitRequest extends KpiSegmentSplitKey {
     zone?: string;
     // Omitted = keep the saved department; "" = clear it.
     department_id?: string;
-  }[];
+  }[]; // SEG-LIMIT: "Limit total to the Metric Actual"; omitted = true.
+  limit_total?: boolean;
 }
 
 // kpi_code === null/undefined means this is the global default band.

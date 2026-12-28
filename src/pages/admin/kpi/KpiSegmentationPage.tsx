@@ -432,13 +432,7 @@ export const KpiSegmentationPage: React.FC = () => {
                     {isOpen && (g.status === "over" || reason || g.legacy) && (
                       <tr>
                         <td colSpan={8} className="px-4 py-2">
-                          <div
-                            className={`flex items-start gap-2 text-xs rounded-md px-3 py-2 ${
-                              g.status === "over"
-                                ? "bg-red-50 text-red-700 dark:bg-red-900/20 dark:text-red-400"
-                                : "bg-amber-50 text-amber-800 dark:bg-amber-900/20 dark:text-amber-300"
-                            }`}
-                          >
+                          <div className="flex items-start gap-2 text-xs rounded-md px-3 py-2 bg-amber-50 text-amber-800 dark:bg-amber-900/20 dark:text-amber-300">
                             <AlertTriangle className="w-4 h-4 shrink-0" />
                             {g.legacy
                               ? t("kpi.segmentation.legacyNote")
@@ -446,6 +440,7 @@ export const KpiSegmentationPage: React.FC = () => {
                                 ? t("kpi.segmentation.overWarning", {
                                     allocated: fmt(g.allocated, p),
                                     actual: fmt(actual ?? 0, p),
+                                    over: fmt(-(g.remaining ?? 0), p), // SEG-LIMIT
                                   })
                                 : t(`kpi.segmentation.reason.${reason}`, {
                                     approved: g.actual.approved_periods,
@@ -558,15 +553,15 @@ export const KpiSegmentationPage: React.FC = () => {
                             <span
                               className={
                                 g.status === "over"
-                                  ? "text-red-600 dark:text-red-400 font-medium"
+                                  ? "text-amber-600 dark:text-amber-400 font-medium" // SEG-LIMIT
                                   : g.status === "full"
                                     ? "text-green-600 dark:text-green-400 font-medium"
                                     : "text-slate-600 dark:text-slate-400"
                               }
                             >
                               {g.status === "over"
-                                ? t("kpi.segmentation.statusOver", {
-                                    value: fmt(-g.remaining, p),
+                                ? t("kpi.segmentation.overAmount", {
+                                    value: fmt(-g.remaining, p), // SEG-LIMIT
                                   })
                                 : t("kpi.segmentation.allocatedSummary", {
                                     pct: ((g.allocated / actual) * 100).toFixed(
