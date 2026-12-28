@@ -1,4 +1,4 @@
-import React, { isValidElement } from "react";
+import React from "react";
 import { useTranslation } from "react-i18next";
 import { Inbox, AlertTriangle, RefreshCw, Plus } from "lucide-react";
 import { Button } from "../ui/Button";
@@ -108,6 +108,26 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
             )
           : t("common.emptyState.emptyMessage", "There is nothing here yet.")));
 
+  /**
+   * Whether `action` holds something worth rendering.
+   *
+   * A single-element check would reject values the `ReactNode` type allows —
+   * a fragment, an array of buttons, a portal, a non-empty string — and
+   * silently fall through to the built-in button, or to nothing. Only the
+   * values React itself renders as empty count as absent: `null`,
+   * `undefined`, the booleans a `&&` guard produces, and empty strings and
+   * arrays.
+   */
+  const isRenderable = (node: React.ReactNode): boolean => {
+    if (node === null || node === undefined || typeof node === "boolean") {
+      return false;
+    }
+    if (typeof node === "string") return node.trim().length > 0;
+    if (Array.isArray(node)) return node.some(isRenderable);
+    return true;
+  };
+  const hasAction = isRenderable(action);
+
   const resolvedActionLabel =
     actionLabel ??
     (isError
@@ -147,10 +167,11 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
       )}
 
       {/* Callers commonly write `action={canCreate && <Button/>}`, which is
-          `false` when the permission is missing. Testing for a real node
-          rather than truthiness keeps a falsy value (`false`, `0`, `""`)
-          from reaching the DOM or leaving an empty wrapper behind. */}
-      {isValidElement(action) ? (
+          `false` when the permission is missing, so a bare truthiness test
+          would leave an empty wrapper behind. `hasAction` drops those empty
+          values while still honouring the declared ReactNode contract:
+          fragments, arrays of buttons and plain strings all render. */}
+      {hasAction ? (
         <div className="mt-5">{action}</div>
       ) : (
         onAction && (

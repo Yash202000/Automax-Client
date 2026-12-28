@@ -70,6 +70,12 @@ export interface DataTableProps<T, F = unknown> {
   isError?: boolean;
   /** Retry handler for the error placeholder, e.g. React Query's `refetch`. */
   onRetry?: () => void;
+  /**
+   * What actually went wrong, when the caller has it — an API message is more
+   * use than "something went wrong". Omit it and the placeholder falls back
+   * to the shared generic wording.
+   */
+  errorMessage?: string;
 
   // --- Sorting -------------------------------------------------------------
   /** Controlled sort state. Omit to let the table manage it. */
@@ -171,6 +177,7 @@ export function DataTable<T, F = unknown>({
   emptyState,
   isError = false,
   onRetry,
+  errorMessage,
   sorting: sortingProp,
   defaultSorting = null,
   onSortingChange,
@@ -600,10 +607,11 @@ export function DataTable<T, F = unknown>({
         >
           <AlertTriangle className="h-4 w-4 shrink-0" />
           <span className="flex-1">
-            {t(
-              "dataTable.staleError",
-              "Could not refresh this list. Showing the last loaded results.",
-            )}
+            {errorMessage ??
+              t(
+                "dataTable.staleError",
+                "Could not refresh this list. Showing the last loaded results.",
+              )}
           </span>
           {onRetry && (
             <button
@@ -735,7 +743,12 @@ export function DataTable<T, F = unknown>({
                  above instead. */
               <tr>
                 <td colSpan={colSpan}>
-                  <EmptyState bare variant="error" onAction={onRetry} />
+                  <EmptyState
+                    bare
+                    variant="error"
+                    message={errorMessage}
+                    onAction={onRetry}
+                  />
                 </td>
               </tr>
             ) : isEmpty ? (

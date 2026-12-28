@@ -5445,7 +5445,8 @@
       "return": "Target returned for revision"
     },
     "removeThresholdOverrideConfirm": "Remove this KPI's threshold override?",
-    "removeAssignmentConfirm": "Remove this assignment?"
+    "removeAssignmentConfirm": "Remove this assignment?",
+    "noCollaboratorAssignments": "No collaborator assignments yet."
   },
   "categories": {
     "subtitle": "Manage goal category hierarchy",

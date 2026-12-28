@@ -491,7 +491,7 @@ export const CollaboratorsTab: React.FC<Props> = ({
           icon={
             <Users className="w-12 h-12 text-slate-300 dark:text-slate-600" />
           }
-          message="No collaborator assignments yet."
+          message={t("kpi.noCollaboratorAssignments")}
         />
       ) : (
         <div className="space-y-3">

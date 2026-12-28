@@ -5448,7 +5448,8 @@
       "return": "تمت إعادة المستهدف للمراجعة"
     },
     "removeThresholdOverrideConfirm": "إزالة تجاوز الحد لمؤشر الأداء هذا؟",
-    "removeAssignmentConfirm": "إزالة هذا التعيين؟"
+    "removeAssignmentConfirm": "إزالة هذا التعيين؟",
+    "noCollaboratorAssignments": "لا توجد تعيينات متعاونين بعد."
   },
   "navigation": {
     "streamlineYour": "بسط",
