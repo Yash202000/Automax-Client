@@ -70,7 +70,7 @@ import {
 import { usePermissions } from "../../../hooks/usePermissions";
 import { useAuthStore } from "../../../stores/authStore";
 import { BAND_BAR_CLASS, type BandColor } from "../../../utils/kpiBand";
-import { Button } from "../../../components/ui/Button";
+import { Button } from "@/ui/button";
 import {
   Modal,
   ModalHeader,
@@ -78,7 +78,6 @@ import {
   ModalDescription,
   ModalFooter,
 } from "../../../components/ui/Modal";
-import { Input, Select, Textarea } from "../../../components/ui/Input";
 import { AddEntryModal } from "../../../components/kpi/AddEntryModal";
 import { ViewEntriesModal } from "../../../components/kpi/ViewEntriesModal";
 import { CollaboratorsTab } from "../../../components/kpi/CollaboratorsTab";
@@ -101,6 +100,7 @@ import type {
 import { formatBaselinePeriod } from "../../../types/kpi";
 import type { KpiAction } from "../../../types/kpi";
 import { useConfirm } from "@/components/common/ConfirmProvider";
+import { Input, Select, Textarea } from "@/components/form";
 
 const statusColorMap: Record<string, string> = {
   draft: "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400",
@@ -389,12 +389,12 @@ const MetricRollupCard: React.FC<MetricRollupCardProps> = ({
         className="mt-4 flex items-center gap-2"
         onClick={(e) => e.stopPropagation()}
       >
-        <Button size="sm" variant="outline" onClick={onViewEntries}>
+        <Button size="lg" variant="outline" onClick={onViewEntries}>
           Entries
         </Button>
         {canAddEntry && (
           <Button
-            size="sm"
+            size="lg"
             disabled={
               m.metric_status === "Inactive" ||
               m.metric_status === "Archived" ||
@@ -1654,9 +1654,9 @@ export const KpiDictionaryDetailPage: React.FC = () => {
                 </Link>
               )}
               <Button
-                size="sm"
+                size="lg"
                 variant="outline"
-                leftIcon={<Plus className="w-4 h-4" />}
+                icon={<Plus className="w-4 h-4" />}
                 onClick={() => setShowAddMetric(!showAddMetric)}
               >
                 Add Metric
@@ -1688,10 +1688,10 @@ export const KpiDictionaryDetailPage: React.FC = () => {
                 <Select
                   label="Metric Type"
                   value={metricForm.metric_type}
-                  onChange={(e) =>
+                  onChange={(v) =>
                     setMetricForm((p) => ({
                       ...p,
-                      metric_type: e.target.value,
+                      metric_type: v,
                     }))
                   }
                   options={[
@@ -1704,10 +1704,10 @@ export const KpiDictionaryDetailPage: React.FC = () => {
                 <Select
                   label="Status"
                   value={metricForm.metric_status}
-                  onChange={(e) =>
+                  onChange={(v) =>
                     setMetricForm((p) => ({
                       ...p,
-                      metric_status: e.target.value,
+                      metric_status: v,
                     }))
                   }
                   options={[
@@ -1815,10 +1815,10 @@ export const KpiDictionaryDetailPage: React.FC = () => {
                     <Select
                       label="Calculation Type"
                       value={metricForm.calculation_type}
-                      onChange={(e) =>
+                      onChange={(v) =>
                         setMetricForm((p) => ({
                           ...p,
-                          calculation_type: e.target.value,
+                          calculation_type: v,
                         }))
                       }
                       options={[
@@ -1841,10 +1841,10 @@ export const KpiDictionaryDetailPage: React.FC = () => {
                     <Select
                       label="Direction"
                       value={metricForm.direction}
-                      onChange={(e) =>
+                      onChange={(v) =>
                         setMetricForm((p) => ({
                           ...p,
-                          direction: e.target.value,
+                          direction: v,
                         }))
                       }
                       options={[
@@ -1861,8 +1861,8 @@ export const KpiDictionaryDetailPage: React.FC = () => {
                     <Select
                       label="Unit"
                       value={metricForm.unit}
-                      onChange={(e) =>
-                        setMetricForm((p) => ({ ...p, unit: e.target.value }))
+                      onChange={(v) =>
+                        setMetricForm((p) => ({ ...p, unit: v }))
                       }
                       options={[
                         { value: "%", label: "%" },
@@ -1884,11 +1884,11 @@ export const KpiDictionaryDetailPage: React.FC = () => {
                     />
                     <Select
                       label="Decimal Precision"
-                      value={metricForm.decimal_precision}
-                      onChange={(e) =>
+                      value={String(metricForm.decimal_precision)}
+                      onChange={(v) =>
                         setMetricForm((p) => ({
                           ...p,
-                          decimal_precision: Number(e.target.value),
+                          decimal_precision: Number(v),
                         }))
                       }
                       options={[
@@ -1902,10 +1902,10 @@ export const KpiDictionaryDetailPage: React.FC = () => {
                     <Select
                       label="Aggregation Method"
                       value={metricForm.aggregation_method}
-                      onChange={(e) =>
+                      onChange={(v) =>
                         setMetricForm((p) => ({
                           ...p,
-                          aggregation_method: e.target.value,
+                          aggregation_method: v,
                         }))
                       }
                       options={[
@@ -1931,10 +1931,10 @@ export const KpiDictionaryDetailPage: React.FC = () => {
                     <Select
                       label="Reporting Frequency"
                       value={metricForm.reporting_frequency}
-                      onChange={(e) =>
+                      onChange={(v) =>
                         setMetricForm((p) => ({
                           ...p,
-                          reporting_frequency: e.target.value,
+                          reporting_frequency: v,
                         }))
                       }
                       options={[
@@ -2085,10 +2085,10 @@ export const KpiDictionaryDetailPage: React.FC = () => {
                     <Select
                       label="Divide by Zero Handling"
                       value={metricForm.divide_by_zero_handling}
-                      onChange={(e) =>
+                      onChange={(v) =>
                         setMetricForm((p) => ({
                           ...p,
-                          divide_by_zero_handling: e.target.value,
+                          divide_by_zero_handling: v,
                         }))
                       }
                       options={[
@@ -2107,10 +2107,10 @@ export const KpiDictionaryDetailPage: React.FC = () => {
                     <Select
                       label="Rounding Rule"
                       value={metricForm.rounding_rule}
-                      onChange={(e) =>
+                      onChange={(v) =>
                         setMetricForm((p) => ({
                           ...p,
-                          rounding_rule: e.target.value,
+                          rounding_rule: v,
                         }))
                       }
                       options={[
@@ -2189,6 +2189,7 @@ export const KpiDictionaryDetailPage: React.FC = () => {
 
               <div className="flex justify-end gap-3">
                 <Button
+                  size="xl"
                   variant="outline"
                   onClick={() => {
                     setShowAddMetric(false);
@@ -2198,6 +2199,7 @@ export const KpiDictionaryDetailPage: React.FC = () => {
                   Cancel
                 </Button>
                 <Button
+                  size="xl"
                   onClick={handleCreateMetric}
                   disabled={
                     createMetric.isPending || uploadAttachment.isPending
@@ -2299,10 +2301,8 @@ export const KpiDictionaryDetailPage: React.FC = () => {
                   label="Metric Status"
                   value={configForm.metric_status ?? "Active"}
                   disabled={!canUpdateKpi()}
-                  onChange={(e) =>
-                    setConfigForm((p) =>
-                      p ? { ...p, metric_status: e.target.value } : p,
-                    )
+                  onChange={(v) =>
+                    setConfigForm((p) => (p ? { ...p, metric_status: v } : p))
                   }
                   options={[
                     { value: "Draft", label: "Draft" },
@@ -2390,13 +2390,12 @@ export const KpiDictionaryDetailPage: React.FC = () => {
                   label="Calculation Type"
                   value={configForm.calculation_type ?? "Direct Value"}
                   disabled={!canUpdateKpi()}
-                  onChange={(e) =>
+                  onChange={(v) =>
                     setConfigForm((p) =>
                       p
                         ? {
                             ...p,
-                            calculation_type: e.target
-                              .value as KpiCalculationType,
+                            calculation_type: v as KpiCalculationType,
                           }
                         : p,
                     )
@@ -2419,11 +2418,9 @@ export const KpiDictionaryDetailPage: React.FC = () => {
                   label="Direction"
                   value={configForm.direction ?? "Higher is Better"}
                   disabled={!canUpdateKpi()}
-                  onChange={(e) =>
+                  onChange={(v) =>
                     setConfigForm((p) =>
-                      p
-                        ? { ...p, direction: e.target.value as KpiDirection }
-                        : p,
+                      p ? { ...p, direction: v as KpiDirection } : p,
                     )
                   }
                   options={[
@@ -2438,10 +2435,8 @@ export const KpiDictionaryDetailPage: React.FC = () => {
                   label="Unit"
                   value={configForm.unit ?? ""}
                   disabled={!canUpdateKpi()}
-                  onChange={(e) =>
-                    setConfigForm((p) =>
-                      p ? { ...p, unit: e.target.value } : p,
-                    )
+                  onChange={(v) =>
+                    setConfigForm((p) => (p ? { ...p, unit: v } : p))
                   }
                   options={[
                     { value: "%", label: "%" },
@@ -2465,12 +2460,12 @@ export const KpiDictionaryDetailPage: React.FC = () => {
                   label="Decimal Precision"
                   value={String(configForm.decimal_precision ?? 2)}
                   disabled={!canUpdateKpi()}
-                  onChange={(e) =>
+                  onChange={(v) =>
                     setConfigForm((p) =>
                       p
                         ? {
                             ...p,
-                            decimal_precision: Number(e.target.value),
+                            decimal_precision: Number(v),
                           }
                         : p,
                     )
@@ -2488,13 +2483,12 @@ export const KpiDictionaryDetailPage: React.FC = () => {
                   label="Aggregation Method"
                   value={configForm.aggregation_method ?? "Sum"}
                   disabled={!canUpdateKpi()}
-                  onChange={(e) =>
+                  onChange={(v) =>
                     setConfigForm((p) =>
                       p
                         ? {
                             ...p,
-                            aggregation_method: e.target
-                              .value as KpiAggregationMethod,
+                            aggregation_method: v as KpiAggregationMethod,
                           }
                         : p,
                     )
@@ -2520,9 +2514,9 @@ export const KpiDictionaryDetailPage: React.FC = () => {
                   label="Reporting Frequency"
                   value={configForm.reporting_frequency ?? ""}
                   disabled={!canUpdateKpi()}
-                  onChange={(e) =>
+                  onChange={(v) =>
                     setConfigForm((p) =>
-                      p ? { ...p, reporting_frequency: e.target.value } : p,
+                      p ? { ...p, reporting_frequency: v } : p,
                     )
                   }
                   options={[
@@ -2548,13 +2542,12 @@ export const KpiDictionaryDetailPage: React.FC = () => {
                   label="Manual Actual Override"
                   value={configForm.allow_manual_actual_override ? "Yes" : "No"}
                   disabled={!canUpdateKpi()}
-                  onChange={(e) =>
+                  onChange={(v) =>
                     setConfigForm((p) =>
                       p
                         ? {
                             ...p,
-                            allow_manual_actual_override:
-                              e.target.value === "Yes",
+                            allow_manual_actual_override: v === "Yes",
                           }
                         : p,
                     )
@@ -2641,12 +2634,12 @@ export const KpiDictionaryDetailPage: React.FC = () => {
                   label="Evidence Required"
                   value={configForm.evidence_required ? "Yes" : "No"}
                   disabled={!canUpdateKpi()}
-                  onChange={(e) =>
+                  onChange={(v) =>
                     setConfigForm((p) =>
                       p
                         ? {
                             ...p,
-                            evidence_required: e.target.value === "Yes",
+                            evidence_required: v === "Yes",
                           }
                         : p,
                     )
@@ -2677,12 +2670,17 @@ export const KpiDictionaryDetailPage: React.FC = () => {
 
               {canUpdateKpi() && (
                 <div className="mt-6 flex justify-end gap-3">
-                  <Button variant="outline" onClick={handleCancelMetricConfig}>
+                  <Button
+                    size="xl"
+                    variant="outline"
+                    onClick={handleCancelMetricConfig}
+                  >
                     Cancel
                   </Button>
                   <Button
+                    size="xl"
                     variant="success"
-                    isLoading={updateMetric.isPending}
+                    loading={updateMetric.isPending}
                     onClick={handleSaveMetricConfig}
                   >
                     Save
@@ -2704,8 +2702,8 @@ export const KpiDictionaryDetailPage: React.FC = () => {
             <div className="flex items-center gap-3">
               {canAddEvidence() && (
                 <Button
-                  size="sm"
-                  leftIcon={<Plus className="w-4 h-4" />}
+                  size="lg"
+                  icon={<Plus className="w-4 h-4" />}
                   onClick={() => setShowEvidenceUpload(true)}
                 >
                   Add Evidence
@@ -2833,13 +2831,18 @@ export const KpiDictionaryDetailPage: React.FC = () => {
           </ModalDescription>
         </ModalHeader>
         <ModalFooter>
-          <Button variant="outline" onClick={() => setEvidenceToDelete(null)}>
+          <Button
+            size="xl"
+            variant="outline"
+            onClick={() => setEvidenceToDelete(null)}
+          >
             Cancel
           </Button>
           <Button
+            size="xl"
             variant="destructive"
-            leftIcon={<Trash2 className="w-4 h-4" />}
-            isLoading={deleteEvidence.isPending}
+            icon={<Trash2 className="w-4 h-4" />}
+            loading={deleteEvidence.isPending}
             onClick={async () => {
               if (evidenceToDelete) {
                 await deleteEvidence.mutateAsync(evidenceToDelete);
@@ -2885,9 +2888,7 @@ export const KpiDictionaryDetailPage: React.FC = () => {
                   <Select
                     label="Status"
                     value={checkInStatus}
-                    onChange={(v) =>
-                      setCheckInStatus(v.target.value as KpiCheckInStatus)
-                    }
+                    onChange={(v) => setCheckInStatus(v as KpiCheckInStatus)}
                     options={[
                       { value: "on_track", label: "On Track" },
                       { value: "at_risk", label: "At Risk" },
@@ -2908,7 +2909,8 @@ export const KpiDictionaryDetailPage: React.FC = () => {
               </div>
               <div className="flex justify-end">
                 <Button
-                  leftIcon={<Send className="w-4 h-4" />}
+                  size="xl"
+                  icon={<Send className="w-4 h-4" />}
                   onClick={handleCreateCheckIn}
                   disabled={createCheckIn.isPending}
                 >
@@ -3013,7 +3015,8 @@ export const KpiDictionaryDetailPage: React.FC = () => {
                 />
                 <div className="flex justify-end">
                   <Button
-                    leftIcon={<Send className="w-4 h-4" />}
+                    size="xl"
+                    icon={<Send className="w-4 h-4" />}
                     onClick={handleAddComment}
                     disabled={addComment.isPending || !commentText.trim()}
                   >
@@ -3228,6 +3231,7 @@ export const KpiDictionaryDetailPage: React.FC = () => {
           />
           <div className="flex justify-end gap-3 pt-2">
             <Button
+              size="xl"
               variant="secondary"
               onClick={() =>
                 setTransitionModal({ open: false, transition: null })
@@ -3235,7 +3239,11 @@ export const KpiDictionaryDetailPage: React.FC = () => {
             >
               Cancel
             </Button>
-            <Button onClick={handleTransition} disabled={transition.isPending}>
+            <Button
+              size="xl"
+              onClick={handleTransition}
+              disabled={transition.isPending}
+            >
               {transition.isPending ? "Updating..." : "Confirm"}
             </Button>
           </div>

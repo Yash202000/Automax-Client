@@ -33,12 +33,12 @@ import {
   Fingerprint,
 } from "lucide-react";
 import {
-  Button,
   HierarchicalTreeSelect,
   PasswordChecklist,
   getPasswordRequirements,
   type TreeNode,
 } from "../../components/ui";
+import { Button } from "@/ui/button";
 import { DataTable, type DataTableColumn } from "../../components/ui/DataTable";
 import CallablePhone from "@/components/common/CallablePhone";
 import {
@@ -128,7 +128,7 @@ const TotpToggleRow: React.FC<{
   checked: boolean;
   onChange: (checked: boolean) => void;
 }> = ({ title, description, checked, onChange }) => (
-  <div className="flex items-start justify-between gap-3 p-4 bg-[hsl(var(--muted))] rounded-lg">
+  <div className="flex items-start justify-between gap-3 p-4 border border-[hsl(var(--border))] rounded-lg">
     <span className="flex-1">
       <span className="block text-sm font-semibold text-[hsl(var(--foreground))]">
         {title}
@@ -2086,8 +2086,9 @@ export const UsersPage: React.FC = () => {
             {t("users.errorLoading")}
           </p>
           <Button
+            size="xl"
             onClick={() => refetch()}
-            leftIcon={<RefreshCw className="w-4 h-4" />}
+            icon={<RefreshCw className="w-4 h-4" />}
           >
             {t("common.tryAgain")}
           </Button>
@@ -2117,9 +2118,12 @@ export const UsersPage: React.FC = () => {
           <div className="relative">
             <Button
               variant="outline"
-              size="sm"
-              leftIcon={<MoreHorizontal className="w-4 h-4" />}
-              rightIcon={
+              size="lg"
+              icon={<MoreHorizontal className="w-4 h-4" />}
+              onClick={() => setIsActionsMenuOpen((v) => !v)}
+            >
+              {t("common.moreActions", { defaultValue: "More Actions" })}
+              {
                 <ChevronDown
                   className={cn(
                     "w-4 h-4 transition-transform",
@@ -2127,9 +2131,6 @@ export const UsersPage: React.FC = () => {
                   )}
                 />
               }
-              onClick={() => setIsActionsMenuOpen((v) => !v)}
-            >
-              {t("common.moreActions", { defaultValue: "More Actions" })}
             </Button>
             {isActionsMenuOpen && (
               <>
@@ -2183,15 +2184,16 @@ export const UsersPage: React.FC = () => {
           </div>
           <Button
             variant="outline"
-            size="sm"
-            leftIcon={<Upload className="w-4 h-4" />}
+            size="lg"
+            icon={<Upload className="w-4 h-4" />}
             onClick={() => setIsImportModalOpen(true)}
           >
             {t("common.import")}
           </Button>
           {canCreateUser && (
             <Button
-              leftIcon={<Plus className="w-4 h-4" />}
+              size="xl"
+              icon={<Plus className="w-4 h-4" />}
               onClick={openCreateModal}
             >
               {t("users.addUser")}
@@ -2199,7 +2201,8 @@ export const UsersPage: React.FC = () => {
           )}
           {canCreateUser && adDirectoryEnabled && (
             <Button
-              leftIcon={<Building2 className="w-4 h-4" />}
+              size="xl"
+              icon={<Building2 className="w-4 h-4" />}
               onClick={async () => {
                 setIsADModalOpen(true);
                 setAdUsersLoading(true);
@@ -2267,13 +2270,12 @@ export const UsersPage: React.FC = () => {
               </button>
             )}
             <Button
+              className="text-muted-foreground"
               variant="ghost"
-              size="sm"
+              size="lg"
               onClick={() => refetch()}
-              isLoading={isFetching}
-              leftIcon={
-                !isFetching ? <RefreshCw className="w-4 h-4" /> : undefined
-              }
+              loading={isFetching}
+              icon={!isFetching ? <RefreshCw className="w-4 h-4" /> : undefined}
             >
               {t("common.refresh")}
             </Button>
@@ -2791,7 +2793,7 @@ export const UsersPage: React.FC = () => {
                           <div className="flex justify-end">
                             <Button
                               type="button"
-                              size="sm"
+                              size="lg"
                               disabled={
                                 !isAdminResetPasswordValid ||
                                 !doAdminResetPasswordsMatch ||
@@ -2823,8 +2825,8 @@ export const UsersPage: React.FC = () => {
                                   newPassword,
                                 });
                               }}
-                              isLoading={resetPasswordMutation.isPending}
-                              leftIcon={
+                              loading={resetPasswordMutation.isPending}
+                              icon={
                                 !resetPasswordMutation.isPending ? (
                                   <Key className="w-3.5 h-3.5" />
                                 ) : undefined
@@ -3187,14 +3189,21 @@ export const UsersPage: React.FC = () => {
 
               {/* Modal Footer */}
               <div className="flex justify-end gap-3 px-6 py-4 border-t border-[hsl(var(--border))] bg-[hsl(var(--muted)/0.5)]">
-                <Button variant="ghost" type="button" onClick={closeModal}>
+                <Button
+                  className="text-muted-foreground"
+                  size="xl"
+                  variant="ghost"
+                  type="button"
+                  onClick={closeModal}
+                >
                   {t("common.cancel")}
                 </Button>
                 <Button
+                  size="xl"
                   type="submit"
                   disabled={editDeptLoading || updateMutation.isPending}
-                  isLoading={updateMutation.isPending}
-                  leftIcon={
+                  loading={updateMutation.isPending}
+                  icon={
                     !updateMutation.isPending ? (
                       <Check className="w-4 h-4" />
                     ) : undefined
@@ -3758,6 +3767,8 @@ export const UsersPage: React.FC = () => {
               {/* Modal Footer */}
               <div className="flex justify-end gap-3 px-6 py-4 border-t border-[hsl(var(--border))] bg-[hsl(var(--muted)/0.5)]">
                 <Button
+                  className="text-muted-foreground"
+                  size="xl"
                   variant="ghost"
                   type="button"
                   onClick={closeCreateModal}
@@ -3765,14 +3776,15 @@ export const UsersPage: React.FC = () => {
                   {t("common.cancel")}
                 </Button>
                 <Button
+                  size="xl"
                   type="submit"
                   disabled={
                     (!createFormData.is_ad_user && !isCreatePasswordValid) ||
                     createDeptLoading ||
                     createMutation.isPending
                   }
-                  isLoading={createMutation.isPending}
-                  leftIcon={
+                  loading={createMutation.isPending}
+                  icon={
                     !createMutation.isPending ? (
                       <Check className="w-4 h-4" />
                     ) : undefined
@@ -3869,8 +3881,8 @@ export const UsersPage: React.FC = () => {
                           </p>
                         </div>
                         <Button
-                          size="sm"
-                          isLoading={adRegistering === adUser.username}
+                          size="lg"
+                          loading={adRegistering === adUser.username}
                           disabled={adRegistering === adUser.username}
                           onClick={async () => {
                             setAdRegistering(adUser.username);
@@ -4211,15 +4223,21 @@ export const UsersPage: React.FC = () => {
 
             {/* Modal Footer */}
             <div className="flex justify-end gap-3 px-6 py-4 border-t border-[hsl(var(--border))] bg-[hsl(var(--muted)/0.5)]">
-              <Button variant="ghost" onClick={closeViewModal}>
+              <Button
+                className="text-muted-foreground"
+                size="xl"
+                variant="ghost"
+                onClick={closeViewModal}
+              >
                 {t("common.close")}
               </Button>
               <Button
+                size="xl"
                 onClick={() => {
                   closeViewModal();
                   openEditModal(viewingUser);
                 }}
-                leftIcon={<Edit2 className="w-4 h-4" />}
+                icon={<Edit2 className="w-4 h-4" />}
               >
                 {t("users.editUser")}
               </Button>
@@ -4321,6 +4339,8 @@ export const UsersPage: React.FC = () => {
 
             <div className="flex justify-end gap-3 px-6 py-4 border-t border-[hsl(var(--border))] bg-[hsl(var(--muted)/0.5)]">
               <Button
+                className="text-muted-foreground"
+                size="xl"
                 variant="ghost"
                 onClick={closeImportModal}
                 disabled={isImporting}
@@ -4328,12 +4348,11 @@ export const UsersPage: React.FC = () => {
                 {t("common.cancel")}
               </Button>
               <Button
+                size="xl"
                 onClick={handleImport}
                 disabled={!importFile}
-                isLoading={isImporting}
-                leftIcon={
-                  !isImporting ? <Upload className="w-4 h-4" /> : undefined
-                }
+                loading={isImporting}
+                icon={!isImporting ? <Upload className="w-4 h-4" /> : undefined}
               >
                 {isImporting ? t("common.importing") : t("users.importUsers")}
               </Button>
@@ -4424,7 +4443,7 @@ export const UsersPage: React.FC = () => {
                 </div>
               </div>
               <div className="flex justify-end gap-3">
-                <Button onClick={() => setImportResult(null)}>
+                <Button size="xl" onClick={() => setImportResult(null)}>
                   {t("common.close")}
                 </Button>
               </div>

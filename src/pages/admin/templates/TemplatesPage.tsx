@@ -16,7 +16,7 @@ import { useTranslation } from "react-i18next";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { Button, Input } from "@/components/ui";
+import { Button } from "@/ui/button";
 import { DataTable, type DataTableColumn } from "@/components/ui/DataTable";
 import { ConfirmationModal } from "@/components/common/ConfirmationModal";
 import { notificationTemplateApi } from "@/api/admin";
@@ -30,6 +30,7 @@ import type { NotificationTemplate } from "@/types";
 import { toast } from "sonner";
 import { useDebounce } from "@/hooks/useDebounce";
 import { SEARCH_DEBOUNCE_MS, searchTermFor } from "@/constants/search";
+import { Input, Select } from "@/components/form";
 
 const getErrorMessage = (error: unknown, fallback: string) => {
   const apiError = error as {
@@ -417,18 +418,18 @@ export default function TemplatesPage() {
 
         <div className="flex items-center gap-2">
           <Button
+            size="xl"
             variant="outline"
             onClick={() => refetch()}
-            isLoading={isFetching}
-            leftIcon={
-              !isFetching ? <RefreshCw className="w-4 h-4" /> : undefined
-            }
+            loading={isFetching}
+            icon={!isFetching ? <RefreshCw className="w-4 h-4" /> : undefined}
           >
             {t("notificationTemplates.refresh")}
           </Button>
 
           <Button
-            leftIcon={<Plus className="w-4 h-4" />}
+            size="xl"
+            icon={<Plus className="w-4 h-4" />}
             onClick={() => navigate("/admin/templates/new")}
           >
             {t("notificationTemplates.createButton")}
@@ -451,8 +452,8 @@ export default function TemplatesPage() {
           <div className="flex items-center gap-2">
             <Button
               variant={showFilters ? "secondary" : "outline"}
-              size="sm"
-              leftIcon={<Filter className="w-4 h-4" />}
+              size="lg"
+              icon={<Filter className="w-4 h-4" />}
               onClick={() => setShowFilters(!showFilters)}
             >
               {t("notificationTemplates.filters")}
@@ -462,7 +463,12 @@ export default function TemplatesPage() {
             </Button>
 
             {hasActiveFilters && (
-              <Button variant="ghost" size="sm" onClick={clearFilters}>
+              <Button
+                className="text-muted-foreground"
+                variant="ghost"
+                size="lg"
+                onClick={clearFilters}
+              >
                 {t("notificationTemplates.clearFilters")}
               </Button>
             )}
@@ -480,23 +486,21 @@ export default function TemplatesPage() {
                   {t("notificationTemplates.form.channel")}
                 </label>
 
-                <select
+                <Select
                   value={filters.channel || ""}
-                  onChange={(e) =>
-                    handleFilterChange("channel", e.target.value || "")
-                  }
-                  className="w-full px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))]"
-                >
-                  <option value="">
-                    {t("notificationTemplates.allChannels")}
-                  </option>
-
-                  {channelOptions.map((item) => (
-                    <option key={item.value} value={item.value}>
-                      {item.label}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(v) => handleFilterChange("channel", v || "")}
+                  size="default"
+                  options={[
+                    {
+                      value: "",
+                      label: t("notificationTemplates.allChannels"),
+                    },
+                    ...channelOptions.map((item) => ({
+                      value: String(item.value),
+                      label: item.label,
+                    })),
+                  ]}
+                />
               </div>
 
               {/* Module */}
@@ -505,23 +509,18 @@ export default function TemplatesPage() {
                   {t("notificationTemplates.form.module")}
                 </label>
 
-                <select
+                <Select
                   value={filters.module_type || ""}
-                  onChange={(e) =>
-                    handleFilterChange("module_type", e.target.value || "")
-                  }
-                  className="w-full px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))]"
-                >
-                  <option value="">
-                    {t("notificationTemplates.allModules")}
-                  </option>
-
-                  {moduleOptions.map((item) => (
-                    <option key={item.value} value={item.value}>
-                      {item.label}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(v) => handleFilterChange("module_type", v || "")}
+                  size="default"
+                  options={[
+                    { value: "", label: t("notificationTemplates.allModules") },
+                    ...moduleOptions.map((item) => ({
+                      value: String(item.value),
+                      label: item.label,
+                    })),
+                  ]}
+                />
               </div>
 
               {/* Action */}
@@ -530,48 +529,42 @@ export default function TemplatesPage() {
                   {t("notificationTemplates.form.action")}
                 </label>
 
-                <select
+                <Select
                   value={filters.action_type || ""}
-                  onChange={(e) =>
-                    handleFilterChange("action_type", e.target.value || "")
-                  }
-                  className="w-full px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))]"
-                >
-                  <option value="">
-                    {t("notificationTemplates.allActions")}
-                  </option>
-
-                  {actionOptions.map((item) => (
-                    <option key={item.value} value={item.value}>
-                      {item.label}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(v) => handleFilterChange("action_type", v || "")}
+                  size="default"
+                  options={[
+                    { value: "", label: t("notificationTemplates.allActions") },
+                    ...actionOptions.map((item) => ({
+                      value: String(item.value),
+                      label: item.label,
+                    })),
+                  ]}
+                />
               </div>
               <div>
                 <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
                   {t("notificationTemplates.form.status")}
                 </label>
-                <select
+                <Select
                   value={
                     filters.is_active === undefined
                       ? ""
                       : String(filters.is_active)
                   }
-                  onChange={(e) =>
-                    handleFilterChange("is_active", e.target.value || "")
-                  }
-                  className="w-full px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))]"
-                >
-                  <option value="">
-                    {t("notificationTemplates.allStatuses")}
-                  </option>
-                  {statusOptions.map((item) => (
-                    <option key={item.value} value={item.value}>
-                      {item.label}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(v) => handleFilterChange("is_active", v || "")}
+                  size="default"
+                  options={[
+                    {
+                      value: "",
+                      label: t("notificationTemplates.allStatuses"),
+                    },
+                    ...statusOptions.map((item) => ({
+                      value: item.value,
+                      label: item.label,
+                    })),
+                  ]}
+                />
               </div>
             </div>
           </div>

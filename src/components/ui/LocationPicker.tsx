@@ -49,7 +49,7 @@ import {
   Minimize2,
   AlertTriangle,
 } from "lucide-react";
-import { Button } from "./Button";
+import { Button } from "@/ui/button";
 import "leaflet/dist/leaflet.css";
 import { useDebounce } from "@/hooks/useDebounce";
 import { GEOCODE_DEBOUNCE_MS, GEOCODE_MIN_CHARS } from "@/constants/search";
@@ -770,11 +770,11 @@ export function LocationPicker({
         <Button
           type="button"
           variant="outline"
-          size="sm"
+          size="lg"
           onClick={handleGetCurrentLocation}
           disabled={isLoading}
           className="h-8 px-2 text-xs sm:h-9 sm:px-4 sm:text-sm"
-          leftIcon={
+          icon={
             isLoading ? (
               <Loader2 className="w-4 h-4 animate-spin" />
             ) : (
@@ -791,10 +791,10 @@ export function LocationPicker({
           <Button
             type="button"
             variant="ghost"
-            size="sm"
+            size="lg"
             onClick={handleClear}
-            className="text-red-500 hover:text-red-600 hover:bg-red-50 h-8 px-2 text-xs sm:h-9 sm:px-4 sm:text-sm"
-            leftIcon={<X className="w-4 h-4" />}
+            className="text-muted-foreground text-red-500 hover:text-red-600 hover:bg-red-50 h-8 px-2 text-xs sm:h-9 sm:px-4 sm:text-sm"
+            icon={<X className="w-4 h-4" />}
           >
             {t("locationPicker.clear")}
           </Button>
