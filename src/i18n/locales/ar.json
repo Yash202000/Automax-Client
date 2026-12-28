@@ -4282,7 +4282,7 @@
         "searchLabel": "البحث عن المستخدمين",
         "searchPlaceholder": "البحث بالاسم أو البريد الإلكتروني...",
         "roleLabel": "الدور",
-        "typeAtLeast": "اكتب حرفين على الأقل...",
+        "typeAtLeast": "اكتب {{count}} أحرف على الأقل...",
         "noUsersFound": "لم يتم العثور على مستخدمين",
         "headingWithCount": "المتعاونون ({{count}})",
         "unknownUser": "مستخدم غير معروف",

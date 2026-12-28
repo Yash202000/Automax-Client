@@ -4283,7 +4283,7 @@
         "searchLabel": "Search Users",
         "searchPlaceholder": "Search by name or email...",
         "roleLabel": "Role",
-        "typeAtLeast": "Type at least 2 characters...",
+        "typeAtLeast": "Type at least {{count}} characters...",
         "noUsersFound": "No users found",
         "headingWithCount": "Collaborators ({{count}})",
         "unknownUser": "Unknown User",
