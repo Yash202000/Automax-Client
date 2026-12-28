@@ -50,7 +50,14 @@ export const BulkReassignModal: React.FC<BulkReassignModalProps> = ({
   // Fetch users. `stale` drops the response of a search that a newer one has
   // already superseded, so a slow earlier reply can never overwrite it.
   useEffect(() => {
-    if (searchTerm.length < SEARCH_MIN_CHARS) return;
+    if (searchTerm.length < SEARCH_MIN_CHARS) {
+      // Clearing the box while a request is in flight: the cleanup below
+      // marks that request stale, so its own `finally` returns early and
+      // never lowers the flag. Lower it here or the spinner keeps turning
+      // until some later search happens to finish.
+      setIsSearching(false);
+      return;
+    }
 
     let stale = false;
     setIsSearching(true);

@@ -114,42 +114,49 @@ export function DispatcherMapPanel({
 
   // Same geocoders as the location picker: Google Places when the map is
   // Google, otherwise OpenStreetMap Nominatim.
-  const runSearch = async (q: string, isStale: () => boolean = () => false) => {
-    setSearching(true);
-    try {
-      if (provider === "google") {
-        const places = await searchGooglePlaces(q);
-        if (isStale()) return;
-        setResults(places);
-      } else {
-        const res = await fetch(
-          `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(q)}&limit=5`,
-          {
-            headers: {
-              "Accept-Language": i18n.language === "ar" ? "ar" : "en",
+  // Memoized on what it actually reads. Leaving it inline captured `provider`
+  // and the language at render time while the effect below depended on the
+  // query alone, so switching Google <-> OSM without retyping kept showing
+  // results from the old provider.
+  const runSearch = useCallback(
+    async (q: string, isStale: () => boolean = () => false) => {
+      setSearching(true);
+      try {
+        if (provider === "google") {
+          const places = await searchGooglePlaces(q);
+          if (isStale()) return;
+          setResults(places);
+        } else {
+          const res = await fetch(
+            `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(q)}&limit=5`,
+            {
+              headers: {
+                "Accept-Language": i18n.language === "ar" ? "ar" : "en",
+              },
             },
-          },
-        );
-        const data: { display_name: string; lat: string; lon: string }[] =
-          res.ok ? await res.json() : [];
+          );
+          const data: { display_name: string; lat: string; lon: string }[] =
+            res.ok ? await res.json() : [];
+          if (isStale()) return;
+          setResults(
+            data.map((r) => ({
+              label: r.display_name,
+              resolve: async () => ({
+                latitude: parseFloat(r.lat),
+                longitude: parseFloat(r.lon),
+              }),
+            })),
+          );
+        }
+      } catch {
         if (isStale()) return;
-        setResults(
-          data.map((r) => ({
-            label: r.display_name,
-            resolve: async () => ({
-              latitude: parseFloat(r.lat),
-              longitude: parseFloat(r.lon),
-            }),
-          })),
-        );
+        setResults([]);
+      } finally {
+        if (!isStale()) setSearching(false);
       }
-    } catch {
-      if (isStale()) return;
-      setResults([]);
-    } finally {
-      if (!isStale()) setSearching(false);
-    }
-  };
+    },
+    [provider, i18n.language],
+  );
 
   const onQueryChange = (value: string) => {
     setQuery(value);
@@ -180,16 +187,20 @@ export function DispatcherMapPanel({
   const debouncedQuery = useDebounce(query, GEOCODE_DEBOUNCE_MS);
   useEffect(() => {
     const q = debouncedQuery.trim();
-    if (q.length < GEOCODE_MIN_CHARS) return;
+    if (q.length < GEOCODE_MIN_CHARS) {
+      // The cleanup marks an in-flight lookup stale, so its own `finally`
+      // never lowers the flag; lower it here or the spinner keeps turning
+      // after the box is cleared.
+      setSearching(false);
+      return;
+    }
 
     let stale = false;
     runSearch(q, () => stale);
     return () => {
       stale = true;
     };
-    // runSearch reads provider/i18n at call time; re-running on query is enough.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [debouncedQuery]);
+  }, [debouncedQuery, runSearch]);
 
   const clearSearch = () => {
     setResults([]);

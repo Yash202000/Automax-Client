@@ -54,6 +54,10 @@ export const CollaboratorPicker: React.FC<CollaboratorPickerProps> = ({
     if (searchTerm.length < SEARCH_MIN_CHARS) {
       setSearchResults([]);
       setShowDropdown(false);
+      // The cleanup below marks an in-flight request stale, so its own
+      // `finally` returns early and never lowers this flag; lower it here or
+      // the spinner keeps turning after the box is cleared.
+      setIsSearching(false);
       return;
     }
 

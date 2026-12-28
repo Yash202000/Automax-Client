@@ -376,6 +376,11 @@ export function LocationPicker({
   const [searchQuery, setSearchQuery] = useState("");
   const [suggestions, setSuggestions] = useState<PlaceSuggestion[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
+  // Set when `searchQuery` was written by picking a suggestion rather than by
+  // typing. Selecting fills the box with the chosen label, which would
+  // otherwise look like a new search to the debounced effect below and
+  // reopen the dropdown the selection just closed.
+  const skipNextSearchRef = useRef(false);
   const [mapCenter, setMapCenter] = useState<[number, number] | null>(
     value?.latitude && value?.longitude
       ? [value.latitude, value.longitude]
@@ -490,6 +495,8 @@ export function LocationPicker({
 
   const onSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const query = e.target.value;
+    // A real edit: whatever a previous selection set is no longer current.
+    skipNextSearchRef.current = false;
     setSearchQuery(query);
 
     if (query.length < GEOCODE_MIN_CHARS) {
@@ -504,6 +511,12 @@ export function LocationPicker({
   useEffect(() => {
     const q = debouncedSearchQuery.trim();
     if (q.length < GEOCODE_MIN_CHARS) return;
+    // Consume the flag: this run is the echo of a selection, so skip the
+    // lookup. Cleared either way, so the next keystroke searches normally.
+    if (skipNextSearchRef.current) {
+      skipNextSearchRef.current = false;
+      return;
+    }
 
     let stale = false;
     handleSearch(q, () => stale);
@@ -528,6 +541,7 @@ export function LocationPicker({
 
       onChange(locationData);
       setMapCenter([locationData.latitude, locationData.longitude]);
+      skipNextSearchRef.current = true;
       setSearchQuery(suggestion.label);
       // Clear old suggestions so the dropdown doesn't reopen on input focus.
       setSuggestions([]);

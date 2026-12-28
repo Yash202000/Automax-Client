@@ -219,15 +219,19 @@ export const CreateQueryModal: React.FC<CreateQueryModalProps> = ({
   // of the query key: the list is fetched once per open and filtered below,
   // instead of refetching the same records on every key press.
   const { data: incidentsData, isLoading: incidentsLoading } = useQuery({
-    queryKey: ["incidents", "my-reported", "search"],
+    // "query" discriminates this from CreateRequestModal, which fetches the
+    // same endpoint for its own record type under an otherwise identical key.
+    // Without it the two modals share one cache entry and whichever opened
+    // first serves its records to the other.
+    queryKey: ["incidents", "my-reported", "search", "query"],
     queryFn: async () => {
-      // Get incidents and requests created by current user
-      const [incidentsRes, requestsRes] = await Promise.all([
+      // Get incidents and queries created by current user
+      const [incidentsRes, queriesRes] = await Promise.all([
         incidentApi.getMyReported(1, 50, "incident"),
-        incidentApi.getMyReported(1, 50, "request"),
+        incidentApi.getMyReported(1, 50, "query"),
       ]);
       return {
-        data: [...(incidentsRes.data || []), ...(requestsRes.data || [])],
+        data: [...(incidentsRes.data || []), ...(queriesRes.data || [])],
       };
     },
     enabled: isOpen && incidentSearchActive,
