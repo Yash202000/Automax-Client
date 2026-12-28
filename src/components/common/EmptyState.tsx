@@ -1,4 +1,4 @@
-import React from "react";
+import React, { isValidElement } from "react";
 import { useTranslation } from "react-i18next";
 import { Inbox, AlertTriangle, RefreshCw, Plus } from "lucide-react";
 import { Button } from "../ui/Button";
@@ -135,7 +135,11 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
         {resolvedMessage}
       </p>
 
-      {action ? (
+      {/* Callers commonly write `action={canCreate && <Button/>}`, which is
+          `false` when the permission is missing. Testing for a real node
+          rather than truthiness keeps a falsy value (`false`, `0`, `""`)
+          from reaching the DOM or leaving an empty wrapper behind. */}
+      {isValidElement(action) ? (
         <div className="mt-5">{action}</div>
       ) : (
         onAction && (
