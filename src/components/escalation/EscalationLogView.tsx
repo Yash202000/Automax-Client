@@ -424,19 +424,19 @@ export const EscalationLogView: React.FC<EscalationLogViewProps> = ({
             </p>
           </div>
         ) : isError ? (
-          <div className="p-12 text-center">
-            <XCircle className="w-10 h-10 text-[hsl(var(--destructive))] mx-auto mb-3" />
-            <p className="text-[hsl(var(--muted-foreground))] mb-4">
-              {(error as Error)?.message || t("escalation.breachLog.loadError")}
-            </p>
-            <Button
-              size="xl"
-              onClick={() => refetch()}
-              icon={<RefreshCw className="w-4 h-4" />}
-            >
-              {t("common.retry")}
-            </Button>
-          </div>
+          <EmptyState
+            bare
+            variant="error"
+            icon={
+              <XCircle className="w-10 h-10 text-[hsl(var(--destructive))]" />
+            }
+            message={
+              (error as Error)?.message || t("escalation.breachLog.loadError")
+            }
+            actionLabel={t("common.retry")}
+            onAction={() => refetch()}
+            isActionLoading={isRefetching}
+          />
         ) : entries.length === 0 ? (
           <EmptyState
             bare
