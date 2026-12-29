@@ -287,7 +287,8 @@
       "emptyMessage": "There is nothing here yet.",
       "errorMessage": "Something went wrong while loading this. Please try again.",
       "retry": "Retry",
-      "create": "Create"
+      "create": "Create",
+      "label": "Empty"
     }
   },
   "search": {

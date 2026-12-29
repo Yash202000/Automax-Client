@@ -142,7 +142,12 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
 
   return (
     <div
-      role={isError ? "alert" : "status"}
+      /* An error is worth interrupting for, so it stays a live region. A
+         plain empty state is not: `role="status"` would re-announce on every
+         remount — clearing a search, changing a filter — so it is marked up
+         as a landmark the reader can reach instead of one that speaks. */
+      role={isError ? "alert" : "region"}
+      aria-label={isError ? undefined : t("common.emptyState.label", "Empty")}
       className={cn(
         "text-center",
         size === "sm" ? "p-6" : "p-12",
