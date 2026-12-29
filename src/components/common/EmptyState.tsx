@@ -31,14 +31,19 @@ export interface EmptyStateProps {
    * config section reads better as a line of text than as an icon and a line.
    */
   icon?: React.ReactNode;
-  /** The bold line. Optional: a message alone reads fine. */
-  title?: string;
+  /**
+   * The bold line. Optional: a message alone reads fine. Typed as a node, not
+   * a string, so a caller that already holds a `ReactNode` — `DataTable`
+   * forwards its `emptyState.title` straight through — can pass it without a
+   * cast that would render an element as "[object Object]".
+   */
+  title?: React.ReactNode;
   /**
    * The explanation under the title. Falls back to the variant's wording;
    * pass an explicit `null` to render no paragraph at all, for a caller whose
    * title already says everything or that wants the icon alone.
    */
-  message?: string | null;
+  message?: React.ReactNode;
   /** The button label. Falls back to "Create" / "Retry" per variant. */
   actionLabel?: string;
   /** Omit to render no button — a read-only table has nothing to offer. */
@@ -90,33 +95,14 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
     />
   );
 
-  // `icon === undefined` means "use the variant default"; an explicit `null`
-  // means "no icon", which `??` alone would not distinguish.
-  const resolvedIcon = icon === undefined ? defaultIcon : icon;
-
-  // As with `icon`: `undefined` means "use the variant's wording", an explicit
-  // `null` means "no paragraph". A caller that passes an empty string gets
-  // nothing rendered too, rather than an empty <p> taking up a line.
-  const resolvedMessage =
-    message === null
-      ? null
-      : (message ??
-        (isError
-          ? t(
-              "common.emptyState.errorMessage",
-              "Something went wrong while loading this. Please try again.",
-            )
-          : t("common.emptyState.emptyMessage", "There is nothing here yet.")));
-
   /**
-   * Whether `action` holds something worth rendering.
+   * Whether a node holds something worth rendering.
    *
    * A single-element check would reject values the `ReactNode` type allows —
    * a fragment, an array of buttons, a portal, a non-empty string — and
-   * silently fall through to the built-in button, or to nothing. Only the
-   * values React itself renders as empty count as absent: `null`,
-   * `undefined`, the booleans a `&&` guard produces, and empty strings and
-   * arrays.
+   * silently drop them. Only the values React itself renders as empty count
+   * as absent: `null`, `undefined`, the booleans a `&&` guard produces, and
+   * empty strings and arrays.
    */
   const isRenderable = (node: React.ReactNode): boolean => {
     if (node === null || node === undefined || typeof node === "boolean") {
@@ -126,6 +112,26 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
     if (Array.isArray(node)) return node.some(isRenderable);
     return true;
   };
+
+  // `icon === undefined` means "use the variant default"; an explicit `null`
+  // means "no icon", which `??` alone would not distinguish.
+  const resolvedIcon = icon === undefined ? defaultIcon : icon;
+
+  // As with `icon`: `undefined` means "use the variant's wording", anything
+  // React renders as empty (an explicit `null`, an empty string) means "no
+  // paragraph" rather than an empty <p> taking up a line.
+  const resolvedMessage =
+    message !== undefined
+      ? isRenderable(message)
+        ? message
+        : null
+      : isError
+        ? t(
+            "common.emptyState.errorMessage",
+            "Something went wrong while loading this. Please try again.",
+          )
+        : t("common.emptyState.emptyMessage", "There is nothing here yet.");
+
   const hasAction = isRenderable(action);
 
   const resolvedActionLabel =
@@ -149,7 +155,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
         <div className="flex justify-center mb-4">{resolvedIcon}</div>
       )}
 
-      {title && (
+      {isRenderable(title) && (
         <h3
           className={cn(
             "font-semibold text-slate-900 dark:text-slate-100 mb-1",

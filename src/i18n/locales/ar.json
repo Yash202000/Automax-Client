@@ -6564,6 +6564,7 @@
     "noExecutionsTitle": "لا توجد عمليات تنفيذ بعد",
     "noExecutionsMessage": "استخدم زر الاختبار لتشغيل هذا النص البرمجي على بلاغ.",
     "noVariablesTitle": "لا توجد متغيرات بعد",
-    "noVariablesMessage": "أضف أول سر لاستخدامه في النصوص البرمجية للتكامل"
+    "noVariablesMessage": "أضف أول سر لاستخدامه في النصوص البرمجية للتكامل",
+    "addVariable": "إضافة متغير"
   }
 }

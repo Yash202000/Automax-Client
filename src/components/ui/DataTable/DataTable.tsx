@@ -765,10 +765,10 @@ export function DataTable<T, F = unknown>({
                       </div>
                     }
                     title={
-                      (emptyState?.title as string) ??
+                      emptyState?.title ??
                       t("dataTable.emptyTitle", "No records found")
                     }
-                    message={emptyState?.description as string | undefined}
+                    message={emptyState?.description}
                     action={emptyState?.action}
                   />
                 </td>

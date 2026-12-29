@@ -103,7 +103,7 @@ export const IntegrationVariablesPage: React.FC = () => {
             className="flex items-center gap-2 px-4 py-2 bg-[hsl(var(--primary))] text-white rounded-lg hover:opacity-90 transition-opacity text-sm font-medium"
           >
             <Plus className="w-4 h-4" />
-            Add Variable
+            {t("integrations.addVariable")}
           </button>
         )}
       </div>
@@ -303,7 +303,7 @@ export const IntegrationVariablesPage: React.FC = () => {
                 className="flex items-center gap-2 px-4 py-2 bg-[hsl(var(--primary))] text-white rounded-lg hover:opacity-90 transition-opacity text-sm font-medium"
               >
                 <Plus className="w-4 h-4" />
-                Add Variable
+                {t("integrations.addVariable")}
               </button>
             }
           />

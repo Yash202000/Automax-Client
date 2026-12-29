@@ -6535,6 +6535,7 @@
     "noExecutionsTitle": "No executions yet",
     "noExecutionsMessage": "Use the Test button to run this script against an incident.",
     "noVariablesTitle": "No variables yet",
-    "noVariablesMessage": "Add your first secret to use in integration scripts"
+    "noVariablesMessage": "Add your first secret to use in integration scripts",
+    "addVariable": "Add Variable"
   }
 }
