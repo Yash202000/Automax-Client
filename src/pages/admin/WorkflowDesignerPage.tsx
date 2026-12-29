@@ -5239,6 +5239,7 @@ export const WorkflowDesignerPage: React.FC = () => {
                   <IntegrationTriggersPanel
                     triggerId={editingTransition.id}
                     type="transition"
+                    states={states}
                   />
                 </div>
               )}

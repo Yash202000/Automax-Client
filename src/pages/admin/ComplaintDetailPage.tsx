@@ -46,6 +46,8 @@ import { getNodePath, type TreeSelectNode } from "../../utils/treeUtils";
 import { cn, getLocalizedName } from "@/lib/utils";
 import { Select } from "@/components/form";
 import { resolveSourceLabel } from "@/utils/sourceLabel";
+import { SatisfactionBadge } from "@/components/common/SatisfactionBadge";
+import { getApiErrorMessage } from "@/utils/apiError";
 
 export const ComplaintDetailPage: React.FC = () => {
   const { t, i18n } = useTranslation();
@@ -278,6 +280,10 @@ export const ComplaintDetailPage: React.FC = () => {
         version: complaint?.version || 1,
       });
     },
+    onError: (error) =>
+      toast.error(
+        getApiErrorMessage(error, t("satisfaction.transitionFailed")),
+      ),
     onSuccess: () => {
       refetch();
       refetchTransitions();
@@ -529,6 +535,7 @@ export const ComplaintDetailPage: React.FC = () => {
                     {getLocalizedName(complaint.current_state)}
                   </span>
                 )}
+                <SatisfactionBadge flag={complaint.satisfaction_flag} />
               </p>
               <h1 className="text-2xl font-bold text-[hsl(var(--foreground))]">
                 {complaint.title}

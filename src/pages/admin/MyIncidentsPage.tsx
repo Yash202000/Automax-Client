@@ -54,6 +54,7 @@ import {
   ShareIncidentsReportModal,
 } from "../../components/incidents";
 import LocationMap from "@/components/maps/LocationMap";
+import { SatisfactionBadge } from "@/components/common/SatisfactionBadge";
 import { Checkbox } from "@/components/form";
 
 interface MyIncidentsPageProps {
@@ -810,6 +811,10 @@ export const MyIncidentsPage: React.FC<MyIncidentsPageProps> = ({ type }) => {
                               -
                             </span>
                           )}
+                          <SatisfactionBadge
+                            flag={incident.satisfaction_flag}
+                            className="mt-1 flex"
+                          />
                         </td>
                         <td className="px-6 py-4">
                           {priority ? (

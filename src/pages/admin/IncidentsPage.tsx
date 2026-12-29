@@ -58,6 +58,7 @@ import {
 } from "@/stores/incidentFilterStore";
 import { LocationMap } from "@/components/maps";
 import { generateRecordTitle } from "@/utils/generateLocalizedTitle";
+import { SatisfactionBadge } from "@/components/common/SatisfactionBadge";
 import { Checkbox } from "@/components/form";
 
 // Column configuration
@@ -1287,6 +1288,10 @@ export const IncidentsPage: React.FC = () => {
                                 -
                               </span>
                             )}
+                            <SatisfactionBadge
+                              flag={incident.satisfaction_flag}
+                              className="mt-1 flex"
+                            />
                           </td>
                         )}
                         {isColumnVisible("priority") && (
