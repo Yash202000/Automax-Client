@@ -10,7 +10,7 @@ import {
   type SatisfactionConfig,
   type SatisfactionLimits,
 } from "@/api/satisfactionConfig";
-import { Button } from "@/components/ui";
+import { Button } from "@/components/ui/Button";
 import { getApiErrorMessage } from "@/utils/apiError";
 
 const FIELDS: {

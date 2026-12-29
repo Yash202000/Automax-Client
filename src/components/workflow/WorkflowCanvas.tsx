@@ -20,7 +20,7 @@ import { Plus, Save, RotateCcw } from "lucide-react";
 import StateNode, { type StateNodeData } from "./StateNode";
 import TransitionEdge, { type TransitionEdgeData } from "./TransitionEdge";
 import type { WorkflowState, WorkflowTransition } from "../../types";
-import { Button } from "../ui";
+import { Button } from "@/ui/button";
 import i18n from "@/i18n";
 
 interface WorkflowCanvasProps {
@@ -333,25 +333,25 @@ export const WorkflowCanvas: React.FC<WorkflowCanvasProps> = ({
         {/* Toolbar Panel */}
         <Panel position="top-left" className="flex items-center gap-2">
           <Button
-            size="sm"
+            size="lg"
             onClick={onStateAdd}
-            leftIcon={<Plus className="w-4 h-4" />}
+            icon={<Plus className="w-4 h-4" />}
           >
             {t("workflows.addState")}
           </Button>
           <Button
-            size="sm"
+            size="lg"
             variant="outline"
             onClick={autoArrange}
-            leftIcon={<RotateCcw className="w-4 h-4" />}
+            icon={<RotateCcw className="w-4 h-4" />}
           >
             {t("workflows.autoArrange")}
           </Button>
           <Button
-            size="sm"
+            size="lg"
             variant="outline"
             onClick={saveLayout}
-            leftIcon={<Save className="w-4 h-4" />}
+            icon={<Save className="w-4 h-4" />}
           >
             {t("workflows.saveLayout")}
           </Button>
@@ -393,7 +393,7 @@ export const WorkflowCanvas: React.FC<WorkflowCanvasProps> = ({
                     )}
                     <div className="flex gap-2 mt-3 pt-3 border-t border-slate-100">
                       <Button
-                        size="sm"
+                        size="lg"
                         variant="outline"
                         onClick={() => onStateEdit(selectedState)}
                         className="flex-1"
@@ -401,7 +401,7 @@ export const WorkflowCanvas: React.FC<WorkflowCanvasProps> = ({
                         {t("common.edit")}
                       </Button>
                       <Button
-                        size="sm"
+                        size="lg"
                         variant="destructive"
                         onClick={() => onStateDelete(selectedState.id)}
                         className="flex-1"
@@ -484,7 +484,7 @@ export const WorkflowCanvas: React.FC<WorkflowCanvasProps> = ({
                     </div>
                     <div className="flex gap-2 mt-3 pt-3 border-t border-slate-100">
                       <Button
-                        size="sm"
+                        size="lg"
                         variant="outline"
                         onClick={() => onTransitionEdit(selectedTransition)}
                         className="flex-1"
@@ -492,7 +492,7 @@ export const WorkflowCanvas: React.FC<WorkflowCanvasProps> = ({
                         {t("common.edit")}
                       </Button>
                       <Button
-                        size="sm"
+                        size="lg"
                         variant="secondary"
                         onClick={() =>
                           onTransitionConfigure(selectedTransition)

@@ -2,7 +2,6 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 import { AlertCircle } from "lucide-react";
 import { DatePicker } from "@/components/ui/Datepicker";
-import Select from "@/components/ui/SelectInput";
 import {
   CALL_SORTS,
   QUICK_RANGES,
@@ -11,6 +10,7 @@ import {
   type QuickRange,
   type RangeError,
 } from "@/utils/callSearch";
+import { Select } from "@/components/form";
 
 // Phone filters accept digits and a leading + (country code).
 const phoneChars = (v: string) =>

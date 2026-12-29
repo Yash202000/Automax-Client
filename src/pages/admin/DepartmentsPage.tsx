@@ -47,7 +47,9 @@ import type {
   User,
 } from "../../types";
 import { cn } from "@/lib/utils";
-import { Button, HierarchicalTreeSelect } from "../../components/ui";
+import { HierarchicalTreeSelect } from "../../components/ui";
+import { Button } from "@/ui/button";
+import { Select } from "@/components/form";
 import { usePermissions } from "../../hooks/usePermissions";
 import { PERMISSIONS } from "../../constants/permissions";
 import { toast } from "sonner";
@@ -1208,9 +1210,12 @@ export const DepartmentsPage: React.FC = () => {
             <div className="relative">
               <Button
                 variant="outline"
-                size="sm"
-                leftIcon={<MoreHorizontal className="w-4 h-4" />}
-                rightIcon={
+                size="lg"
+                icon={<MoreHorizontal className="w-4 h-4" />}
+                onClick={() => setIsActionsMenuOpen((v) => !v)}
+              >
+                {t("common.moreActions", { defaultValue: "More Actions" })}
+                {
                   <ChevronDown
                     className={cn(
                       "w-4 h-4 transition-transform",
@@ -1218,9 +1223,6 @@ export const DepartmentsPage: React.FC = () => {
                     )}
                   />
                 }
-                onClick={() => setIsActionsMenuOpen((v) => !v)}
-              >
-                {t("common.moreActions", { defaultValue: "More Actions" })}
               </Button>
               {isActionsMenuOpen && (
                 <>
@@ -1272,8 +1274,8 @@ export const DepartmentsPage: React.FC = () => {
             </div>
             <Button
               variant="outline"
-              size="sm"
-              leftIcon={<Upload className="w-4 h-4" />}
+              size="lg"
+              icon={<Upload className="w-4 h-4" />}
               onClick={() => setIsImportModalOpen(true)}
             >
               {isImporting ? t("common.importing") : t("common.import")}
@@ -1325,8 +1327,9 @@ export const DepartmentsPage: React.FC = () => {
             </p>
             {canCreateDepartment && (
               <Button
+                size="xl"
                 onClick={() => openCreateModal()}
-                leftIcon={<Plus className="w-4 h-4" />}
+                icon={<Plus className="w-4 h-4" />}
               >
                 {t("departments.createDepartment")}
               </Button>
@@ -1411,15 +1414,18 @@ export const DepartmentsPage: React.FC = () => {
 
             <div className="flex justify-end gap-3 px-6 py-4 border-t border-[hsl(var(--border))]">
               <Button
+                className="text-muted-foreground"
+                size="xl"
                 variant="ghost"
                 onClick={() => setIsExportModalOpen(false)}
               >
                 {t("common.cancel")}
               </Button>
               <Button
+                size="xl"
                 onClick={() => handleExportExcel(exportSelectedIds)}
                 disabled={exportSelectedIds.length === 0}
-                leftIcon={<Download className="w-4 h-4" />}
+                icon={<Download className="w-4 h-4" />}
               >
                 {t("common.exportExcel")}
               </Button>
@@ -1510,6 +1516,8 @@ export const DepartmentsPage: React.FC = () => {
 
             <div className="flex justify-end gap-3 px-6 py-4 border-t border-[hsl(var(--border))] bg-[hsl(var(--muted)/0.5)]">
               <Button
+                className="text-muted-foreground"
+                size="xl"
                 variant="ghost"
                 onClick={closeImportModal}
                 disabled={isImporting}
@@ -1517,12 +1525,11 @@ export const DepartmentsPage: React.FC = () => {
                 {t("common.cancel")}
               </Button>
               <Button
+                size="xl"
                 onClick={handleImport}
                 disabled={!importFile}
-                isLoading={isImporting}
-                leftIcon={
-                  !isImporting ? <Upload className="w-4 h-4" /> : undefined
-                }
+                loading={isImporting}
+                icon={!isImporting ? <Upload className="w-4 h-4" /> : undefined}
               >
                 {isImporting
                   ? t("common.importing")
@@ -1596,7 +1603,7 @@ export const DepartmentsPage: React.FC = () => {
                 </div>
               </div>
               <div className="flex justify-end">
-                <Button onClick={() => setImportResult(null)}>
+                <Button size="xl" onClick={() => setImportResult(null)}>
                   {t("common.close")}
                 </Button>
               </div>
@@ -1631,15 +1638,18 @@ export const DepartmentsPage: React.FC = () => {
               {!deleteError ? (
                 <div className="flex justify-end gap-3">
                   <Button
+                    className="text-muted-foreground"
+                    size="xl"
                     variant="ghost"
                     onClick={() => setDeleteConfirm(null)}
                   >
                     {t("common.cancel")}
                   </Button>
                   <Button
+                    size="xl"
                     variant="destructive"
                     onClick={() => deleteMutation.mutate(deleteConfirm)}
-                    isLoading={deleteMutation.isPending}
+                    loading={deleteMutation.isPending}
                   >
                     {deleteMutation.isPending
                       ? t("departments.deleting")
@@ -1649,6 +1659,7 @@ export const DepartmentsPage: React.FC = () => {
               ) : (
                 <div className="flex justify-end mt-6 gap-3">
                   <Button
+                    size="xl"
                     variant="outline"
                     onClick={() => {
                       setDeleteConfirm(null);
@@ -2067,31 +2078,29 @@ export const DepartmentsPage: React.FC = () => {
                       <label className="block text-sm font-medium text-[hsl(var(--foreground))] mb-2">
                         {t("departments.parentDepartment")}
                       </label>
-                      <select
+                      <Select
                         value={formData.parent_id}
-                        onChange={(e) =>
+                        onChange={(v) =>
                           setFormData({
                             ...formData,
-                            parent_id: e.target.value,
+                            parent_id: v,
                           })
                         }
-                        className="w-full px-4 py-2.5 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-xl text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))] transition-all"
-                      >
-                        <option value="">
-                          {t("departments.noneRootLevel")}
-                        </option>
-                        {treeData?.data
-                          ?.filter(
-                            (d: Department) => d.id !== editingDepartment?.id,
-                          )
-                          .map((dept: Department) => (
-                            <option key={dept.id} value={dept.id}>
-                              {i18n.language === "ar" && dept.name_ar
-                                ? dept.name_ar
-                                : dept.name}
-                            </option>
-                          ))}
-                      </select>
+                        options={[
+                          { value: "", label: t("departments.noneRootLevel") },
+                          ...(treeData?.data ?? [])
+                            .filter(
+                              (d: Department) => d.id !== editingDepartment?.id,
+                            )
+                            .map((dept: Department) => ({
+                              value: String(dept.id),
+                              label:
+                                i18n.language === "ar" && dept.name_ar
+                                  ? dept.name_ar
+                                  : dept.name,
+                            })),
+                        ]}
+                      />
                     </div>
                   )}
 
@@ -2254,16 +2263,23 @@ export const DepartmentsPage: React.FC = () => {
               {/* end details tab */}
               {/* Modal Footer */}
               <div className="flex justify-end gap-3 px-6 py-4 border-t border-[hsl(var(--border))] bg-[hsl(var(--muted)/0.5)]">
-                <Button variant="ghost" type="button" onClick={closeModal}>
+                <Button
+                  className="text-muted-foreground"
+                  size="xl"
+                  variant="ghost"
+                  type="button"
+                  onClick={closeModal}
+                >
                   {t("common.cancel")}
                 </Button>
                 {(modalTab === "details" || !editingDepartment) && (
                   <Button
+                    size="xl"
                     type="submit"
-                    isLoading={
+                    loading={
                       createMutation.isPending || updateMutation.isPending
                     }
-                    leftIcon={
+                    icon={
                       !(
                         createMutation.isPending || updateMutation.isPending
                       ) ? (

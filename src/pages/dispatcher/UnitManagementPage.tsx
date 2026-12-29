@@ -39,7 +39,8 @@ import {
   type UnitType,
 } from "../../api/dispatcher";
 import { DispatchIcon } from "./DispatchIcon";
-import { Button, Select, TreeSelect, type TreeNode } from "../../components/ui";
+import { TreeSelect, type TreeNode } from "../../components/ui";
+import { Button } from "@/ui/button";
 import { DatePicker } from "../../components/ui/Datepicker";
 import {
   userApi,
@@ -56,6 +57,7 @@ import { cn } from "@/lib/utils";
 import { apiErrorMessage } from "./apiError";
 import { STATUS_LABELS } from "./unitStatus";
 import type { TreeSelectNode } from "../../utils/treeUtils";
+import { Select } from "@/components/form";
 
 export type UnitManagementKind = "units" | "unitTypes" | "fireStations";
 
@@ -271,7 +273,11 @@ export const TableShell: React.FC<{
         </div>
         <div className="flex flex-wrap items-center justify-start lg:justify-end gap-3">
           {canCreate && (
-            <Button leftIcon={<Plus className="w-4 h-4" />} onClick={onAdd}>
+            <Button
+              size="xl"
+              icon={<Plus className="w-4 h-4" />}
+              onClick={onAdd}
+            >
               {addLabel}
             </Button>
           )}
@@ -321,13 +327,12 @@ export const TableShell: React.FC<{
               </button>
             )}
             <Button
+              className="text-muted-foreground"
               variant="ghost"
-              size="sm"
+              size="lg"
               onClick={onRefresh}
-              isLoading={isFetching}
-              leftIcon={
-                !isFetching ? <RefreshCw className="w-4 h-4" /> : undefined
-              }
+              loading={isFetching}
+              icon={!isFetching ? <RefreshCw className="w-4 h-4" /> : undefined}
             >
               {t("common.refresh", "Refresh")}
             </Button>
@@ -649,7 +654,7 @@ const UnitsTable: React.FC = () => {
               <Select
                 label={t("unitManagement.unitType", "Unit Type")}
                 value={fType}
-                onChange={(e) => reset(setFType)(e.target.value)}
+                onChange={(v) => reset(setFType)(v)}
                 placeholder={t("common.all", "All")}
                 options={unitTypes.map((x) => ({ value: x.id, label: x.name }))}
               />
@@ -669,7 +674,7 @@ const UnitsTable: React.FC = () => {
               <Select
                 label={t("unitManagement.driver", "Driver")}
                 value={fDriver}
-                onChange={(e) => reset(setFDriver)(e.target.value)}
+                onChange={(v) => reset(setFDriver)(v)}
                 placeholder={t("common.all", "All")}
                 options={drivers.map((d) => ({
                   value: d.id,
@@ -695,7 +700,7 @@ const UnitsTable: React.FC = () => {
               <Select
                 label={t("unitManagement.status", "Status")}
                 value={fStatus}
-                onChange={(e) => reset(setFStatus)(e.target.value)}
+                onChange={(v) => reset(setFStatus)(v)}
                 placeholder={t("common.all", "All")}
                 options={RESOURCE_STATUSES.map((s) => ({
                   value: s,
@@ -873,8 +878,8 @@ const UnitTypesTable: React.FC = () => {
             <Select
               label={t("unitManagement.status", "Status")}
               value={fStatus}
-              onChange={(e) => {
-                setFStatus(e.target.value);
+              onChange={(v) => {
+                setFStatus(v);
                 setPage(1);
               }}
               placeholder={t("common.all", "All")}
@@ -1064,8 +1069,8 @@ const FireStationsTable: React.FC = () => {
             <Select
               label={t("unitManagement.status", "Status")}
               value={fStatus}
-              onChange={(e) => {
-                setFStatus(e.target.value);
+              onChange={(v) => {
+                setFStatus(v);
                 setPage(1);
               }}
               placeholder={t("common.all", "All")}
