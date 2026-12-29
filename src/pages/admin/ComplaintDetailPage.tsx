@@ -46,6 +46,7 @@ import { getNodePath, type TreeSelectNode } from "../../utils/treeUtils";
 import { cn, getLocalizedName } from "@/lib/utils";
 import { Select } from "@/components/form";
 import { resolveSourceLabel } from "@/utils/sourceLabel";
+import { EmptyState } from "@/components/common/EmptyState";
 
 export const ComplaintDetailPage: React.FC = () => {
   const { t, i18n } = useTranslation();
@@ -644,9 +645,11 @@ export const ComplaintDetailPage: React.FC = () => {
               {activeTab === "activity" && (
                 <div className="space-y-4">
                   {history.length === 0 ? (
-                    <p className="text-center text-[hsl(var(--muted-foreground))] py-8">
-                      {t("common.noActivity", "No activity yet.")}
-                    </p>
+                    <EmptyState
+                      bare
+                      size="sm"
+                      message={t("common.noActivity", "No activity yet.")}
+                    />
                   ) : (
                     <div className="space-y-4">
                       {history.map((item) => (
@@ -748,9 +751,11 @@ export const ComplaintDetailPage: React.FC = () => {
 
                   {/* Comments List */}
                   {comments.length === 0 ? (
-                    <p className="text-center text-[hsl(var(--muted-foreground))] py-8">
-                      {t("common.noComments", "No comments yet.")}
-                    </p>
+                    <EmptyState
+                      bare
+                      size="sm"
+                      message={t("common.noComments", "No comments yet.")}
+                    />
                   ) : (
                     <div className="space-y-4 mt-6">
                       {comments.map((comment) => (
@@ -795,9 +800,11 @@ export const ComplaintDetailPage: React.FC = () => {
               {activeTab === "attachments" && (
                 <div className="space-y-4">
                   {attachments.length === 0 ? (
-                    <p className="text-center text-[hsl(var(--muted-foreground))] py-8">
-                      {t("common.noAttachments", "No attachments yet.")}
-                    </p>
+                    <EmptyState
+                      bare
+                      size="sm"
+                      message={t("common.noAttachments", "No attachments yet.")}
+                    />
                   ) : (
                     <div className="space-y-3">
                       {attachments.map((attachment) => (

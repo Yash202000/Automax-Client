@@ -10,6 +10,7 @@ import type { Location } from "../../types";
 import { LocationMap } from "../../components/maps";
 import { useTranslation } from "react-i18next";
 import { Select } from "@/components/form";
+import { EmptyState } from "@/components/common/EmptyState";
 
 // Location types for filtering
 const LOCATION_TYPES = [
@@ -185,12 +186,14 @@ export default function LocationMapPage() {
             {/* Location list */}
             <div className="flex-1 overflow-y-auto">
               {filteredLocations.length === 0 ? (
-                <div className="p-4 text-center text-gray-500 dark:text-gray-400">
-                  <MapPinIcon className="h-8 w-8 mx-auto mb-2 opacity-50" />
-                  <p className="text-sm">
-                    {t("locations.noLocationsWithCoordinatesFound")}
-                  </p>
-                </div>
+                <EmptyState
+                  bare
+                  size="sm"
+                  icon={
+                    <MapPinIcon className="h-8 w-8 text-slate-400 dark:text-slate-500 opacity-70" />
+                  }
+                  message={t("locations.noLocationsWithCoordinatesFound")}
+                />
               ) : (
                 <div className="divide-y divide-gray-200 dark:divide-gray-700">
                   {filteredLocations.map((location) => (

@@ -282,7 +282,14 @@
     "unsavedChangesTitle": "لديك تغييرات غير محفوظة",
     "unsavedChangesDesc": "احفظ تغييراتك قبل المغادرة، أو تجاهلها.",
     "continue": "متابعة",
-    "areYouSure": "هل أنت متأكد؟"
+    "areYouSure": "هل أنت متأكد؟",
+    "emptyState": {
+      "emptyMessage": "لا يوجد شيء هنا بعد.",
+      "errorMessage": "حدث خطأ أثناء تحميل هذا المحتوى. يرجى المحاولة مرة أخرى.",
+      "retry": "إعادة المحاولة",
+      "create": "إنشاء",
+      "label": "فارغ"
+    }
   },
   "search": {
     "minCharsTitle": "استمر في الكتابة...",
@@ -573,7 +580,8 @@
       "within_km": "ضمن نطاق {{value}} كم",
       "radiusCircle": "دائرة نصف قطرها {{radius}} كم",
       "away": "على بعد {{distance}}",
-      "incidentsAtLocation": "{{count}} بلاغات في هذا الموقع"
+      "incidentsAtLocation": "{{count}} بلاغات في هذا الموقع",
+      "noMatch": "لا توجد بلاغات مطابقة لـ \"{{query}}\""
     },
     "locationRecurrence": {
       "title": "تم اكتشاف التكرار",
@@ -5447,7 +5455,13 @@
       "return": "تمت إعادة المستهدف للمراجعة"
     },
     "removeThresholdOverrideConfirm": "إزالة تجاوز الحد لمؤشر الأداء هذا؟",
-    "removeAssignmentConfirm": "إزالة هذا التعيين؟"
+    "removeAssignmentConfirm": "إزالة هذا التعيين؟",
+    "noCollaboratorAssignments": "لا توجد تعيينات متعاونين بعد.",
+    "noEntriesForMetric": "لا توجد إدخالات لهذا المقياس بعد.",
+    "noEntriesForKpi": "لا توجد إدخالات لمؤشر الأداء هذا بعد.",
+    "noAccessTitle": "ليس لديك حق الوصول إلى مؤشر الأداء هذا",
+    "noAccessMessage": "يمكن للمتعاونين المعيّنين لمؤشر الأداء فقط فتحه. اطلب من مالك المؤشر أو المسؤول تعيينك.",
+    "backToDictionary": "العودة إلى قاموس مؤشرات الأداء"
   },
   "navigation": {
     "streamlineYour": "بسط",
@@ -6543,6 +6557,15 @@
     "emptyTitle": "لا توجد سجلات",
     "showingRange": "عرض {{from}}–{{to}} من {{total}}",
     "rowsPerPage": "عدد الصفوف في الصفحة",
-    "expandRow": "عرض التفاصيل"
+    "expandRow": "عرض التفاصيل",
+    "staleError": "تعذّر تحديث هذه القائمة. يتم عرض آخر النتائج المحمّلة."
+  },
+  "integrations": {
+    "noScripts": "لا توجد نصوص برمجية بعد",
+    "noExecutionsTitle": "لا توجد عمليات تنفيذ بعد",
+    "noExecutionsMessage": "استخدم زر الاختبار لتشغيل هذا النص البرمجي على بلاغ.",
+    "noVariablesTitle": "لا توجد متغيرات بعد",
+    "noVariablesMessage": "أضف أول سر لاستخدامه في النصوص البرمجية للتكامل",
+    "addVariable": "إضافة متغير"
   }
 }

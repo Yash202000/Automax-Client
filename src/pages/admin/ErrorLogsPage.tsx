@@ -37,7 +37,7 @@ export const ErrorLogsPage: React.FC = () => {
   });
   const [showFilters, setShowFilters] = useState(false);
 
-  const { data, isLoading, isFetching, refetch } = useQuery({
+  const { data, isLoading, isFetching, error, refetch } = useQuery({
     queryKey: ["error-logs", filter],
     queryFn: () => errorLogApi.List(filter),
   });
@@ -350,6 +350,8 @@ export const ErrorLogsPage: React.FC = () => {
         data={data?.data}
         columns={columns}
         isLoading={isLoading}
+        isError={!!error}
+        onRetry={() => refetch()}
         isFetching={isFetching}
         onRowClick={(e) => navigate(`/admin/error-logs/${e.id}`)}
         caption={t("errorLogs.title", "Error Log")}

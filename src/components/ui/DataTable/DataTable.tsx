@@ -7,8 +7,11 @@ import {
   ChevronDown,
   ChevronsUpDown,
   Inbox,
+  AlertTriangle,
+  RefreshCw,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { EmptyState } from "@/components/common/EmptyState";
 import { AppPagination } from "../AppPagination";
 import {
   ColumnVisibilityMenu,
@@ -59,6 +62,20 @@ export interface DataTableProps<T, F = unknown> {
   /** Number of skeleton rows. Defaults to the page size, capped at 10. */
   skeletonRows?: number;
   emptyState?: DataTableEmptyState;
+  /**
+   * Set when the fetch failed: the table shows the error placeholder with a
+   * retry instead of "no records found", which would otherwise read as an
+   * empty table and hide the failure.
+   */
+  isError?: boolean;
+  /** Retry handler for the error placeholder, e.g. React Query's `refetch`. */
+  onRetry?: () => void;
+  /**
+   * What actually went wrong, when the caller has it — an API message is more
+   * use than "something went wrong". Omit it and the placeholder falls back
+   * to the shared generic wording.
+   */
+  errorMessage?: string;
 
   // --- Sorting -------------------------------------------------------------
   /** Controlled sort state. Omit to let the table manage it. */
@@ -158,6 +175,9 @@ export function DataTable<T, F = unknown>({
   isFetching = false,
   skeletonRows,
   emptyState,
+  isError = false,
+  onRetry,
+  errorMessage,
   sorting: sortingProp,
   defaultSorting = null,
   onSortingChange,
@@ -575,6 +595,37 @@ export function DataTable<T, F = unknown>({
         </div>
       )}
 
+      {/* A fetch can fail while rows from the last successful load are still
+          on screen. Those rows stay — losing them on a transient failure is
+          worse than keeping them — but they are stale, so the failure is
+          announced here instead of only in the empty placeholder, which an
+          occupied table never reaches. */}
+      {isError && !isEmpty && (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center gap-3 border-b border-[hsl(var(--border))] bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:bg-amber-500/10 dark:text-amber-200"
+        >
+          <AlertTriangle className="h-4 w-4 shrink-0" />
+          <span className="flex-1">
+            {errorMessage ??
+              t(
+                "dataTable.staleError",
+                "Could not refresh this list. Showing the last loaded results.",
+              )}
+          </span>
+          {onRetry && (
+            <button
+              type="button"
+              onClick={onRetry}
+              className="inline-flex items-center gap-1.5 rounded-md border border-amber-300 px-2.5 py-1 font-medium hover:bg-amber-100 dark:border-amber-500/40 dark:hover:bg-amber-500/20"
+            >
+              <RefreshCw className="h-3.5 w-3.5" />
+              {t("common.emptyState.retry", "Retry")}
+            </button>
+          )}
+        </div>
+      )}
+
       <div className="overflow-x-auto">
         <table className="min-w-full" aria-busy={isLoading || isFetching}>
           {caption && <caption className="sr-only">{caption}</caption>}
@@ -684,26 +735,42 @@ export function DataTable<T, F = unknown>({
                   {expansionEnabled && <td className="w-10 px-4 py-4" />}
                 </tr>
               ))
+            ) : isError && isEmpty ? (
+              /* Tested before plain emptiness: a failed fetch that left no
+                 rows must read as a failure with a retry, not as "no records
+                 found", which would pass the error off as an empty table.
+                 A failure that kept its rows is announced by the banner
+                 above instead. */
+              <tr>
+                <td colSpan={colSpan}>
+                  <EmptyState
+                    bare
+                    variant="error"
+                    message={errorMessage}
+                    onAction={onRetry}
+                  />
+                </td>
+              </tr>
             ) : isEmpty ? (
               <tr>
-                <td colSpan={colSpan} className="p-12">
-                  <div className="flex flex-col items-center text-center gap-2">
-                    <div className="p-3 rounded-full bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))]">
-                      {emptyState?.icon ?? <Inbox className="w-6 h-6" />}
-                    </div>
-                    <p className="text-[hsl(var(--foreground))] font-medium">
-                      {emptyState?.title ??
-                        t("dataTable.emptyTitle", "No records found")}
-                    </p>
-                    {emptyState?.description && (
-                      <p className="text-sm text-[hsl(var(--muted-foreground))] max-w-md">
-                        {emptyState.description}
-                      </p>
-                    )}
-                    {emptyState?.action && (
-                      <div className="mt-2">{emptyState.action}</div>
-                    )}
-                  </div>
+                <td colSpan={colSpan}>
+                  {/* The shared placeholder, so a table reads the same as
+                      every other list and widget. `bare` because the table
+                      already provides the card around it. */}
+                  <EmptyState
+                    bare
+                    icon={
+                      <div className="p-3 rounded-full bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))]">
+                        {emptyState?.icon ?? <Inbox className="w-6 h-6" />}
+                      </div>
+                    }
+                    title={
+                      emptyState?.title ??
+                      t("dataTable.emptyTitle", "No records found")
+                    }
+                    message={emptyState?.description}
+                    action={emptyState?.action}
+                  />
                 </td>
               </tr>
             ) : (

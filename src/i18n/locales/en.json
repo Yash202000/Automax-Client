@@ -282,7 +282,14 @@
     "unsavedChangesTitle": "You have unsaved changes",
     "unsavedChangesDesc": "Save your changes before leaving, or discard them.",
     "continue": "Continue",
-    "areYouSure": "Are you sure?"
+    "areYouSure": "Are you sure?",
+    "emptyState": {
+      "emptyMessage": "There is nothing here yet.",
+      "errorMessage": "Something went wrong while loading this. Please try again.",
+      "retry": "Retry",
+      "create": "Create",
+      "label": "Empty"
+    }
   },
   "search": {
     "minCharsTitle": "Keep Typing…",
@@ -573,7 +580,8 @@
       "withinRadius": "within {{radius}}km radius",
       "radiusCircle": "{{radius}}km Circle",
       "away": "{{distance}} away",
-      "incidentsAtLocation": "{{count}} incidents at this location"
+      "incidentsAtLocation": "{{count}} incidents at this location",
+      "noMatch": "No incidents match \"{{query}}\""
     },
     "locationRecurrence": {
       "title": "Recurrence detected",
@@ -5444,7 +5452,13 @@
       "return": "Target returned for revision"
     },
     "removeThresholdOverrideConfirm": "Remove this KPI's threshold override?",
-    "removeAssignmentConfirm": "Remove this assignment?"
+    "removeAssignmentConfirm": "Remove this assignment?",
+    "noCollaboratorAssignments": "No collaborator assignments yet.",
+    "noEntriesForMetric": "No entries yet for this metric.",
+    "noEntriesForKpi": "No entries yet for this KPI.",
+    "noAccessTitle": "You don't have access to this KPI",
+    "noAccessMessage": "Only the KPI's assigned collaborators can open it. Ask the KPI Owner or an administrator to assign you.",
+    "backToDictionary": "Back to KPI Dictionary"
   },
   "categories": {
     "subtitle": "Manage goal category hierarchy",
@@ -6514,6 +6528,15 @@
     "emptyTitle": "No records found",
     "showingRange": "Showing {{from}}–{{to}} of {{total}}",
     "rowsPerPage": "Rows per page",
-    "expandRow": "Show details"
+    "expandRow": "Show details",
+    "staleError": "Could not refresh this list. Showing the last loaded results."
+  },
+  "integrations": {
+    "noScripts": "No scripts yet",
+    "noExecutionsTitle": "No executions yet",
+    "noExecutionsMessage": "Use the Test button to run this script against an incident.",
+    "noVariablesTitle": "No variables yet",
+    "noVariablesMessage": "Add your first secret to use in integration scripts",
+    "addVariable": "Add Variable"
   }
 }

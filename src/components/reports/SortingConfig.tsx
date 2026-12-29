@@ -4,6 +4,7 @@ import { Plus, Trash2, ArrowUp, ArrowDown } from "lucide-react";
 import type { ReportSort, ReportFieldDefinition } from "../../types";
 import { getLocalizedField } from "@/lib/utils";
 import { Select } from "@/components/form";
+import { EmptyState } from "@/components/common/EmptyState";
 
 interface SortingConfigProps {
   fields: ReportFieldDefinition[];
@@ -61,9 +62,13 @@ export const SortingConfig: React.FC<SortingConfigProps> = ({
 
   if (sortableFields.length === 0) {
     return (
-      <div className="text-sm text-[hsl(var(--muted-foreground))] text-center py-4">
-        {t("reports.sortingConfig.noSortableFields")}
-      </div>
+      <EmptyState
+        bare
+        size="sm"
+        icon={null}
+        className="py-4"
+        message={t("reports.sortingConfig.noSortableFields")}
+      />
     );
   }
 
@@ -71,9 +76,13 @@ export const SortingConfig: React.FC<SortingConfigProps> = ({
     <div className="space-y-3">
       {/* Sorting list */}
       {sorting.length === 0 ? (
-        <div className="text-sm text-[hsl(var(--muted-foreground))] text-center py-4 border border-dashed border-[hsl(var(--border))] rounded-lg">
-          {t("reports.sortingConfig.noSortingConfigured")}
-        </div>
+        <EmptyState
+          bare
+          size="sm"
+          icon={null}
+          className="py-4 border border-dashed border-[hsl(var(--border))] rounded-lg"
+          message={t("reports.sortingConfig.noSortingConfigured")}
+        />
       ) : (
         <div className="flex flex-wrap gap-2">
           {sorting.map((sort, index) => {
