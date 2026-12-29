@@ -13,6 +13,7 @@ import { MultiTreeSelect } from "../../components/ui/MultiTreeSelect";
 import type { TreeNode } from "../../components/ui/HierarchicalTreeSelect";
 import i18n from "@/i18n";
 import { Select } from "@/components/form";
+import { EmptyState } from "@/components/common/EmptyState";
 
 interface FilterBuilderProps {
   fields: ReportFieldDefinition[];
@@ -391,9 +392,13 @@ export const FilterBuilder: React.FC<FilterBuilderProps> = ({
 
   if (filterableFields.length === 0) {
     return (
-      <div className="text-sm text-[hsl(var(--muted-foreground))] text-center py-4">
-        {t("reports.filterBuilder.noFilterableFields")}
-      </div>
+      <EmptyState
+        bare
+        size="sm"
+        icon={null}
+        className="py-4"
+        message={t("reports.filterBuilder.noFilterableFields")}
+      />
     );
   }
 
@@ -424,13 +429,19 @@ export const FilterBuilder: React.FC<FilterBuilderProps> = ({
       )}
       {/* Filters list */}
       {filters.length === 0 ? (
-        <div className="text-sm text-[hsl(var(--muted-foreground))] text-center py-4 border border-dashed border-[hsl(var(--border))] rounded-lg">
-          {enableAddFilter
-            ? t("reports.filterBuilder.noFiltersAdded") +
-              " " +
-              t("reports.filterBuilder.clickAddFilter")
-            : t("reports.filterBuilder.noFiltersAdded")}
-        </div>
+        <EmptyState
+          bare
+          size="sm"
+          icon={null}
+          className="py-4 border border-dashed border-[hsl(var(--border))] rounded-lg"
+          message={
+            enableAddFilter
+              ? t("reports.filterBuilder.noFiltersAdded") +
+                " " +
+                t("reports.filterBuilder.clickAddFilter")
+              : t("reports.filterBuilder.noFiltersAdded")
+          }
+        />
       ) : (
         <div className="flex flex-col gap-2">
           {filters.map((filter, index) => {

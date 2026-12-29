@@ -680,6 +680,8 @@ export const ActionLogsPage: React.FC = () => {
         data={data?.data}
         columns={columns}
         isLoading={isLoading}
+        isError={!!error}
+        onRetry={() => refetch()}
         isFetching={isFetching}
         caption={t("reports.dataSources.actionLogs")}
         sorting={sorting}
