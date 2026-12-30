@@ -191,6 +191,7 @@ export function useAttachmentPolicy(audience: AttachmentAudience) {
 
   return {
     ...policy,
+    isLoadingRules,
     accept,
     hint,
     allowedHint,

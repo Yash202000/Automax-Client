@@ -225,6 +225,7 @@ export const PERMISSIONS = {
   CALL_LOGS_VIEW: "call-logs:view",
   VIEW_ALL_CALL_LOGS: "call-logs:view_all",
   CALL_RECORDING_HISTORY: "call-recordings:history",
+  EMAIL_INTAKE_HANDLE: "email-intake:handle",
 } as const;
 
 export type PermissionCode = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];
