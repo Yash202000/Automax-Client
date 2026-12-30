@@ -374,16 +374,13 @@ export const ComplaintsPage: React.FC<ComplaintsPageProps> = ({ listType }) => {
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div>
           <div className="flex items-center gap-3 mb-1">
-            <div className="p-2 rounded-lg bg-amber-500/10">
-              <MessageSquareWarning className="w-5 h-5 text-amber-500" />
-            </div>
             <h1 className="text-2xl font-bold text-[hsl(var(--foreground))]">
               {statusFilter
                 ? `${statusFilter} ${t("complaints.title")}`
                 : pageTitle}
             </h1>
           </div>
-          <p className="text-[hsl(var(--muted-foreground))] mt-1 ml-12">
+          <p className="text-[hsl(var(--muted-foreground))] mt-1 ">
             {statusFilter
               ? `${t("complaints.showingStatus")}: ${statusFilter}`
               : pageDescription}

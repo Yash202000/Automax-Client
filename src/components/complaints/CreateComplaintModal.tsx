@@ -604,7 +604,7 @@ export const CreateComplaintModal: React.FC<CreateComplaintModalProps> = ({
       newErrors.source_incident_id = t("complaints.fieldRequired", {
         field: t("complaints.sourceIncident", "Source Incident"),
       });
-    } else if (sourceIncident && !sourceIncident.reporter_phone) {
+    } else if (sourceIncident && !sourceIncident.reporter?.phone) {
       newErrors.source_incident_id = t(
         "complaints.sourceIncidentPhoneRequired",
         "Reporter phone is required for the selected incident.",
@@ -718,7 +718,7 @@ export const CreateComplaintModal: React.FC<CreateComplaintModalProps> = ({
       source_incident_id: sourceIncident?.id,
       lookup_value_ids: lookupIds.length > 0 ? lookupIds : undefined,
       reporter_id: user?.id,
-      reporter_phone: sourceIncident?.reporter_phone || "",
+      reporter_phone: sourceIncident?.reporter?.phone || "",
     };
 
     createMutation.mutate({ data, files: attachments });
