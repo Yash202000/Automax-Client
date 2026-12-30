@@ -1,3 +1,4 @@
+import type { TFunction } from "i18next";
 import { useCallback, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -1158,7 +1159,7 @@ const targetPeriodKey = (periodCode?: string) => {
 };
 
 const targetSavedMessage = (
-  t: (key: string, opts?: Record<string, unknown>) => string,
+  t: TFunction,
   data: KpiAnnualTargetRequest,
   isUpdate: boolean,
 ) => {

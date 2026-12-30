@@ -1,3 +1,4 @@
+import type { TFunction } from "i18next";
 import {
   incidentDraftApi,
   type IncidentDraftAttachment,
@@ -50,10 +51,7 @@ export function draftValidation(
 }
 
 /** "Please complete N required fields: …" message. */
-export function missingFieldsMessage(
-  t: (_key: string, _options?: Record<string, unknown>) => string,
-  missing: string[],
-): string {
+export function missingFieldsMessage(t: TFunction, missing: string[]): string {
   return t("drafts.completeRequired", {
     count: missing.length,
     fields: missing.join(", "),
