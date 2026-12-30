@@ -28,6 +28,9 @@ import { Select } from "@/components/form";
 import { EmailChipInput } from "@/components/ui/EmailChipInput";
 import { ConfirmationModal } from "../../components/common/ConfirmationModal";
 import DOMPurify from "dompurify";
+import { EmptyState } from "@/components/common/EmptyState";
+import { useDebounce } from "@/hooks/useDebounce";
+import { SEARCH_DEBOUNCE_MS, searchTermFor } from "@/constants/search";
 
 type Folder = "inbox" | "sent" | "drafts" | "trash";
 
@@ -64,14 +67,17 @@ export const EmailPage: React.FC = () => {
   });
 
   // Fetch Emails
+  const debouncedSearchTerm = useDebounce(searchTerm, SEARCH_DEBOUNCE_MS);
+  const searchFilter = searchTermFor(debouncedSearchTerm);
+
   const { data: emailData, isLoading } = useQuery({
     // Language in the key so the list refetches in the new language
-    queryKey: ["emails", currentFolder, page, searchTerm, i18n.language],
+    queryKey: ["emails", currentFolder, page, searchFilter, i18n.language],
     queryFn: () => {
       const filter: EmailFilter = {
         page,
         limit: 50,
-        search: searchTerm,
+        search: searchFilter,
         channel: "email",
         // For drafts, the same /notifications endpoint is used with category='draft'
         category: currentFolder === "drafts" ? "draft" : currentFolder,
@@ -616,9 +622,7 @@ export const EmailPage: React.FC = () => {
               <Loader2 className="w-6 h-6 animate-spin text-primary" />
             </div>
           ) : emails.length === 0 ? (
-            <div className="p-8 text-center text-slate-500">
-              <p>{t("email.noEmailsFound")}</p>
-            </div>
+            <EmptyState bare size="sm" message={t("email.noEmailsFound")} />
           ) : (
             <div className="divide-y divide-slate-100 ">
               {emails.map((email: Email) => (

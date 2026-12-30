@@ -29,6 +29,7 @@ import type {
 } from "../../types/goal";
 import { useAuthStore } from "../../stores/authStore";
 import { useGoalWebSocket } from "../../lib/services/goalWebSocket";
+import { EmptyState } from "@/components/common/EmptyState";
 
 // ── Helpers ────────────────────────────────────────────
 
@@ -351,11 +352,11 @@ const ItemsTable: React.FC<{ items: MetricImportItem[] }> = ({ items }) => {
             ))}
             {items.length === 0 && (
               <tr>
-                <td
-                  colSpan={7}
-                  className="px-4 py-12 text-center text-sm text-slate-500 dark:text-slate-400"
-                >
-                  {t("goals.metricImport.detail.noItems")}
+                <td colSpan={7} className="p-0">
+                  <EmptyState
+                    bare
+                    message={t("goals.metricImport.detail.noItems")}
+                  />
                 </td>
               </tr>
             )}
@@ -380,9 +381,11 @@ const TransitionTimeline: React.FC<{
         </h2>
       </div>
       {history.length === 0 ? (
-        <div className="px-5 py-12 text-center text-sm text-slate-500 dark:text-slate-400">
-          {t("goals.metricImport.detail.noTransitions")}
-        </div>
+        <EmptyState
+          bare
+          size="sm"
+          message={t("goals.metricImport.detail.noTransitions")}
+        />
       ) : (
         <div className="divide-y divide-slate-100 dark:divide-slate-700/40">
           {history.map((entry) => (
@@ -523,12 +526,12 @@ export const MetricImportBatchDetailPage: React.FC = () => {
           <ArrowLeft className="w-4 h-4 rtl:-rotate-180" />
           {t("goals.metricImport.detail.backToBatches")}
         </Link>
-        <div className="rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 p-12 text-center">
-          <XCircle className="w-12 h-12 mx-auto mb-4 text-slate-300 dark:text-slate-600" />
-          <p className="text-sm text-slate-500 dark:text-slate-400">
-            {t("goals.metricImport.detail.notFound")}
-          </p>
-        </div>
+        <EmptyState
+          icon={
+            <XCircle className="w-12 h-12 text-slate-300 dark:text-slate-600" />
+          }
+          message={t("goals.metricImport.detail.notFound")}
+        />
       </div>
     );
   }

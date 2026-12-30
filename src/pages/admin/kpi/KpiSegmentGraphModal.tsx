@@ -5,6 +5,7 @@ import {
   BarChart,
   CartesianGrid,
   LabelList,
+  ReferenceLine,
   ResponsiveContainer,
   XAxis,
   YAxis,
@@ -23,6 +24,9 @@ import { KpiSegmentPartialBadge } from "./KpiSegmentPartialBadge";
 // a legend with values and the Metric Actual.
 // Colours: the dataviz reference categorical palette, fixed CVD-validated
 // order (light / dark steps); past 8 segments the colours repeat.
+// SEG-LIMIT: a split saved above the Metric Actual (limit unticked, or the
+// Actual dropped later) gets a dashed "Metric Actual" line, a hatched "Over
+// the Metric Actual" legend item and the total of the segments.
 const PALETTE_SIZE = 8;
 const UNALLOCATED_KEY = "__unallocated";
 
@@ -35,6 +39,8 @@ const VIZ_STYLE = `
   --seg-1: #257de0; --seg-2: #f47230; --seg-3: #00b894; --seg-4: #f2a600;
   --seg-5: #ee7fac; --seg-6: #008a17; --seg-7: #6a4ce2; --seg-8: #ec4647;
   --seg-unallocated: #e2e2e2;
+  --seg-limit: #dc2626;
+  --seg-over: #b45309;
 }
 .dark .seg-pop {
   --seg-surface: #1e293b;
@@ -44,6 +50,8 @@ const VIZ_STYLE = `
   --seg-1: #338ced; --seg-2: #e76624; --seg-3: #00a888; --seg-4: #d28e05;
   --seg-5: #e24d8b; --seg-6: #0aac23; --seg-7: #9887ef; --seg-8: #eb6263;
   --seg-unallocated: #475569;
+  --seg-limit: #f87171;
+  --seg-over: #fbbf24;
 }
 `;
 
@@ -95,6 +103,12 @@ export const KpiSegmentGraphModal: React.FC<Props> = ({ group, onClose }) => {
   }, [group, t]);
 
   const p = group?.decimal_precision ?? 0;
+  // SEG-LIMIT: how far the segments go above the Metric Actual.
+  const metricActual = group?.actual.actual ?? null;
+  const over =
+    metricActual !== null && group?.remaining != null && group.remaining < 0
+      ? -group.remaining
+      : 0;
   const minLabelled = maxValue * 0.06;
   const metric = group?.metric_name || group?.metric_code;
 
@@ -122,14 +136,22 @@ export const KpiSegmentGraphModal: React.FC<Props> = ({ group, onClose }) => {
             </p>
           ) : (
             <div className="flex flex-col sm:flex-row sm:items-center gap-6">
-              <div className="w-44 shrink-0" dir="ltr">
+              <div
+                className={`${over > 0 ? "w-72" : "w-44"} shrink-0`}
+                dir="ltr"
+              >
                 <ResponsiveContainer width="100%" height={260}>
                   <BarChart
                     data={[row]}
                     margin={{ top: 8, right: 8, left: 0, bottom: 8 }}
                   >
                     <CartesianGrid vertical={false} stroke="var(--seg-grid)" />
-                    <XAxis dataKey="col" hide />
+                    <XAxis
+                      dataKey="col"
+                      hide
+                      // SEG-LIMIT: room for the "Metric Actual" label
+                      padding={over > 0 ? { left: 0, right: 96 } : undefined}
+                    />
                     <YAxis
                       tick={{ fill: "var(--seg-text-2)", fontSize: 11 }}
                       axisLine={{ stroke: "var(--seg-grid)" }}
@@ -166,11 +188,60 @@ export const KpiSegmentGraphModal: React.FC<Props> = ({ group, onClose }) => {
                         />
                       </Bar>
                     ))}
+                    {over > 0 && metricActual !== null && (
+                      <ReferenceLine
+                        y={metricActual}
+                        stroke="var(--seg-limit)"
+                        strokeDasharray="5 4"
+                        strokeWidth={1.5}
+                        ifOverflow="extendDomain"
+                        label={{
+                          value: `${t("kpi.segmentation.metricActual")} ${fmt(metricActual, p)}`,
+                          position: "insideTopRight",
+                          fill: "var(--seg-limit)",
+                          fontSize: 10,
+                          fontWeight: 600,
+                        }}
+                      />
+                    )}
                   </BarChart>
                 </ResponsiveContainer>
               </div>
 
               <div className="space-y-2 min-w-0">
+                {/* SEG-LIMIT: over the Metric Actual, at the top */}
+                {over > 0 && (
+                  <div className="flex items-center gap-2 text-sm font-semibold text-[color:var(--seg-over)]">
+                    <svg
+                      width="14"
+                      height="14"
+                      className="shrink-0"
+                      aria-hidden="true"
+                    >
+                      <defs>
+                        <pattern
+                          id="seg-over-hatch"
+                          width="4"
+                          height="4"
+                          patternUnits="userSpaceOnUse"
+                          patternTransform="rotate(45)"
+                        >
+                          <rect width="2" height="4" fill="var(--seg-limit)" />
+                        </pattern>
+                      </defs>
+                      <rect
+                        width="14"
+                        height="14"
+                        rx="3"
+                        fill="url(#seg-over-hatch)"
+                        stroke="var(--seg-limit)"
+                      />
+                    </svg>
+                    <span className="truncate">
+                      {t("kpi.segmentation.overMetricActual")} - {fmt(over, p)}
+                    </span>
+                  </div>
+                )}
                 {/* Legend top to bottom, like the column */}
                 {[...parts].reverse().map((part) => (
                   <div
@@ -200,6 +271,15 @@ export const KpiSegmentGraphModal: React.FC<Props> = ({ group, onClose }) => {
                       ? ` ${group.unit}`
                       : ""}
                   </span>
+                  {over > 0 && (
+                    <>
+                      {" · "}
+                      {t("kpi.segmentation.totalOfSegments")}:{" "}
+                      <span className="font-semibold text-[color:var(--seg-over)]">
+                        {fmt(group.allocated, p)}
+                      </span>
+                    </>
+                  )}
                 </p>
               </div>
             </div>

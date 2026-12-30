@@ -545,6 +545,8 @@ export const CallRecordingHistoryPage: React.FC = () => {
           data={entries}
           columns={columns}
           isLoading={isLoading}
+          isError={!!error}
+          onRetry={() => refetch()}
           isFetching={isFetching}
           caption={t("callCentre.recordingHistory.title")}
           toolbar={

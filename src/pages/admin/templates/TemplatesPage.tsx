@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import {
   Plus,
@@ -28,6 +28,8 @@ import {
 } from "@/constants/template";
 import type { NotificationTemplate } from "@/types";
 import { toast } from "sonner";
+import { useDebounce } from "@/hooks/useDebounce";
+import { SEARCH_DEBOUNCE_MS, searchTermFor } from "@/constants/search";
 import { Input, Select } from "@/components/form";
 
 const getErrorMessage = (error: unknown, fallback: string) => {
@@ -53,6 +55,21 @@ export default function TemplatesPage() {
 
   const [searchParams, setSearchParams] = useSearchParams();
   const [showFilters, setShowFilters] = useState<boolean>(false);
+
+  // The search box keeps its own state so typing stays responsive; the URL
+  // (and so the request) is only updated once typing settles.
+  const [searchInput, setSearchInput] = useState<string>(
+    () => searchParams.get("search") ?? "",
+  );
+  const debouncedSearchInput = useDebounce(searchInput, SEARCH_DEBOUNCE_MS);
+  // The `?search=` this page last saw. Anything different arrived by
+  // navigation (a link, back/forward) rather than from typing here, and has
+  // to be adopted; without it the push effect below cannot tell the two apart
+  // and writes the stale local term back over the one navigated to. Held as
+  // state, not a ref, because it is compared and updated during render.
+  const [seenUrlSearch, setSeenUrlSearch] = useState<string>(
+    () => searchParams.get("search") ?? "",
+  );
 
   const channelOptions = CHANNEL_OPTIONS.map((option) => ({
     ...option,
@@ -100,7 +117,7 @@ export default function TemplatesPage() {
     };
   }, [searchParams]);
 
-  const { data, isLoading, refetch, isFetching } = useQuery({
+  const { data, isLoading, refetch, isFetching, error } = useQuery({
     queryKey: ["notification-templates", filters],
 
     queryFn: () => notificationTemplateApi.list(filters),
@@ -340,6 +357,38 @@ export default function TemplatesPage() {
     setSearchParams(params);
   };
 
+  // Adopt a `?search=` this page did not write — it arrived by navigation (a
+  // link, back/forward) while the page stayed mounted. Adjusted during render
+  // rather than in an effect, which is React's pattern for state that has to
+  // follow an external value: the re-render happens before anything paints,
+  // and the push effect below then sees the two already in agreement instead
+  // of writing the stale local term back over the navigated-to one.
+  const urlSearch = searchParams.get("search") ?? "";
+  if (urlSearch !== seenUrlSearch) {
+    setSeenUrlSearch(urlSearch);
+    if (urlSearch !== searchInput) setSearchInput(urlSearch);
+  }
+
+  // Push the settled search term into the URL. `replace` keeps a typed word
+  // from filling the history stack with one entry per key press.
+  useEffect(() => {
+    const term = searchTermFor(debouncedSearchInput);
+    const current = searchParams.get("search") ?? "";
+    if (term === current) return;
+
+    const params = new URLSearchParams(searchParams);
+    if (term) {
+      params.set("search", term);
+    } else {
+      params.delete("search");
+    }
+    params.set("page", "1");
+    // `seenUrlSearch` is not updated here: the render-time sync above records
+    // whatever lands in the URL, including this write, so doing it twice
+    // would only add a render.
+    setSearchParams(params, { replace: true });
+  }, [debouncedSearchInput, searchParams, setSearchParams]);
+
   const hasActiveFilters = useMemo(() => {
     return (
       !!filters.search ||
@@ -394,8 +443,8 @@ export default function TemplatesPage() {
             <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-[hsl(var(--muted-foreground))] w-4 h-4" />
             <Input
               placeholder={t("notificationTemplates.searchPlaceholder")}
-              value={filters.search || ""}
-              onChange={(e) => handleFilterChange("search", e.target.value)}
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
               className="pl-10"
             />
           </div>
@@ -526,6 +575,8 @@ export default function TemplatesPage() {
         data={templates}
         columns={columns}
         isLoading={isLoading}
+        isError={!!error}
+        onRetry={() => refetch()}
         isFetching={isFetching}
         caption={t("notificationTemplates.title")}
         pagination={{

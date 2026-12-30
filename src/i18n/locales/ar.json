@@ -282,7 +282,14 @@
     "unsavedChangesTitle": "لديك تغييرات غير محفوظة",
     "unsavedChangesDesc": "احفظ تغييراتك قبل المغادرة، أو تجاهلها.",
     "continue": "متابعة",
-    "areYouSure": "هل أنت متأكد؟"
+    "areYouSure": "هل أنت متأكد؟",
+    "emptyState": {
+      "emptyMessage": "لا يوجد شيء هنا بعد.",
+      "errorMessage": "حدث خطأ أثناء تحميل هذا المحتوى. يرجى المحاولة مرة أخرى.",
+      "retry": "إعادة المحاولة",
+      "create": "إنشاء",
+      "label": "فارغ"
+    }
   },
   "search": {
     "minCharsTitle": "استمر في الكتابة...",
@@ -573,7 +580,8 @@
       "within_km": "ضمن نطاق {{value}} كم",
       "radiusCircle": "دائرة نصف قطرها {{radius}} كم",
       "away": "على بعد {{distance}}",
-      "incidentsAtLocation": "{{count}} بلاغات في هذا الموقع"
+      "incidentsAtLocation": "{{count}} بلاغات في هذا الموقع",
+      "noMatch": "لا توجد بلاغات مطابقة لـ \"{{query}}\""
     },
     "locationRecurrence": {
       "title": "تم اكتشاف التكرار",
@@ -4282,7 +4290,7 @@
         "searchLabel": "البحث عن المستخدمين",
         "searchPlaceholder": "البحث بالاسم أو البريد الإلكتروني...",
         "roleLabel": "الدور",
-        "typeAtLeast": "اكتب حرفين على الأقل...",
+        "typeAtLeast": "اكتب {{count}} أحرف على الأقل...",
         "noUsersFound": "لم يتم العثور على مستخدمين",
         "headingWithCount": "المتعاونون ({{count}})",
         "unknownUser": "مستخدم غير معروف",
@@ -5079,11 +5087,17 @@
       "statusRemaining": "متبقٍ {{value}}",
       "statusRemainingMustEqual": "متبقٍ {{value}} – يجب أن يساوي المجموع القيمة الفعلية للمقياس للحفظ",
       "statusFull": "تم التوزيع بالكامل",
-      "statusOver": "أكثر من القيمة الفعلية للمقياس بمقدار {{value}} – خفّض التقسيمات للحفظ",
-      "footnote": "لا يُستخدم المستهدف والإنجاز هنا. لا يمكن أن يتجاوز مجموع التقسيمات القيمة الفعلية للمقياس.",
+      "statusOver": "أكثر من القيمة الفعلية للمقياس بمقدار {{value}} – لا يمكن الحفظ",
+      "totalOfSegments": "مجموع التقسيمات",
+      "overMetricActual": "أكثر من القيمة الفعلية للمقياس",
+      "footnoteLimitOff": "لا يُستخدم المستهدف والإنجاز هنا. عند إلغاء تحديد «حصر المجموع في القيمة الفعلية للمقياس» يمكن أن يتجاوز مجموع التقسيمات القيمة الفعلية للمقياس.",
+      "limitTotal": "حصر المجموع في القيمة الفعلية للمقياس",
+      "statusOverAllowed": "أكثر من القيمة الفعلية للمقياس بمقدار {{value}} – مسموح (الحد غير مفعّل)",
+      "overAmount": "أكثر من القيمة الفعلية للمقياس بمقدار {{value}}",
+      "footnote": "لا يُستخدم المستهدف والإنجاز هنا. عند تحديد «حصر المجموع في القيمة الفعلية للمقياس» لا يمكن أن يتجاوز مجموع التقسيمات القيمة الفعلية للمقياس.",
       "allocatedRow": "الموزَّع / غير الموزَّع",
       "allocatedSummary": "تم توزيع {{pct}}%، وغير موزَّع {{value}}",
-      "overWarning": "مجموع التقسيمات {{allocated}}، وهو أكثر من القيمة الفعلية الحالية {{actual}}. قلّل التقسيمات أو احذفها.",
+      "overWarning": "مجموع التقسيمات {{allocated}}، أي أكثر من القيمة الفعلية الحالية للمقياس ({{actual}}) بمقدار {{over}}.",
       "reason": {
         "unsupported_frequency": "لا يمكن تقسيم مقياس بتكرار رصد مخصص",
         "incomplete_quarter": "غير متاح: {{approved}} من {{required}} فترات معتمدة",
@@ -5441,7 +5455,13 @@
       "return": "تمت إعادة المستهدف للمراجعة"
     },
     "removeThresholdOverrideConfirm": "إزالة تجاوز الحد لمؤشر الأداء هذا؟",
-    "removeAssignmentConfirm": "إزالة هذا التعيين؟"
+    "removeAssignmentConfirm": "إزالة هذا التعيين؟",
+    "noCollaboratorAssignments": "لا توجد تعيينات متعاونين بعد.",
+    "noEntriesForMetric": "لا توجد إدخالات لهذا المقياس بعد.",
+    "noEntriesForKpi": "لا توجد إدخالات لمؤشر الأداء هذا بعد.",
+    "noAccessTitle": "ليس لديك حق الوصول إلى مؤشر الأداء هذا",
+    "noAccessMessage": "يمكن للمتعاونين المعيّنين لمؤشر الأداء فقط فتحه. اطلب من مالك المؤشر أو المسؤول تعيينك.",
+    "backToDictionary": "العودة إلى قاموس مؤشرات الأداء"
   },
   "navigation": {
     "streamlineYour": "بسط",
@@ -6537,6 +6557,15 @@
     "emptyTitle": "لا توجد سجلات",
     "showingRange": "عرض {{from}}–{{to}} من {{total}}",
     "rowsPerPage": "عدد الصفوف في الصفحة",
-    "expandRow": "عرض التفاصيل"
+    "expandRow": "عرض التفاصيل",
+    "staleError": "تعذّر تحديث هذه القائمة. يتم عرض آخر النتائج المحمّلة."
+  },
+  "integrations": {
+    "noScripts": "لا توجد نصوص برمجية بعد",
+    "noExecutionsTitle": "لا توجد عمليات تنفيذ بعد",
+    "noExecutionsMessage": "استخدم زر الاختبار لتشغيل هذا النص البرمجي على بلاغ.",
+    "noVariablesTitle": "لا توجد متغيرات بعد",
+    "noVariablesMessage": "أضف أول سر لاستخدامه في النصوص البرمجية للتكامل",
+    "addVariable": "إضافة متغير"
   }
 }

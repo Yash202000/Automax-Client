@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   X,
   BarChart3,
@@ -41,6 +42,7 @@ import {
   periodWithYear,
 } from "../../types/kpi";
 import { Input } from "@/components/form";
+import { EmptyState } from "@/components/common/EmptyState";
 
 interface ViewEntriesModalProps {
   kpiType: string;
@@ -225,6 +227,7 @@ export const ViewEntriesModal: React.FC<ViewEntriesModalProps> = ({
   isOpen,
   onClose,
 }) => {
+  const { t } = useTranslation();
   const { data: entries, isLoading } = useKpiEntries(kpiType, kpiId, metricId);
   const { data: metrics } = useKpiMetrics(kpiType, kpiId);
   const { hasPermission } = usePermissions();
@@ -324,14 +327,17 @@ export const ViewEntriesModal: React.FC<ViewEntriesModalProps> = ({
                 ))}
               </div>
             ) : (
-              <div className="text-center py-12">
-                <BarChart3 className="w-12 h-12 mx-auto mb-4 text-slate-300 dark:text-slate-600" />
-                <p className="text-sm text-slate-500 dark:text-slate-400">
-                  {metricId
-                    ? "No entries yet for this metric."
-                    : "No entries yet for this KPI."}
-                </p>
-              </div>
+              <EmptyState
+                bare
+                icon={
+                  <BarChart3 className="w-12 h-12 text-slate-300 dark:text-slate-600" />
+                }
+                message={
+                  metricId
+                    ? t("kpi.noEntriesForMetric")
+                    : t("kpi.noEntriesForKpi")
+                }
+              />
             )}
           </div>
         </div>
