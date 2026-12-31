@@ -17,6 +17,8 @@ export interface InputProps
   rightIcon?: React.ReactNode;
   /** Class for the outer field (label + control + error). */
   wrapperClassName?: string;
+  /** Class for the bordered box when the input has icons. */
+  groupClassName?: string;
   /** sm 28px, default 32px, lg 44px. Defaults to lg. */
   size?: "sm" | "default" | "lg";
 }
@@ -32,6 +34,7 @@ export function Input({
   leftIcon,
   rightIcon,
   wrapperClassName,
+  groupClassName,
   size = "lg",
   className,
   type,
@@ -51,7 +54,7 @@ export function Input({
 
   const control =
     leftIcon || rightIcon || isPassword ? (
-      <InputGroup size={size}>
+      <InputGroup size={size} className={groupClassName}>
         <InputGroupInput
           className={cn(
             size === "lg" && "px-3 md:text-base",

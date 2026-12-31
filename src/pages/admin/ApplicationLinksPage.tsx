@@ -23,6 +23,8 @@ import { usePermissions } from "../../hooks/usePermissions";
 import { PERMISSIONS } from "../../constants/permissions";
 import { AVAILABLE_ICONS } from "../../constants/applicationLinkIcons";
 import { EmptyState } from "@/components/common/EmptyState";
+import { PageHeader } from "@/components/common/PageHeader";
+import { Button } from "@/ui/button";
 
 const resolveImageUrl = (url: string) => {
   if (!url) return "";
@@ -396,25 +398,23 @@ const ApplicationLinksPage: React.FC = () => {
   return (
     <div className="p-6 space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-[hsl(var(--foreground))]">
-            {t("applicationLinks.title")}
-          </h1>
-          <p className="text-sm text-[hsl(var(--muted-foreground))] mt-1">
-            {t("applicationLinks.subtitle")}
-          </p>
-        </div>
-        {!isCreating && !editingId && canCreate && (
-          <button
-            onClick={() => setIsCreating(true)}
-            className="flex items-center gap-2 px-4 py-2 bg-linear-to-r from-primary to-accent text-white rounded-lg hover:opacity-90 transition-opacity"
-          >
-            <Plus className="w-4 h-4" />
-            {t("applicationLinks.addApplicationLink")}
-          </button>
-        )}
-      </div>
+      <PageHeader
+        title={t("applicationLinks.title")}
+        subtitle={t("applicationLinks.subtitle")}
+        actions={
+          !isCreating &&
+          !editingId &&
+          canCreate && (
+            <Button
+              size="xl"
+              icon={<Plus className="w-4 h-4" />}
+              onClick={() => setIsCreating(true)}
+            >
+              {t("applicationLinks.addApplicationLink")}
+            </Button>
+          )
+        }
+      />
 
       {/* Create/Edit Form */}
       {(isCreating || editingId) && (canCreate || canUpdate) && (

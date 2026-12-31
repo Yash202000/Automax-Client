@@ -27,6 +27,8 @@ import type {
   IntegrationExecutionLog,
 } from "../../api/integration";
 import { EmptyState } from "@/components/common/EmptyState";
+import { PageHeader } from "@/components/common/PageHeader";
+import { Button } from "@/ui/button";
 
 const HTTP_PLACEHOLDER = JSON.stringify(
   {
@@ -300,30 +302,20 @@ export const IntegrationScriptsPage: React.FC = () => {
 
   return (
     <div className="p-6 h-[calc(100vh-80px)] flex flex-col gap-6">
-      {/* Header */}
-      <div className="flex items-start justify-between shrink-0">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[hsl(var(--primary))]/10 flex items-center justify-center">
-            <Code2 className="w-5 h-5 text-[hsl(var(--primary))]" />
-          </div>
-          <div>
-            <h1 className="text-2xl font-bold text-[hsl(var(--foreground))]">
-              Integration Scripts
-            </h1>
-            <p className="text-sm text-[hsl(var(--muted-foreground))] mt-0.5">
-              Define HTTP templates or JavaScript scripts triggered by workflow
-              events
-            </p>
-          </div>
-        </div>
-        <button
-          onClick={handleNewScript}
-          className="flex items-center gap-2 px-4 py-2 bg-[hsl(var(--primary))] text-white rounded-lg hover:opacity-90 transition-opacity text-sm font-medium"
-        >
-          <Plus className="w-4 h-4" />
-          New Script
-        </button>
-      </div>
+      <PageHeader
+        className="shrink-0"
+        title="Integration Scripts"
+        subtitle="Define HTTP templates or JavaScript scripts triggered by workflow events"
+        actions={
+          <Button
+            size="xl"
+            icon={<Plus className="w-4 h-4" />}
+            onClick={handleNewScript}
+          >
+            New Script
+          </Button>
+        }
+      />
 
       {/* Split layout */}
       <div className="flex-1 flex gap-5 min-h-0">

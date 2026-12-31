@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
-  Webhook,
   Plus,
   Trash2,
   Edit2,
@@ -21,6 +20,8 @@ import type {
 import { workflowApi } from "../../api/admin";
 import { Select } from "@/components/form";
 import { EmptyState } from "@/components/common/EmptyState";
+import { PageHeader } from "@/components/common/PageHeader";
+import { Button } from "@/ui/button";
 
 const inputCls =
   "w-full px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-[hsl(var(--foreground))] text-sm focus:outline-none focus:ring-2 focus:ring-[hsl(var(--ring))] transition-colors";
@@ -233,36 +234,26 @@ export const WebhookConfigPage: React.FC = () => {
 
   return (
     <div className="space-y-6 p-6">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[hsl(var(--muted))] flex items-center justify-center">
-            <Webhook className="w-5 h-5 text-[hsl(var(--muted-foreground))]" />
-          </div>
-          <div>
-            <h1 className="text-xl font-bold text-[hsl(var(--foreground))]">
-              Webhook Callback Configs
-            </h1>
-            <p className="text-sm text-[hsl(var(--muted-foreground))]">
-              Configure how inbound callbacks from remote Automax systems
-              trigger local transitions
-            </p>
-          </div>
-        </div>
-        {!showForm && (
-          <button
-            onClick={() => {
-              setEditing(null);
-              setForm(emptyForm());
-              setStateCodeDraft([]);
-              setShowForm(true);
-            }}
-            className="flex items-center gap-2 px-4 py-2 bg-[hsl(var(--primary))] text-white rounded-xl text-sm font-medium hover:opacity-90 transition-opacity"
-          >
-            <Plus className="w-4 h-4" />
-            Add Config
-          </button>
-        )}
-      </div>
+      <PageHeader
+        title="Webhook Callback Configs"
+        subtitle="Configure how inbound callbacks from remote Automax systems trigger local transitions"
+        actions={
+          !showForm && (
+            <Button
+              size="xl"
+              icon={<Plus className="w-4 h-4" />}
+              onClick={() => {
+                setEditing(null);
+                setForm(emptyForm());
+                setStateCodeDraft([]);
+                setShowForm(true);
+              }}
+            >
+              Add Config
+            </Button>
+          )
+        }
+      />
 
       {/* Webhook URL info banner */}
       <div className="flex items-start gap-3 px-4 py-3 bg-blue-500/8 border border-blue-500/20 rounded-xl">

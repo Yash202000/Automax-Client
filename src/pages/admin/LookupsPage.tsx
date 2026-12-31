@@ -30,6 +30,7 @@ import { Select } from "@/components/form";
 import { usePermissions } from "../../hooks/usePermissions";
 import { PERMISSIONS } from "../../constants/permissions";
 import { EmptyState } from "@/components/common/EmptyState";
+import { PageHeader } from "@/components/common/PageHeader";
 
 // Category Form Data
 interface CategoryFormData {
@@ -359,22 +360,21 @@ export const LookupsPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-3 mb-1">
-            <div className="p-2 rounded-lg bg-linear-to-br from-primary to-accent">
-              <Database className="w-5 h-5 text-white" />
-            </div>
-            <h2 className="text-2xl font-bold text-[hsl(var(--foreground))]">
-              {t("lookups.title")}
-            </h2>
-          </div>
-          <p className="text-[hsl(var(--muted-foreground))] mt-1 ml-12">
-            {t("lookups.subtitle")}
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        title={t("lookups.title")}
+        subtitle={t("lookups.subtitle")}
+        actions={
+          canCreateLookup && (
+            <Button
+              size="xl"
+              icon={<Plus className="w-4 h-4" />}
+              onClick={openCreateCategoryModal}
+            >
+              {t("lookups.addCategory")}
+            </Button>
+          )
+        }
+      />
 
       {/* Two Panel Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -386,15 +386,6 @@ export const LookupsPage: React.FC = () => {
               <h3 className="text-sm font-semibold text-[hsl(var(--foreground))]">
                 {t("lookups.categories")}
               </h3>
-              {canCreateLookup && (
-                <button
-                  onClick={openCreateCategoryModal}
-                  className="p-1.5 text-[hsl(var(--primary))] hover:bg-[hsl(var(--primary)/0.1)] rounded-lg transition-colors"
-                  title={t("lookups.addCategory")}
-                >
-                  <Plus className="w-4 h-4" />
-                </button>
-              )}
             </div>
 
             {/* Categories List */}

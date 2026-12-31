@@ -30,6 +30,7 @@ import { brandingAttachment } from "@/utils/publicUrl";
 import { UnsavedChangesDialog } from "@/components/common/UnsavedChangesDialog";
 import { useUnsavedChangesPrompt } from "@/hooks/useUnsavedChangesPrompt";
 import { ConfirmDialog } from "@/components/common/ConfirmDialog";
+import { PageHeader } from "@/components/common/PageHeader";
 import { getActiveExtensions } from "@/utils/attachmentPolicy";
 import {
   MAP_CONFIG_QUERY_KEY,
@@ -423,23 +424,13 @@ export const SettingsManagementPage: React.FC = () => {
   return (
     <div className="container mx-auto p-6 max-w-5xl">
       {/* Header */}
-      <div className="mb-8">
-        <div className="flex items-center gap-3 mb-2">
-          <div className="p-2 bg-linear-to-br from-primary to-accent rounded-xl">
-            <SettingsIcon className="w-6 h-6 text-white" />
-          </div>
-          <div>
-            <h1 className="text-3xl font-bold text-[hsl(var(--foreground))]">
-              {t("settings.systemSettings")}
-            </h1>
-            <p className="text-[hsl(var(--muted-foreground))]">
-              {t(
-                "settings.configureApplicationBrandingLogosAndSystemPreferences",
-              )}
-            </p>
-          </div>
-        </div>
-      </div>
+      <PageHeader
+        className="mb-8"
+        title={t("settings.systemSettings")}
+        subtitle={t(
+          "settings.configureApplicationBrandingLogosAndSystemPreferences",
+        )}
+      />
 
       <form onSubmit={handleSubmit} className="space-y-8" noValidate>
         {/* Application Branding Section */}

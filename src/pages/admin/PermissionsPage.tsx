@@ -1,12 +1,14 @@
 import React, { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { Key, Filter, Search, Info } from "lucide-react";
+import { Key, Info } from "lucide-react";
 import { permissionApi } from "../../api/admin";
 import type { Permission } from "../../types";
 import { cn } from "@/lib/utils";
 import { Select } from "@/components/form";
 import { EmptyState } from "@/components/common/EmptyState";
+import { PageHeader } from "@/components/common/PageHeader";
+import { PageToolbar } from "@/components/common/PageToolbar";
 
 const actionColors: Record<string, string> = {
   create: "from-[hsl(var(--success))] to-teal-500",
@@ -97,71 +99,50 @@ export const PermissionsPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-3 mb-1">
-            <div className="p-2 rounded-lg bg-[hsl(var(--primary)/0.1)]">
-              <Key className="w-5 h-5 text-[hsl(var(--primary))]" />
-            </div>
-            <h2 className="text-2xl font-bold text-[hsl(var(--foreground))]">
-              {t("permissions.title")}
-            </h2>
-          </div>
-          <p className="text-[hsl(var(--muted-foreground))] mt-1 ml-12">
-            {t("permissions.subtitle")}
-          </p>
-        </div>
-        <div className="flex items-center gap-2 px-4 py-2 bg-[hsl(var(--muted)/0.5)] rounded-lg border border-[hsl(var(--border))]">
-          <Info className="w-4 h-4 text-[hsl(var(--muted-foreground))]" />
-          <span className="text-sm text-[hsl(var(--muted-foreground))]">
-            {t("permissions.systemDefined")}
-          </span>
-        </div>
-      </div>
-
-      {/* Filters */}
-      <div className="bg-[hsl(var(--card))] rounded-xl border border-[hsl(var(--border))] p-5">
-        <div className="flex flex-col sm:flex-row gap-4">
-          {/* Search */}
-          <div className="flex-1 relative">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[hsl(var(--muted-foreground))]" />
-            <input
-              type="text"
-              placeholder={t("permissions.searchPlaceholder")}
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 bg-[hsl(var(--muted)/0.5)] border border-[hsl(var(--border))] rounded-xl text-sm text-[hsl(var(--foreground))] placeholder:text-[hsl(var(--muted-foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))] transition-all"
-            />
-          </div>
-
-          {/* Module Filter */}
-          <div className="flex items-center gap-3">
-            <Filter className="w-4 h-4 text-[hsl(var(--muted-foreground))]" />
-            <Select
-              value={selectedModule}
-              onChange={(v) => setSelectedModule(v)}
-              className="w-48"
-              options={[
-                { value: "", label: t("permissions.allModules") },
-                ...(modulesData?.data ?? []).map((module: string) => ({
-                  value: module,
-                  label:
-                    module.charAt(0).toUpperCase() +
-                    module.slice(1).replace(/-/g, " "),
-                })),
-              ]}
-            />
-          </div>
-
-          {/* Total count */}
-          <div className="flex items-center gap-2 px-4 py-2.5 bg-[hsl(var(--primary)/0.1)] rounded-xl">
-            <span className="text-sm font-medium text-[hsl(var(--primary))]">
-              {totalPermissions} {t("permissions.total")}
+      <PageHeader
+        title={t("permissions.title")}
+        subtitle={t("permissions.subtitle")}
+        actions={
+          <div className="flex items-center gap-2 px-4 py-2 bg-[hsl(var(--muted)/0.5)] rounded-lg border border-[hsl(var(--border))]">
+            <Info className="w-4 h-4 text-[hsl(var(--muted-foreground))]" />
+            <span className="text-sm text-[hsl(var(--muted-foreground))]">
+              {t("permissions.systemDefined")}
             </span>
           </div>
+        }
+      />
+
+      {/* Filters */}
+      <PageToolbar
+        search={searchQuery}
+        onSearchChange={setSearchQuery}
+        searchPlaceholder={t("permissions.searchPlaceholder")}
+      >
+        {/* Module Filter */}
+        <div className="flex items-center gap-3">
+          <Select
+            value={selectedModule}
+            onChange={(v) => setSelectedModule(v)}
+            className="w-48"
+            options={[
+              { value: "", label: t("permissions.allModules") },
+              ...(modulesData?.data ?? []).map((module: string) => ({
+                value: module,
+                label:
+                  module.charAt(0).toUpperCase() +
+                  module.slice(1).replace(/-/g, " "),
+              })),
+            ]}
+          />
         </div>
-      </div>
+
+        {/* Total count */}
+        <div className="flex items-center gap-2 px-4 py-2.5 bg-[hsl(var(--primary)/0.1)] rounded-xl">
+          <span className="text-sm font-medium text-[hsl(var(--primary))]">
+            {totalPermissions} {t("permissions.total")}
+          </span>
+        </div>
+      </PageToolbar>
 
       {/* Permissions by module */}
       {isLoading ? (
