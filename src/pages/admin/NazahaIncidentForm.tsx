@@ -88,6 +88,12 @@ import {
   type RequiredCheck,
 } from "@/components/incidents/drafts";
 import { useImageValidation } from "@/hooks/useImageValidation";
+import { useEmailAttachments } from "@/hooks/useEmailAttachments";
+import {
+  EmailDraftActions,
+  EmailFileRows,
+  type EmailDraftSource,
+} from "@/components/email-intake/EmailDraftParts";
 import { generateRecordTitle } from "@/utils/generateLocalizedTitle";
 import { cn } from "@/lib/utils";
 import {
@@ -265,13 +271,16 @@ interface FormState {
   due_date: string;
 }
 
-function NazahaIncidentForm({
+export function NazahaIncidentForm({
   incidentId,
   draftId,
+  emailDraft,
 }: {
   incidentId?: string;
   // A saved draft opened from My Drafts ("Continue"); it is a create, not an edit.
   draftId?: string;
+  // Official Mailbox popup.
+  emailDraft?: EmailDraftSource;
 }) {
   const isEdit = Boolean(incidentId);
   const { t, i18n } = useTranslation();
@@ -281,8 +290,9 @@ function NazahaIncidentForm({
   const user = useAuthStore((state) => state.user);
   const softphone = useSoftphoneStore();
   // Call prefill applies to a new report only.
-  const incomingCallNumber = isEdit ? "" : softphone.incomingCallNumber;
-  const incomingCallName = isEdit ? "" : softphone.incomingCallName;
+  const noCall = isEdit || !!emailDraft;
+  const incomingCallNumber = noCall ? "" : softphone.incomingCallNumber;
+  const incomingCallName = noCall ? "" : softphone.incomingCallName;
 
   // Opened from a call: the caller number comes from the call.
   const ctiPrefill = isEdit
@@ -302,7 +312,7 @@ function NazahaIncidentForm({
       ? mapPrefill.longitude
       : undefined,
     workflow_id: "",
-    source: ctiPrefill?.source || "web",
+    source: emailDraft ? "email" : ctiPrefill?.source || "web",
     call_uuid: ctiPrefill?.call_uuid || "",
     caller_number: callNumber,
     previous_report_ids: [],
@@ -311,16 +321,20 @@ function NazahaIncidentForm({
     location_id: "",
     concerned_authority_id: "",
     cooperation_status: "",
-    reporter_name: ctiPrefill?.reporter_name || incomingCallName || "",
+    reporter_name:
+      emailDraft?.email.from_name ||
+      ctiPrefill?.reporter_name ||
+      incomingCallName ||
+      "",
     reporter_nationality: "",
     reporter_national_id: "",
     reporter_phone: "",
     reporter_address: "",
     reporter_work_address: "",
     reporter_home_phone: "",
-    reporter_email: "",
+    reporter_email: emailDraft?.email.from_address || "",
     reporter_gender: "",
-    content: "",
+    content: emailDraft?.text || "",
     notes: "",
     street: "",
     additional_location_details: "",
@@ -806,6 +820,11 @@ function NazahaIncidentForm({
     setIsDirty(true);
     setErrors((prev) => ({ ...prev, attachments: "" }));
   };
+  const emailFiles = useEmailAttachments(
+    emailDraft?.files,
+    !attachmentPolicy.isLoadingRules,
+    addAttachments,
+  );
 
   // ── Validation ────────────────────────────────────────────────────────────
   const requiredMsg = (label: string) => t("nazaha.required", { field: label });
@@ -1170,6 +1189,10 @@ function NazahaIncidentForm({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (emailDraft) {
+      void handleSaveDraft();
+      return;
+    }
     if (!validate()) {
       const { errors: allErrors, checks } = collectValidation();
       const { missing } = draftValidation(allErrors, checks).completion;
@@ -1604,7 +1627,9 @@ function NazahaIncidentForm({
     onFormatErrors: (formatErrors) =>
       setErrors((prev) => ({ ...prev, ...formatErrors })),
     formRef,
-    paused: createMutation.isPending,
+    paused: createMutation.isPending || !!emailDraft,
+    createDraft: emailDraft?.createDraft,
+    onLeave: emailDraft?.onClose,
   });
 
   draftAttachmentCountRef.current = draftCtl.draftAttachments.length;
@@ -1672,8 +1697,17 @@ function NazahaIncidentForm({
   }, [draftId, draftHydrated, draftCtl.draft, lookupCategoriesData]);
 
   const handleSaveDraft = async () => {
+    if (!emailFiles.settled) {
+      toast.error(t("mailbox.filesPending"));
+      return;
+    }
     const saved = await draftCtl.saveDraft();
     if (!saved) return;
+    if (emailDraft) {
+      // Stay open to retry or remove failed files.
+      if (!saved.failedUploads.length) emailDraft.onSaved(saved);
+      return;
+    }
     setIsDirty(false);
     // On failed uploads the hook already showed a warning; skip the success toast.
     const ok = !saved.failedUploads.length;
@@ -1747,14 +1781,22 @@ function NazahaIncidentForm({
           </Button>
           <div>
             <h1 className="text-2xl font-bold">
-              {isEdit ? t("nazaha.editTitle") : t("nazaha.createTitle")}
+              {emailDraft
+                ? t("mailbox.createDraft")
+                : isEdit
+                  ? t("nazaha.editTitle")
+                  : t("nazaha.createTitle")}
             </h1>
             <p className="text-gray-600">
-              {isEdit
-                ? t("nazaha.editSubtitle", {
-                    number: incident?.incident_number,
-                  })
-                : t("nazaha.createSubtitle")}
+              {emailDraft
+                ? [emailDraft.email.em_ref, emailDraft.email.subject]
+                    .filter(Boolean)
+                    .join(" · ")
+                : isEdit
+                  ? t("nazaha.editSubtitle", {
+                      number: incident?.incident_number,
+                    })
+                  : t("nazaha.createSubtitle")}
             </p>
           </div>
         </div>
@@ -1939,7 +1981,7 @@ function NazahaIncidentForm({
                   />
                 )}
               </div>
-              {isShown("attachments") && (
+              {(isShown("attachments") || emailDraft) && (
                 <div className="mt-4 space-y-3">
                   <label className="block text-sm font-medium">
                     {t("nazaha.attachments")}
@@ -2015,6 +2057,7 @@ function NazahaIncidentForm({
                       }
                     />
                   ))}
+                  <EmailFileRows files={emailFiles} />
                   <RejectedFileRows
                     items={attachmentPolicy.rejected}
                     onDismiss={attachmentPolicy.dismissRejected}
@@ -2226,11 +2269,11 @@ function NazahaIncidentForm({
             )}
 
             {/* 5. Report Details */}
-            {(isShown("content") || isShown("notes")) && (
+            {(isShown("content") || isShown("notes") || emailDraft) && (
               <Card className="p-6">
                 {sectionTitle(5, "reportDetails")}
                 <div className="space-y-4">
-                  {isShown("content") && (
+                  {(isShown("content") || emailDraft) && (
                     <div>
                       <Textarea
                         label={t("nazaha.content")}
@@ -2643,6 +2686,17 @@ function NazahaIncidentForm({
                       {t("common.cancel")}
                     </Button>
                   </>
+                ) : emailDraft ? (
+                  <EmailDraftActions
+                    draft={draftCtl.draft}
+                    isSaving={draftCtl.isSaving || emailDraft.isFinishing}
+                    changed={emailDraft.changed}
+                    disabled={
+                      emailFiles.downloading.length > 0 ||
+                      imageValidation.isValidating
+                    }
+                    onCancel={handleCancel}
+                  />
                 ) : (
                   <DraftFormActions
                     isDraft={draftCtl.isDraft && !!draftId}
@@ -2715,7 +2769,12 @@ function NazahaIncidentForm({
       <DraftLeaveDialog
         isOpen={draftCtl.leaveDialog.isOpen}
         isSaving={draftCtl.isSaving}
-        onSave={() => void draftCtl.leaveDialog.saveAndLeave()}
+        onSave={() => {
+          if (!emailDraft) return void draftCtl.leaveDialog.saveAndLeave();
+          // Also uploads the files and closes the email.
+          draftCtl.leaveDialog.stay();
+          void handleSaveDraft();
+        }}
         onDiscard={draftCtl.leaveDialog.discard}
         onStay={draftCtl.leaveDialog.stay}
       />

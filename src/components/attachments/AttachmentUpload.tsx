@@ -129,6 +129,8 @@ interface AttachmentFileRowProps {
   status: "ready" | "uploading" | "uploaded" | "rejected";
   /** Rejection reason (status "rejected"). */
   message?: string;
+  /** Replaces the status text. */
+  label?: string;
   /** Remove / dismiss handler; shows an X button. */
   onRemove?: () => void;
   onNameClick?: () => void;
@@ -140,6 +142,7 @@ export const AttachmentFileRow: React.FC<AttachmentFileRowProps> = ({
   size,
   status,
   message,
+  label,
   onRemove,
   onNameClick,
 }) => {
@@ -193,7 +196,7 @@ export const AttachmentFileRow: React.FC<AttachmentFileRowProps> = ({
         >
           {isRejected
             ? message
-            : [size !== undefined && formatSize(size), statusLabel]
+            : [size !== undefined && formatSize(size), label ?? statusLabel]
                 .filter(Boolean)
                 .join(" · ")}
         </p>
