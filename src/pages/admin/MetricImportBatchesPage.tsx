@@ -1,18 +1,14 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import {
-  FileSpreadsheet,
-  Plus,
-  Loader2,
-  ChevronLeft,
-  ChevronRight,
-} from "lucide-react";
+import { Plus, Loader2, ChevronLeft, ChevronRight } from "lucide-react";
 import { useMetricImportBatches } from "../../hooks/useGoals";
 import { MetricImportModal } from "../../components/goals/MetricImportModal";
 import type { MetricImportBatchFilter } from "../../types/goal";
 import { useGoalListWebSocket } from "../../lib/services/goalListWebSocket";
 import { EmptyState } from "@/components/common/EmptyState";
+import { PageHeader } from "@/components/common/PageHeader";
+import { Button } from "@/ui/button";
 
 // ── Status badge color map ────────────────────────────
 const statusBadgeClasses: Record<string, string> = {
@@ -100,25 +96,19 @@ export const MetricImportBatchesPage: React.FC = () => {
   // ── Render ────────────────────────────────────────
   return (
     <div className="space-y-6 animate-fade-in">
-      {/* ── Header ──────────────────────────────── */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            <FileSpreadsheet className="w-6 h-6 text-blue-600 dark:text-blue-400" />
-            {t("goals.metricImport.title")}
-          </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-            {t("goals.metricImport.subtitle")}
-          </p>
-        </div>
-        <button
-          onClick={() => setImportModalOpen(true)}
-          className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition-colors"
-        >
-          <Plus className="w-4 h-4" />
-          {t("goals.metricImport.newImport")}
-        </button>
-      </div>
+      <PageHeader
+        title={t("goals.metricImport.title")}
+        subtitle={t("goals.metricImport.subtitle")}
+        actions={
+          <Button
+            size="xl"
+            onClick={() => setImportModalOpen(true)}
+            icon={<Plus className="w-4 h-4" />}
+          >
+            {t("goals.metricImport.newImport")}
+          </Button>
+        }
+      />
 
       {/* ── Status Filter Tabs ──────────────────── */}
       <div className="border-b border-slate-200 dark:border-slate-700/60">

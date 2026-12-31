@@ -2,7 +2,6 @@ import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
-  ClipboardCheck,
   Clock,
   CheckCircle2,
   ChevronLeft,
@@ -28,6 +27,7 @@ import type {
   MetricValueChangeApprovalListItem,
 } from "../../types/goal";
 import { GoalPriorityBadge } from "../../components/goals/GoalPriorityBadge";
+import { PageHeader } from "@/components/common/PageHeader";
 import { EvidenceTransitionModal } from "../../components/goals/EvidenceTransitionModal";
 import { MetricTransitionModal } from "../../components/goals/MetricTransitionModal";
 import { MetricValueChangeTransitionModal } from "../../components/goals/MetricValueChangeTransitionModal";
@@ -515,18 +515,10 @@ export const GoalApprovalsPage: React.FC = () => {
   // ── Render ─────────────────────────────────────────
   return (
     <div className="space-y-6 animate-fade-in">
-      {/* ── Header ────────────────────────────────── */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            <ClipboardCheck className="w-6 h-6 text-blue-600 dark:text-blue-400" />
-            {t("goals.approvals.title")}
-          </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-            {t("goals.approvals.subtitle")}
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        title={t("goals.approvals.title")}
+        subtitle={t("goals.approvals.subtitle")}
+      />
 
       {/* ── Tabs ──────────────────────────────────── */}
       <div className="border-b border-slate-200 dark:border-slate-700/60">

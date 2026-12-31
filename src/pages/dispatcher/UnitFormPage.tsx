@@ -4,7 +4,6 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { format, startOfToday } from "date-fns";
 import {
-  ArrowLeft,
   Truck,
   UserRound,
   Radio,
@@ -46,6 +45,7 @@ import {
   type UnitRuleField,
 } from "./unitFieldRules";
 import { Input, Select, Textarea } from "@/components/form";
+import { PageHeader } from "@/components/common/PageHeader";
 
 type Form = {
   name: string;
@@ -717,27 +717,18 @@ const UnitFormInner: React.FC<{ id?: string; existing?: Resource }> = ({
 
   return (
     <div className="space-y-6 max-w-5xl mx-auto">
-      <div className="flex items-center gap-3">
-        <button
-          onClick={goBack}
-          title={t("unitManagement.backToUnits", "Back to units")}
-          className="p-2 rounded-lg text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))] transition-colors"
-        >
-          <ArrowLeft className="w-5 h-5 rtl:-scale-x-100" />
-        </button>
-        <div>
-          <h1 className="text-2xl font-bold text-[hsl(var(--foreground))]">
-            {isEdit
-              ? t("unitManagement.editUnit", "Edit Unit")
-              : t("unitManagement.addUnit", "Add Unit")}
-          </h1>
-          {existing?.unique_id && (
-            <p className="text-sm text-[hsl(var(--muted-foreground))]">
-              {existing.unique_id}
-            </p>
-          )}
-        </div>
-      </div>
+      <PageHeader
+        back={{
+          onClick: goBack,
+          label: t("unitManagement.backToUnits", "Back to units"),
+        }}
+        title={
+          isEdit
+            ? t("unitManagement.editUnit", "Edit Unit")
+            : t("unitManagement.addUnit", "Add Unit")
+        }
+        subtitle={existing?.unique_id}
+      />
 
       <Section
         icon={Truck}

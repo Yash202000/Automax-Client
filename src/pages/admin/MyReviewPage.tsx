@@ -2,7 +2,6 @@ import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
-  ClipboardCheck,
   Star,
   Calendar,
   User,
@@ -13,6 +12,7 @@ import {
 } from "lucide-react";
 import { useMyReviews, useMyReviewTasks } from "../../hooks/useReviews";
 import type { ReviewAssignmentStatus } from "../../types/review";
+import { PageHeader } from "@/components/common/PageHeader";
 
 // ── Helpers ────────────────────────────────────────────
 
@@ -81,23 +81,11 @@ export const MyReviewPage: React.FC = () => {
 
   return (
     <div className="animate-fade-in">
-      {/* Header */}
-      <div className="flex items-center gap-3 mb-6">
-        <div className="p-2.5 bg-violet-100 dark:bg-violet-900/40 rounded-xl">
-          <ClipboardCheck
-            size={22}
-            className="text-violet-600 dark:text-violet-400"
-          />
-        </div>
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-            {t("goals.reviews.my.title")}
-          </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
-            {t("goals.reviews.my.subtitle")}
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        className="mb-6"
+        title={t("goals.reviews.my.title")}
+        subtitle={t("goals.reviews.my.subtitle")}
+      />
 
       {/* Tabs */}
       <div className="flex items-center gap-1 mb-4 p-1 bg-slate-100 dark:bg-slate-700/50 rounded-lg w-fit">

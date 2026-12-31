@@ -7,7 +7,6 @@ import {
   ShieldCheck,
   AlertTriangle,
   XCircle,
-  Search,
   RefreshCw,
   ExternalLink,
   MapPin,
@@ -20,6 +19,8 @@ import { useAuthStore } from "../../stores/authStore";
 import type { AIQualityFeedback } from "../../types";
 import i18n from "@/i18n";
 import { Select } from "@/components/form";
+import { PageHeader } from "@/components/common/PageHeader";
+import { PageToolbar, RefreshButton } from "@/components/common/PageToolbar";
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -119,29 +120,10 @@ export default function QualityAuditPage() {
   return (
     <div className="p-6 space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-900/40">
-            <Bot className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-          </div>
-          <div>
-            <h1 className="text-xl font-bold text-[hsl(var(--foreground))]">
-              {t("qualityAudit.title")}
-            </h1>
-            <p className="text-sm text-[hsl(var(--muted-foreground))]">
-              {t("qualityAudit.subtitle")}
-            </p>
-          </div>
-        </div>
-        <button
-          onClick={() => refetch()}
-          disabled={isFetching}
-          className="flex items-center gap-2 px-3 py-2 text-sm rounded-lg border border-[hsl(var(--border))] hover:bg-[hsl(var(--muted)/0.5)] transition-colors"
-        >
-          <RefreshCw className={cn("w-4 h-4", isFetching && "animate-spin")} />
-          {t("common.refresh")}
-        </button>
-      </div>
+      <PageHeader
+        title={t("qualityAudit.title")}
+        subtitle={t("qualityAudit.subtitle")}
+      />
 
       {/* Stats row */}
       <div className="grid grid-cols-3 gap-4">
@@ -178,16 +160,11 @@ export default function QualityAuditPage() {
       </div>
 
       {/* Filters */}
-      <div className="flex items-center gap-3">
-        <div className="relative flex-1 max-w-sm">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[hsl(var(--muted-foreground))]" />
-          <input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder={t("qualityAudit.searchPlaceholder")}
-            className="w-full pl-9 pr-3 h-9 rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--background))] text-sm focus:outline-none focus:ring-2 focus:ring-[hsl(var(--ring))]"
-          />
-        </div>
+      <PageToolbar
+        search={search}
+        onSearchChange={setSearch}
+        searchPlaceholder={t("qualityAudit.searchPlaceholder")}
+      >
         <Select
           value={statusFilter}
           onChange={(v) => setStatusFilter(v)}
@@ -209,7 +186,12 @@ export default function QualityAuditPage() {
             {t("common.clear")}
           </button>
         )}
-      </div>
+        <RefreshButton
+          onClick={() => refetch()}
+          loading={isFetching}
+          label={t("common.refresh")}
+        />
+      </PageToolbar>
 
       {/* Table */}
       <div className="rounded-xl border border-[hsl(var(--border))] bg-[hsl(var(--card))] overflow-hidden shadow-sm">

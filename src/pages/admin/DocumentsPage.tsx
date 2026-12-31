@@ -2,7 +2,6 @@ import React, { useState, useRef, useMemo, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
-  Search,
   FolderOpen,
   FileText,
   ChevronRight,
@@ -39,6 +38,9 @@ import {
 } from "../../hooks/useDocuments";
 import { documentApi } from "../../api/documents";
 import type { DmsFile } from "../../types/document";
+import { Button } from "@/ui/button";
+import { PageHeader } from "@/components/common/PageHeader";
+import { PageToolbar } from "@/components/common/PageToolbar";
 
 // ──────────────────────────────────────────────────
 // Constants
@@ -975,48 +977,32 @@ export function DocumentsPage() {
 
   return (
     <div className="animate-fade-in space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-            {t("documents.documents")}
-          </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-            {t("documents.browseAndManageFilesInTheAutomax")}
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        title={t("documents.documents")}
+        subtitle={t("documents.browseAndManageFilesInTheAutomax")}
+      />
 
       {/* Search */}
-      <form onSubmit={handleSearch} className="flex gap-2">
-        <div className="relative flex-1">
-          <Search
-            size={16}
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
-          />
-          <input
-            type="text"
-            value={searchInput}
-            onChange={(e) => setSearchInput(e.target.value)}
-            placeholder={t("documents.searchFilesAndFolders")}
-            className="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
-        </div>
-        <button
-          type="submit"
-          className="px-4 py-2.5 bg-blue-600 text-white text-sm font-medium rounded-xl hover:bg-blue-700 transition-colors"
+      <form onSubmit={handleSearch}>
+        <PageToolbar
+          search={searchInput}
+          onSearchChange={setSearchInput}
+          searchPlaceholder={t("documents.searchFilesAndFolders")}
         >
-          {t("common.search")}
-        </button>
-        {isSearching && (
-          <button
-            type="button"
-            onClick={clearSearch}
-            className="px-4 py-2.5 text-sm font-medium rounded-xl border border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
-          >
-            {t("common.clear")}
-          </button>
-        )}
+          <Button type="submit" size="lg">
+            {t("common.search")}
+          </Button>
+          {isSearching && (
+            <Button
+              type="button"
+              variant="outline"
+              size="lg"
+              onClick={clearSearch}
+            >
+              {t("common.clear")}
+            </Button>
+          )}
+        </PageToolbar>
       </form>
 
       {/* Tag Filter */}

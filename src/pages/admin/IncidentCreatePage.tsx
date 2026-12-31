@@ -8,14 +8,7 @@ import React, {
 import { useNavigate, useParams, useLocation } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import {
-  ArrowLeft,
-  AlertTriangle,
-  AlertCircle,
-  Info,
-  Zap,
-  Loader2,
-} from "lucide-react";
+import { AlertTriangle, AlertCircle, Info, Zap, Loader2 } from "lucide-react";
 import {
   Card,
   PhoneNumberInput,
@@ -27,6 +20,7 @@ import {
   ModalFooter,
 } from "../../components/ui";
 import { Button } from "@/ui/button";
+import { PageHeader } from "@/components/common/PageHeader";
 import { LocationPicker } from "../../components/ui/LocationPicker";
 import { LocationPickerModal } from "../../components/ui/LocationPickerModal";
 import type { TreeSelectNode, LocationData } from "../../components/ui";
@@ -1979,24 +1973,14 @@ export function IncidentCreatePage() {
     <div className="space-y-6">
       {/* A draft shows its banner instead of the page title. */}
       {!draftId && (
-        <div className="flex items-center gap-4">
-          <Button
-            className="text-muted-foreground"
-            variant="ghost"
-            size="lg"
-            onClick={() => draftCtl.leaveTo(leavePath)}
-          >
-            <ArrowLeft className="w-4 h-4" />
-          </Button>
-          <div>
-            <h1 className="text-2xl font-bold">
-              {t("incidents.createIncident")}
-            </h1>
-            <p className="text-gray-600">
-              {t("incidents.createIncidentSubtitle")}
-            </p>
-          </div>
-        </div>
+        <PageHeader
+          title={t("incidents.createIncident")}
+          subtitle={t("incidents.createIncidentSubtitle")}
+          back={{
+            onClick: () => draftCtl.leaveTo(leavePath),
+            label: t("common.back"),
+          }}
+        />
       )}
 
       {draftCtl.notFound && (

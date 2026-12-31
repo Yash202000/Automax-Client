@@ -25,6 +25,7 @@ import { useTheme, type ThemePreference } from "@/hooks/useTheme";
 import { useAuthStore } from "../stores/authStore";
 import { authApi } from "../api/auth";
 import { setLanguage, getCurrentLanguage, supportedLanguages } from "../i18n";
+import { PageHeader } from "@/components/common/PageHeader";
 
 interface PasswordFormData {
   old_password: string;
@@ -244,10 +245,10 @@ export const SettingsPage: React.FC = () => {
   return (
     <div className="max-w-4xl mx-auto space-y-8">
       {/* Page Header */}
-      <div>
-        <h1 className="text-3xl font-bold ">{t("settings.title")}</h1>
-        <p className="mt-2 text-gray-500">{t("settings.subtitle")}</p>
-      </div>
+      <PageHeader
+        title={t("settings.title")}
+        subtitle={t("settings.subtitle")}
+      />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Settings Navigation */}

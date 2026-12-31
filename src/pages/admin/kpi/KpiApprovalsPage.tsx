@@ -20,6 +20,7 @@ import {
 import { usePermissions } from "../../../hooks/usePermissions";
 import { kpiTransitionPermissionCode } from "../../../utils/kpiTransitionPermission";
 import { Button } from "@/ui/button";
+import { PageHeader } from "@/components/common/PageHeader";
 import { Modal } from "../../../components/ui/Modal";
 import type {
   KpiPerformance,
@@ -192,19 +193,10 @@ export const KpiApprovalsPage: React.FC = () => {
 
   return (
     <div className="space-y-6 animate-fade-in">
-      <div className="flex items-center gap-3">
-        <div className="p-2 rounded-lg bg-blue-500/10">
-          <ClipboardCheck className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-        </div>
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-            {t("kpi.approvals.title")}
-          </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
-            {t("kpi.approvals.subtitle")}
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        title={t("kpi.approvals.title")}
+        subtitle={t("kpi.approvals.subtitle")}
+      />
 
       <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-700/60">
         {(["pending", "completed"] as const).map((tab) => (

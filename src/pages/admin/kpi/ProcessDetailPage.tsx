@@ -3,7 +3,6 @@ import { useParams, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   ArrowLeft,
-  GitBranch,
   BarChart3,
   Users,
   Paperclip,
@@ -26,6 +25,7 @@ import {
   RelatedEvidenceTable,
 } from "../../../components/kpi/TaxonomyRelatedTabs";
 import { statusColorMap } from "../../../utils/taxonomyRelated";
+import { PageHeader } from "@/components/common/PageHeader";
 
 type TabType = "overview" | "kpis" | "collaborators" | "evidence";
 
@@ -122,79 +122,69 @@ export const ProcessDetailPage: React.FC = () => {
 
   return (
     <div className="space-y-6 animate-fade-in">
-      {backLink}
-
-      {/* ── Header ────────────────────────────────── */}
-      <div className="rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 p-6">
-        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
-          <div className="flex items-start gap-3 min-w-0">
-            <div className="p-2.5 rounded-lg bg-green-500/10 shrink-0">
-              <GitBranch className="w-5 h-5 text-green-600 dark:text-green-400" />
-            </div>
-            <div className="min-w-0">
-              <div className="flex items-center flex-wrap gap-2 mb-1">
-                <h1 className="text-xl font-bold text-slate-900 dark:text-white truncate">
-                  {process.name_en}
-                </h1>
-                <span
-                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium ${
-                    process.is_active
-                      ? statusColorMap.active
-                      : statusColorMap.inactive
-                  }`}
+      <PageHeader
+        back={{
+          to: "/goals/kpi/master-data",
+          label: t("kpi.masterData.title", "Master Data"),
+          showLabel: true,
+        }}
+        title={process.name_en}
+        titleExtra={
+          <span
+            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium ${
+              process.is_active
+                ? statusColorMap.active
+                : statusColorMap.inactive
+            }`}
+          >
+            {process.is_active ? (
+              <CheckCircle2 className="w-3.5 h-3.5" />
+            ) : (
+              <XCircle className="w-3.5 h-3.5" />
+            )}
+            {process.is_active ? t("common.active") : t("common.inactive")}
+          </span>
+        }
+        subtitle={
+          <>
+            {process.name_ar && (
+              <span className="block text-sm" dir="rtl">
+                {process.name_ar}
+              </span>
+            )}
+            <span className="flex items-center flex-wrap gap-x-3 gap-y-1 text-xs text-slate-400 dark:text-slate-500 mt-1">
+              {process.operational_objective && (
+                <Link
+                  to={`/goals/kpi/master-data/operational-objectives/${process.operational_objective.id}`}
+                  className="hover:text-blue-600 dark:hover:text-blue-400 hover:underline"
                 >
-                  {process.is_active ? (
-                    <CheckCircle2 className="w-3.5 h-3.5" />
-                  ) : (
-                    <XCircle className="w-3.5 h-3.5" />
-                  )}
-                  {process.is_active
-                    ? t("common.active")
-                    : t("common.inactive")}
-                </span>
-              </div>
-              {process.name_ar && (
-                <p
-                  className="text-sm text-slate-500 dark:text-slate-400"
-                  dir="rtl"
-                >
-                  {process.name_ar}
-                </p>
+                  Parent Objective: {process.operational_objective.name_en}
+                </Link>
               )}
-              <div className="flex items-center flex-wrap gap-x-3 gap-y-1 text-xs text-slate-400 dark:text-slate-500 mt-1">
-                {process.operational_objective && (
-                  <Link
-                    to={`/goals/kpi/master-data/operational-objectives/${process.operational_objective.id}`}
-                    className="hover:text-blue-600 dark:hover:text-blue-400 hover:underline"
-                  >
-                    Parent Objective: {process.operational_objective.name_en}
-                  </Link>
-                )}
-                {process.pillar && (
-                  <span>
-                    {t("kpi.masterData.pillar")}: {process.pillar.name_en}
-                  </span>
-                )}
-                {process.enabler && (
-                  <span>
-                    {t("kpi.masterData.enabler")}: {process.enabler.name_en}
-                  </span>
-                )}
-                {process.goal && (
-                  <span>
-                    {t("kpi.masterData.strategicGoal")}: {process.goal.title}
-                  </span>
-                )}
-                {process.department && (
-                  <span>
-                    {t("kpi.masterData.department")}: {process.department.name}
-                  </span>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+              {process.pillar && (
+                <span>
+                  {t("kpi.masterData.pillar")}: {process.pillar.name_en}
+                </span>
+              )}
+              {process.enabler && (
+                <span>
+                  {t("kpi.masterData.enabler")}: {process.enabler.name_en}
+                </span>
+              )}
+              {process.goal && (
+                <span>
+                  {t("kpi.masterData.strategicGoal")}: {process.goal.title}
+                </span>
+              )}
+              {process.department && (
+                <span>
+                  {t("kpi.masterData.department")}: {process.department.name}
+                </span>
+              )}
+            </span>
+          </>
+        }
+      />
 
       {/* ── Tabs ──────────────────────────────────── */}
       <div className="border-b border-slate-200 dark:border-slate-700/60">

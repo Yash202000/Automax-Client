@@ -3,7 +3,6 @@ import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
-  Search,
   ChevronLeft,
   ChevronRight,
   RefreshCw,
@@ -23,6 +22,8 @@ import { incidentApi } from "../../api/admin";
 import type { Incident } from "../../types";
 import { cn } from "@/lib/utils";
 import { EmptyState } from "@/components/common/EmptyState";
+import { PageHeader } from "@/components/common/PageHeader";
+import { PageToolbar, RefreshButton } from "@/components/common/PageToolbar";
 
 interface MyRequestsPageProps {
   type: "assigned" | "created";
@@ -131,33 +132,7 @@ export const MyRequestsPage: React.FC<MyRequestsPageProps> = ({ type }) => {
 
   return (
     <div className="space-y-6">
-      {/* Page Header */}
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-3 mb-1">
-            <div className="p-2 rounded-lg bg-[hsl(var(--primary)/0.1)]">
-              <PageIcon className="w-5 h-5 text-[hsl(var(--primary))]" />
-            </div>
-            <h1 className="text-2xl font-bold text-[hsl(var(--foreground))]">
-              {pageTitle}
-            </h1>
-          </div>
-          <p className="text-[hsl(var(--muted-foreground))] mt-1 ml-12">
-            {pageDescription}
-          </p>
-        </div>
-        <div className="flex items-center gap-3">
-          <Button
-            variant="outline"
-            size="lg"
-            onClick={() => refetch()}
-            loading={isFetching}
-            icon={!isFetching ? <RefreshCw className="w-4 h-4" /> : undefined}
-          >
-            {t("common.refresh")}
-          </Button>
-        </div>
-      </div>
+      <PageHeader title={pageTitle} subtitle={pageDescription} />
 
       {/* Stats Summary */}
       <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
@@ -209,18 +184,17 @@ export const MyRequestsPage: React.FC<MyRequestsPageProps> = ({ type }) => {
       </div>
 
       {/* Search Bar */}
-      <div className="bg-[hsl(var(--card))] rounded-xl border border-[hsl(var(--border))] p-4 shadow-sm">
-        <div className="relative flex-1">
-          <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-[hsl(var(--muted-foreground))] w-5 h-5" />
-          <input
-            type="text"
-            placeholder={t("requests.searchPlaceholder")}
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-12 pr-4 py-3 bg-[hsl(var(--muted)/0.5)] border border-[hsl(var(--border))] rounded-lg focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))] focus:bg-[hsl(var(--background))] transition-all text-sm text-[hsl(var(--foreground))] placeholder:text-[hsl(var(--muted-foreground))]"
-          />
-        </div>
-      </div>
+      <PageToolbar
+        search={searchTerm}
+        onSearchChange={setSearchTerm}
+        searchPlaceholder={t("requests.searchPlaceholder")}
+      >
+        <RefreshButton
+          onClick={() => refetch()}
+          loading={isFetching}
+          label={t("common.refresh")}
+        />
+      </PageToolbar>
 
       {/* Requests Table */}
       <div className="bg-[hsl(var(--card))] rounded-xl border border-[hsl(var(--border))] overflow-hidden shadow-sm">

@@ -27,6 +27,7 @@ import {
   Radio,
 } from "lucide-react";
 import { getApplicationLinkIcon as getIconComponent } from "../constants/applicationLinkIcons";
+import { PageHeader } from "@/components/common/PageHeader";
 
 interface NavigationCard {
   title: string;
@@ -277,16 +278,15 @@ export const DashboardPage: React.FC = () => {
   return (
     <div className="min-h-[calc(100vh-120px)] flex flex-col">
       {/* Welcome Section */}
-      <div className="mb-8">
-        <div className="flex items-center gap-3 mb-2">
-          <h1 className="text-2xl font-bold text-[hsl(var(--foreground))]">
+      <PageHeader
+        className="mb-8"
+        title={
+          <>
             {t("dashboard.welcome")}, {user?.first_name || user?.username}
-          </h1>
-        </div>
-        <p className="text-[hsl(var(--muted-foreground))] ">
-          {t("dashboard.whatToWorkOn")}
-        </p>
-      </div>
+          </>
+        }
+        subtitle={t("dashboard.whatToWorkOn")}
+      />
 
       {/* Navigation Cards Grid - 4 columns on large screens */}
       {visibleCards.length > 0 || applicationLinks.length > 0 ? (

@@ -2,7 +2,6 @@ import { useState, useEffect, useMemo } from "react";
 import {
   MapPinIcon,
   ListBulletIcon,
-  FunnelIcon,
   XMarkIcon,
 } from "@heroicons/react/24/outline";
 import { locationApi } from "../../api/admin";
@@ -11,6 +10,8 @@ import { LocationMap } from "../../components/maps";
 import { useTranslation } from "react-i18next";
 import { Select } from "@/components/form";
 import { EmptyState } from "@/components/common/EmptyState";
+import { PageHeader } from "@/components/common/PageHeader";
+import { Button } from "@/ui/button";
 
 // Location types for filtering
 const LOCATION_TYPES = [
@@ -119,33 +120,26 @@ export default function LocationMapPage() {
 
   return (
     <div className="h-[calc(100vh-120px)] flex flex-col">
-      {/* Header */}
-      <div className="flex items-center justify-between mb-4">
-        <div className="flex items-center gap-3">
-          <MapPinIcon className="h-7 w-7 text-blue-600" />
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-            {t("locations.locationMap")}
-          </h1>
-          <span className="ml-2 px-2 py-1 text-xs font-medium rounded-full bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
+      <PageHeader
+        className="mb-4"
+        title={t("locations.locationMap")}
+        titleExtra={
+          <span className="px-2 py-1 text-xs font-medium rounded-full bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
             {stats.withCoords} / {stats.total}
             {t("locations.mapped")}
           </span>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <button
+        }
+        actions={
+          <Button
+            variant={showSidebar ? "secondary" : "outline"}
+            size="icon-xl"
             onClick={() => setShowSidebar(!showSidebar)}
-            className={`p-2 rounded-md ${
-              showSidebar
-                ? "bg-blue-100 text-blue-600 dark:bg-blue-900 dark:text-blue-400"
-                : "bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-400"
-            }`}
             title={showSidebar ? "Hide sidebar" : "Show sidebar"}
           >
             <ListBulletIcon className="h-5 w-5" />
-          </button>
-        </div>
-      </div>
+          </Button>
+        }
+      />
 
       {/* Content */}
       <div className="flex-1 flex gap-4 overflow-hidden">
@@ -155,7 +149,6 @@ export default function LocationMapPage() {
             {/* Filters */}
             <div className="p-4 border-b border-gray-200 dark:border-gray-700">
               <div className="flex items-center gap-2 mb-3">
-                <FunnelIcon className="h-4 w-4 text-gray-500" />
                 <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
                   {t("common.filters")}
                 </span>

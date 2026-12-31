@@ -26,6 +26,7 @@ import type {
   ReviewCycleCreateRequest,
 } from "../../types/review";
 import { Button } from "@/ui/button";
+import { PageHeader } from "@/components/common/PageHeader";
 import { Select } from "@/components/form";
 import { useConfirm } from "@/components/common/ConfirmProvider";
 
@@ -214,29 +215,20 @@ export const ReviewCyclesPage: React.FC = () => {
 
   return (
     <div className="animate-fade-in">
-      {/* Header */}
-      <div className="flex items-center justify-between mb-6">
-        <div className="flex items-center gap-3">
-          <div className="p-2.5 bg-violet-100 dark:bg-violet-900/40 rounded-xl">
-            <ClipboardCheck
-              size={22}
-              className="text-violet-600 dark:text-violet-400"
-            />
-          </div>
-          <div>
-            <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-              {t("goals.reviews.title")}
-            </h1>
-            <p className="text-sm text-slate-500 dark:text-slate-400">
-              {t("goals.reviews.subtitle")}
-            </p>
-          </div>
-        </div>
-        <Button size="xl" onClick={() => setShowCreate(true)}>
-          <Plus size={16} />
-          {t("goals.reviews.newCycle")}
-        </Button>
-      </div>
+      <PageHeader
+        className="mb-6"
+        title={t("goals.reviews.title")}
+        subtitle={t("goals.reviews.subtitle")}
+        actions={
+          <Button
+            size="xl"
+            onClick={() => setShowCreate(true)}
+            icon={<Plus className="w-4 h-4" />}
+          >
+            {t("goals.reviews.newCycle")}
+          </Button>
+        }
+      />
 
       {/* Filters */}
       <div className="flex items-center gap-3 mb-4">

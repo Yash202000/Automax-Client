@@ -4,10 +4,8 @@ import { useParams, Link, useNavigate } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
-  ArrowLeft,
   AlertCircle,
   Loader2,
-  LayoutDashboard,
   Target,
   Building2,
   Layers,
@@ -53,6 +51,7 @@ import {
 import type { KpiAnnualRollupRow } from "../../../types/kpi";
 import { KpiNoAccess } from "../../../components/kpi/KpiNoAccess";
 import { Select } from "@/components/form";
+import { PageHeader } from "@/components/common/PageHeader";
 import { isKpiAccessDenied } from "../../../utils/kpiAccess";
 import { EmptyState } from "@/components/common/EmptyState";
 
@@ -256,49 +255,42 @@ export const KpiSingleDashboardPage: React.FC = () => {
 
   return (
     <div className="space-y-6 animate-fade-in">
-      {/* Back Link */}
-      <Link
-        to={`/goals/kpi/dictionary/${type}/${id}`}
-        className="inline-flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300 transition-colors"
-      >
-        <ArrowLeft className="w-4 h-4 rtl:-rotate-180" />
-        {t("kpi.dictionary.backToKpi", "Back to KPI")}
-      </Link>
+      <PageHeader
+        back={{
+          to: `/goals/kpi/dictionary/${type}/${id}`,
+          label: t("kpi.dictionary.backToKpi", "Back to KPI"),
+          showLabel: true,
+        }}
+        title={
+          <>
+            {card.code} - {card.name_en}
+          </>
+        }
+        titleExtra={
+          <span
+            className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium ${typeColorMap[card.type] ?? ""}`}
+          >
+            {t(`kpi.dictionary.${card.type}`, card.type)}
+          </span>
+        }
+        subtitle={
+          <>
+            {card.name_ar && (
+              <span
+                dir="rtl"
+                className="block text-sm text-slate-600 dark:text-slate-300 mb-1"
+              >
+                {card.name_ar}
+              </span>
+            )}
+            {t("kpi.dashboard.singleSubtitle", "KPI Performance Dashboard")}
+          </>
+        }
+      />
 
-      {/* Header */}
+      {/* Info tiles */}
       <div className="rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 p-6">
-        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
-          <div className="flex items-start gap-3 min-w-0">
-            <div className="p-2 rounded-lg bg-blue-500/10 shrink-0">
-              <LayoutDashboard className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-            </div>
-            <div className="min-w-0">
-              <div className="flex items-center flex-wrap gap-2 mb-1">
-                <h1 className="text-xl font-bold text-slate-900 dark:text-white">
-                  {card.code} - {card.name_en}
-                </h1>
-                <span
-                  className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium ${typeColorMap[card.type] ?? ""}`}
-                >
-                  {t(`kpi.dictionary.${card.type}`, card.type)}
-                </span>
-              </div>
-              {card.name_ar && (
-                <p
-                  dir="rtl"
-                  className="text-sm text-slate-600 dark:text-slate-300 mb-1"
-                >
-                  {card.name_ar}
-                </p>
-              )}
-              <p className="text-sm text-slate-500 dark:text-slate-400">
-                {t("kpi.dashboard.singleSubtitle", "KPI Performance Dashboard")}
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mt-6 pt-6 border-t border-slate-200 dark:border-slate-700/60">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {infoTiles.map((tile, i) => (
             <div key={i} className="flex items-center gap-3">
               <div

@@ -8,13 +8,15 @@ import {
 } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { ChevronLeft, ChevronRight, Search } from "lucide-react";
+import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { Card, TreeSelect } from "@/components/ui";
 import { Button } from "@/ui/button";
 import { Select } from "@/components/form";
 import type { TreeSelectNode } from "@/components/ui";
 import { DeleteDraftDialog } from "@/components/incidents/drafts";
 import { cn } from "@/lib/utils";
+import { PageHeader } from "@/components/common/PageHeader";
+import { PageToolbar } from "@/components/common/PageToolbar";
 import {
   DEFAULT_DRAFT_SETTINGS,
   INCIDENT_DRAFTS_QUERY_KEY,
@@ -28,9 +30,6 @@ import { draftPath, draftPublishPath } from "@/hooks/useIncidentDraft";
 
 const PAGE_SIZE = 10;
 type Sort = NonNullable<IncidentDraftFilter["sort"]>;
-
-const selectClass =
-  "h-10 w-full px-3 rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--background))] text-sm focus:ring-2 focus:ring-primary focus:border-transparent";
 
 /** My Drafts: the current user's saved forms; visible to nobody else. */
 export function MyDraftsPage() {
@@ -144,68 +143,66 @@ export function MyDraftsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold">
-            {t("drafts.title", "My Drafts")}
-          </h1>
-          <p className={muted}>
-            {t(
-              "drafts.subtitle",
-              "Drafts are saved only for you. They are not incidents yet and do not appear in status counts or workflows.",
-            )}
-          </p>
-        </div>
-        <Button size="xl" onClick={() => navigate("/incidents/new")}>
-          {t("sidebar.newIncident")}
-        </Button>
-      </div>
+      <PageHeader
+        title={t("drafts.title", "My Drafts")}
+        subtitle={t(
+          "drafts.subtitle",
+          "Drafts are saved only for you. They are not incidents yet and do not appear in status counts or workflows.",
+        )}
+        actions={
+          <Button
+            size="xl"
+            icon={<Plus className="w-4 h-4" />}
+            onClick={() => navigate("/incidents/new")}
+          >
+            {t("sidebar.newIncident")}
+          </Button>
+        }
+      />
 
-      <div className="grid grid-cols-1 md:grid-cols-[1fr_220px_200px] gap-3">
-        <div className="relative">
-          <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[hsl(var(--muted-foreground))]" />
-          <input
-            type="search"
-            value={search}
-            onChange={(e) => {
-              setSearch(e.target.value);
+      <PageToolbar
+        search={search}
+        onSearchChange={(value) => {
+          setSearch(value);
+          setPage(1);
+        }}
+        searchPlaceholder={t(
+          "drafts.searchPlaceholder",
+          "Search by draft ID, caller name or phone",
+        )}
+      >
+        <div className="w-full sm:w-[220px]">
+          <TreeSelect
+            data={classificationTree}
+            value={classificationId}
+            onChange={(id) => {
+              setClassificationId(id);
               setPage(1);
             }}
-            placeholder={t(
-              "drafts.searchPlaceholder",
-              "Search by draft ID, caller name or phone",
-            )}
-            className={`${selectClass} ps-9`}
+            placeholder={t("drafts.allClassifications", "All classifications")}
           />
         </div>
-        <TreeSelect
-          data={classificationTree}
-          value={classificationId}
-          onChange={(id) => {
-            setClassificationId(id);
-            setPage(1);
-          }}
-          placeholder={t("drafts.allClassifications", "All classifications")}
-        />
-        <Select
-          value={sort}
-          onChange={(v) => {
-            setSort(v as Sort);
-            setPage(1);
-          }}
-          aria-label={t("drafts.sort", "Sort")}
-          options={[
-            {
-              value: "updated_desc",
-              label: t("drafts.sortNewest", "Last updated: newest"),
-            },
-            {
-              value: "updated_asc",
-              label: t("drafts.sortOldest", "Last updated: oldest"),
-            },
-          ]}
-        />
-      </div>
+        <div className="w-full sm:w-[200px]">
+          <Select
+            value={sort}
+            onChange={(v) => {
+              setSort(v as Sort);
+              setPage(1);
+            }}
+            aria-label={t("drafts.sort", "Sort")}
+            options={[
+              {
+                value: "updated_desc",
+                label: t("drafts.sortNewest", "Last updated: newest"),
+              },
+              {
+                value: "updated_asc",
+                label: t("drafts.sortOldest", "Last updated: oldest"),
+              },
+            ]}
+          />
+        </div>
+      </PageToolbar>
       {classificationId && (
         <button
           type="button"

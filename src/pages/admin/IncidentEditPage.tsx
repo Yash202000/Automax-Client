@@ -23,6 +23,7 @@ import {
   ModalFooter,
 } from "../../components/ui";
 import { Button } from "@/ui/button";
+import { PageHeader } from "@/components/common/PageHeader";
 import { LocationPicker } from "../../components/ui/LocationPicker";
 import { LocationPickerModal } from "../../components/ui/LocationPickerModal";
 import type { TreeSelectNode, LocationData } from "../../components/ui";
@@ -963,25 +964,22 @@ export function IncidentEditPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-4">
-        <Button
-          className="text-muted-foreground"
-          variant="ghost"
-          size="lg"
-          onClick={() => navigate(`/incidents/${id}`)}
-        >
-          <ArrowLeft className="w-4 h-4" />
-        </Button>
-        <div>
-          <h1 className="text-2xl font-bold">{t("incidents.editIncident")}</h1>
-          <p className="text-gray-600">
+      <PageHeader
+        title={t("incidents.editIncident")}
+        subtitle={
+          <>
             {t("incidents.editIncidentSubtitle")}{" "}
             <span className="font-medium text-[hsl(var(--primary))]">
               #{incident.incident_number}
             </span>
-          </p>
-        </div>
-      </div>
+          </>
+        }
+        back={{
+          to: `/incidents/${id}`,
+          label: t("common.back"),
+          showLabel: true,
+        }}
+      />
 
       <form onSubmit={handleSubmit} noValidate>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

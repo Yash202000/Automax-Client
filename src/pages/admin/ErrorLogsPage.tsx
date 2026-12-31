@@ -317,8 +317,8 @@ export const ErrorLogsPage: React.FC = () => {
           onToggle={() => setShowFilters(!showFilters)}
           onClear={ClearFilters}
           clearVisible={activeFilterCount > 0 || !!filter.search}
-          label={t("common.filter")}
-          clearLabel={t("common.clear")}
+          label={t("common.filters", "Filters")}
+          clearLabel={t("errorLogs.clearFilters", "Clear all filters")}
         />
         <RefreshButton
           onClick={() => refetch()}

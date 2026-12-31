@@ -47,6 +47,7 @@ import { cn, getLocalizedName } from "@/lib/utils";
 import { Select } from "@/components/form";
 import { resolveSourceLabel } from "@/utils/sourceLabel";
 import { EmptyState } from "@/components/common/EmptyState";
+import { PageHeader } from "@/components/common/PageHeader";
 
 export const ComplaintDetailPage: React.FC = () => {
   const { t, i18n } = useTranslation();
@@ -501,87 +502,74 @@ export const ComplaintDetailPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
-        <div>
-          <button
-            onClick={() => navigate("/complaints")}
-            className="flex items-center gap-2 text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] text-sm mb-3 transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            {t("common.backToComplaints", "Back to Complaints")}
-          </button>
-          <div className="flex items-center gap-3">
-            <div>
-              <p className="text-sm font-medium text-primary mb-0.5 flex items-center gap-2">
-                {complaint.incident_number}
-                {complaint.current_state && (
-                  <span
-                    className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium"
-                    style={{
-                      backgroundColor: complaint.current_state.color
-                        ? `${complaint.current_state.color}20`
-                        : "hsl(var(--muted))",
-                      color:
-                        complaint.current_state.color ||
-                        "hsl(var(--foreground))",
-                    }}
-                  >
-                    {getLocalizedName(complaint.current_state)}
-                  </span>
-                )}
-              </p>
-              <h1 className="text-2xl font-bold text-[hsl(var(--foreground))]">
-                {complaint.title}
-              </h1>
-            </div>
-          </div>
-        </div>
-        <div className="flex items-center gap-3 flex-wrap">
-          {availableTransitions.length > 0 && (
-            <div>
-              <div className="flex flex-wrap gap-2">
-                {availableTransitions
-                  .filter((t) => t.can_execute)
-                  .map((transition: any) => (
-                    <Button
-                      key={transition.transition.id}
-                      size="lg"
-                      variant={"outline"}
-                      onClick={() => handleTransitionClick(transition)}
-                      icon={<Play className="w-4 h-4" />}
-                    >
-                      {getLocalizedName(transition.transition)}
-                    </Button>
-                  ))}
-              </div>
-            </div>
-          )}
-          <Button
-            className="text-muted-foreground"
-            variant="ghost"
-            size="lg"
-            onClick={() => refetch()}
-            loading={isRefetching}
-            icon={<RefreshCw className="w-4 h-4" />}
-          >
-            {t("common.refresh", "Refresh")}
-          </Button>
-          {settingsResponse?.data?.show_evaluate_button &&
-            complaint.current_state?.state_type === "terminal" && (
-              <Button
-                variant="outline"
-                size="lg"
-                onClick={() => evaluateMutation.mutate()}
-                loading={evaluateMutation.isPending}
-                icon={<ThumbsUp className="w-4 h-4" />}
+      <PageHeader
+        title={complaint.title}
+        back={{
+          to: "/complaints",
+          label: t("common.backToComplaints", "Back to Complaints"),
+          showLabel: true,
+        }}
+        titleExtra={
+          <>
+            <span className="text-sm font-medium text-primary">
+              {complaint.incident_number}
+            </span>
+            {complaint.current_state && (
+              <span
+                className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium"
+                style={{
+                  backgroundColor: complaint.current_state.color
+                    ? `${complaint.current_state.color}20`
+                    : "hsl(var(--muted))",
+                  color:
+                    complaint.current_state.color || "hsl(var(--foreground))",
+                }}
               >
-                {t("complaints.evaluate", "Evaluate")} (
-                {complaint.evaluation_count || 0})
-              </Button>
+                {getLocalizedName(complaint.current_state)}
+              </span>
             )}
-        </div>
-      </div>
+          </>
+        }
+        actions={
+          <>
+            {availableTransitions
+              .filter((t) => t.can_execute)
+              .map((transition: any) => (
+                <Button
+                  key={transition.transition.id}
+                  size="xl"
+                  variant="outline"
+                  onClick={() => handleTransitionClick(transition)}
+                  icon={<Play className="w-4 h-4" />}
+                >
+                  {getLocalizedName(transition.transition)}
+                </Button>
+              ))}
+            <Button
+              variant="outline"
+              size="xl"
+              onClick={() => refetch()}
+              loading={isRefetching}
+              icon={<RefreshCw className="w-4 h-4" />}
+            >
+              {t("common.refresh", "Refresh")}
+            </Button>
+            {settingsResponse?.data?.show_evaluate_button &&
+              complaint.current_state?.state_type === "terminal" && (
+                <Button
+                  variant="outline"
+                  size="xl"
+                  onClick={() => evaluateMutation.mutate()}
+                  loading={evaluateMutation.isPending}
+                  icon={<ThumbsUp className="w-4 h-4" />}
+                >
+                  {t("complaints.evaluate", "Evaluate")} (
+                  {complaint.evaluation_count || 0})
+                </Button>
+              )}
+          </>
+        }
+      />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Main Content */}

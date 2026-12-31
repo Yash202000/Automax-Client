@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import { ArrowLeft, Copy, Plus, Save } from "lucide-react";
+import { Copy, Plus, Save } from "lucide-react";
 
 import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -21,6 +21,7 @@ import {
 import { toast } from "sonner";
 import { useSettings } from "@/contexts/SettingsContext";
 import { Input, Select, Textarea } from "@/components/form";
+import { PageHeader } from "@/components/common/PageHeader";
 
 const getErrorMessage = (error: unknown, fallback: string) => {
   const apiError = error as {
@@ -436,25 +437,15 @@ export default function TemplateFormPage() {
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <Button variant="outline" size="icon-xl" onClick={() => navigate(-1)}>
-            <ArrowLeft className="w-4 h-4" />
-          </Button>
-
-          <div>
-            <h1 className="text-2xl font-bold">
-              {isEdit
-                ? t("notificationTemplates.editTitle")
-                : t("notificationTemplates.createTitle")}
-            </h1>
-
-            <p className="text-sm text-muted-foreground">
-              {t("notificationTemplates.subtitle")}
-            </p>
-          </div>
-        </div>
-      </div>
+      <PageHeader
+        back={{ onClick: () => navigate(-1), label: t("common.back", "Back") }}
+        title={
+          isEdit
+            ? t("notificationTemplates.editTitle")
+            : t("notificationTemplates.createTitle")
+        }
+        subtitle={t("notificationTemplates.subtitle")}
+      />
 
       <Card className="p-6 space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">

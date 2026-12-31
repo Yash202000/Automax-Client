@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import {
   FileText,
-  Search,
   Loader2,
   CheckCircle,
   Clock,
@@ -12,6 +11,9 @@ import { useKpiCardDefinitions } from "../../../hooks/useKpi";
 import { exportToExcel } from "../../../utils/exportExcel";
 import type { KpiCardDef } from "../../../types/kpi";
 import { Select } from "@/components/form";
+import { Button } from "@/ui/button";
+import { PageHeader } from "@/components/common/PageHeader";
+import { PageToolbar } from "@/components/common/PageToolbar";
 
 export const KpiReportPage: React.FC = () => {
   const [typeFilter, setTypeFilter] = useState<string>("");
@@ -30,55 +32,41 @@ export const KpiReportPage: React.FC = () => {
 
   return (
     <div className="space-y-6 animate-fade-in">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="p-2 rounded-lg bg-indigo-500/10">
-            <FileText className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
-          </div>
-          <div>
-            <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-              KPI Card Definitions Report
-            </h1>
-            <p className="text-sm text-slate-500 dark:text-slate-400">
-              Complete listing of all KPI definitions across strategic,
-              operational, and award types
-            </p>
-          </div>
-        </div>
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() =>
-              exportToExcel(
-                items as unknown as Record<string, unknown>[],
-                "KPI_Report",
-              )
-            }
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg border border-slate-300 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
-          >
-            <Download className="w-4 h-4" />
-            Export
-          </button>
-          <button
-            onClick={handlePrint}
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg border border-slate-300 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
-          >
-            <Printer className="w-4 h-4" />
-            Print
-          </button>
-        </div>
-      </div>
+      <PageHeader
+        title="KPI Card Definitions Report"
+        subtitle="Complete listing of all KPI definitions across strategic, operational, and award types"
+        actions={
+          <>
+            <Button
+              variant="outline"
+              size="xl"
+              icon={<Download className="w-4 h-4" />}
+              onClick={() =>
+                exportToExcel(
+                  items as unknown as Record<string, unknown>[],
+                  "KPI_Report",
+                )
+              }
+            >
+              Export
+            </Button>
+            <Button
+              variant="outline"
+              size="xl"
+              icon={<Printer className="w-4 h-4" />}
+              onClick={handlePrint}
+            >
+              Print
+            </Button>
+          </>
+        }
+      />
 
-      <div className="flex items-center gap-4 flex-wrap">
-        <div className="relative">
-          <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search KPIs..."
-            className="ps-9 pe-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 w-72"
-          />
-        </div>
+      <PageToolbar
+        search={search}
+        onSearchChange={setSearch}
+        searchPlaceholder="Search KPIs..."
+      >
         <Select
           value={typeFilter}
           onChange={(v) => setTypeFilter(v)}
@@ -94,7 +82,7 @@ export const KpiReportPage: React.FC = () => {
         <span className="text-sm text-slate-500">
           {items.length} KPI{items.length !== 1 ? "s" : ""} found
         </span>
-      </div>
+      </PageToolbar>
 
       <div className="rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 overflow-hidden print:border-none">
         {isLoading ? (

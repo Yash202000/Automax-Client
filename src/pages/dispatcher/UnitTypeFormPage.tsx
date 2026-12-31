@@ -3,15 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { format, startOfToday } from "date-fns";
-import {
-  ArrowLeft,
-  Layers,
-  Gauge,
-  Palette,
-  ImagePlus,
-  Trash2,
-  Truck,
-} from "lucide-react";
+import { Layers, Gauge, Palette, ImagePlus, Trash2, Truck } from "lucide-react";
 import { toast } from "sonner";
 import {
   unitTypeApi,
@@ -32,6 +24,7 @@ import { STATUS_LABELS } from "./unitStatus";
 import { parseApiError } from "./apiError";
 import { DispatchIcon } from "./DispatchIcon";
 import { Input, Select } from "@/components/form";
+import { PageHeader } from "@/components/common/PageHeader";
 
 const MAX_ICON_BYTES = 2 * 1024 * 1024;
 const ICON_TYPES = ["image/png", "image/jpeg", "image/svg+xml"];
@@ -267,20 +260,17 @@ const UnitTypeFormPageInner: React.FC<{ id?: string; existing?: UnitType }> = ({
 
   return (
     <div className="space-y-6 max-w-5xl mx-auto">
-      <div className="flex items-center gap-3">
-        <button
-          onClick={goBack}
-          title={t("unitManagement.backToUnitTypes", "Back to unit types")}
-          className="p-2 rounded-lg text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))] transition-colors"
-        >
-          <ArrowLeft className="w-5 h-5 rtl:-scale-x-100" />
-        </button>
-        <h1 className="text-2xl font-bold text-[hsl(var(--foreground))]">
-          {isEdit
+      <PageHeader
+        back={{
+          onClick: goBack,
+          label: t("unitManagement.backToUnitTypes", "Back to unit types"),
+        }}
+        title={
+          isEdit
             ? t("unitManagement.editUnitType", "Edit Unit Type")
-            : t("unitManagement.addUnitType", "Add Unit Type")}
-        </h1>
-      </div>
+            : t("unitManagement.addUnitType", "Add Unit Type")
+        }
+      />
 
       <Section
         icon={Layers}

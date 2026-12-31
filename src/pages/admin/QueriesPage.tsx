@@ -3,14 +3,12 @@ import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { useNavigate, useSearchParams, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
-  Search,
   ChevronLeft,
   ChevronRight,
   RefreshCw,
   Eye,
   CheckCircle2,
   XCircle,
-  Filter,
   Calendar,
   User,
   Building2,
@@ -45,6 +43,12 @@ import { usePermissions } from "../../hooks/usePermissions";
 import { PERMISSIONS } from "../../constants/permissions";
 import { useAuthStore } from "@/stores/authStore";
 import { EmptyState } from "@/components/common/EmptyState";
+import { PageHeader } from "@/components/common/PageHeader";
+import {
+  PageToolbar,
+  FilterToggle,
+  RefreshButton,
+} from "@/components/common/PageToolbar";
 
 // Column configuration
 
@@ -383,6 +387,18 @@ export const QueriesPage: React.FC<QueriesPageProps> = ({ listType }) => {
     (filter.department_ids && filter.department_ids.length > 0)
   );
 
+  // Panel filters only (search is not counted).
+  const activeFilterCount = [
+    filter.workflow_id,
+    filter.current_state_id,
+    filter.source,
+    filter.assignee_id,
+    filter.department_ids?.length,
+    filter.classification_ids?.length,
+    filter.location_ids?.length,
+    filter.priority !== undefined,
+  ].filter(Boolean).length;
+
   const formatDate = (dateStr?: string) => {
     if (!dateStr) return "-";
     return new Date(dateStr).toLocaleDateString("en-US", {
@@ -419,311 +435,282 @@ export const QueriesPage: React.FC<QueriesPageProps> = ({ listType }) => {
 
   return (
     <div className="space-y-6">
-      {/* Page Header */}
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-3 mb-1">
-            <div className="p-2 rounded-lg bg-primary/10">
-              <HelpCircle className="w-5 h-5 text-primary" />
-            </div>
-            <h1 className="text-2xl font-bold text-[hsl(var(--foreground))]">
-              {statusFilter
-                ? `${statusFilter} ${t("queries.title")}`
-                : pageTitle}
-            </h1>
-          </div>
-          <p className="text-[hsl(var(--muted-foreground))] mt-1 ml-12">
-            {statusFilter
-              ? `${t("queries.showingStatus")}: ${statusFilter}`
-              : pageDescription}
-          </p>
-        </div>
-        <div className="flex items-center gap-3">
-          <Button
-            variant="outline"
-            size="lg"
-            onClick={() => refetch()}
-            loading={isFetching}
-            icon={!isFetching ? <RefreshCw className="w-4 h-4" /> : undefined}
-          >
-            {t("common.refresh")}
-          </Button>
-          {canCreateQuery && (
+      <PageHeader
+        title={
+          statusFilter ? `${statusFilter} ${t("queries.title")}` : pageTitle
+        }
+        subtitle={
+          statusFilter
+            ? `${t("queries.showingStatus")}: ${statusFilter}`
+            : pageDescription
+        }
+        actions={
+          canCreateQuery && (
             <Button
-              size="lg"
+              size="xl"
               icon={<Plus className="w-4 h-4" />}
               onClick={() => setShowCreateModal(true)}
             >
               {t("queries.createQuery")}
             </Button>
-          )}
-        </div>
-      </div>
+          )
+        }
+      />
 
       {/* Filters Bar */}
-      <div className="bg-[hsl(var(--card))] rounded-xl border border-[hsl(var(--border))] p-4 shadow-sm">
-        <div className="flex flex-col sm:flex-row gap-4">
-          <div className="relative flex-1">
-            <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-[hsl(var(--muted-foreground))] w-5 h-5" />
-            <input
-              type="text"
-              placeholder={t("queries.searchPlaceholder")}
-              value={filter.search || ""}
-              onChange={(e) =>
-                handleFilterChange("search", e.target.value || undefined)
-              }
-              className="w-full pl-12 pr-4 py-3 bg-[hsl(var(--muted)/0.5)] border border-[hsl(var(--border))] rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary focus:bg-[hsl(var(--background))] transition-all text-sm text-[hsl(var(--foreground))] placeholder:text-[hsl(var(--muted-foreground))]"
-            />
-          </div>
-          <div className="flex items-center gap-2">
-            {!isScopedList && (
-              <Button
-                variant={showFilters ? "secondary" : "outline"}
-                size="lg"
-                icon={<Filter className="w-4 h-4" />}
-                onClick={() => setShowFilters(!showFilters)}
-              >
-                {t("common.filters")}
-                {hasActiveFilters && (
-                  <span className="ml-1 w-2 h-2 rounded-full bg-primary" />
-                )}
-              </Button>
-            )}
-            {hasActiveFilters && canViewAllQueries && !isScopedList && (
-              <Button
-                className="text-muted-foreground"
-                variant="ghost"
-                size="lg"
-                onClick={clearFilters}
-              >
-                {t("common.clear")}
-              </Button>
-            )}
-            {/* Column Configuration */}
-            <div className="relative" ref={columnConfigRef}>
-              <Button
-                variant={showColumnConfig ? "secondary" : "outline"}
-                size="lg"
-                icon={<Settings2 className="w-4 h-4" />}
-                onClick={() => setShowColumnConfig(!showColumnConfig)}
-              >
-                {t("common.columns")}
-                <span className="ml-1 text-xs text-[hsl(var(--muted-foreground))]">
-                  ({visibleColumnCount})
-                </span>
-              </Button>
-              {showColumnConfig && (
-                <div className="absolute right-0 top-full mt-2 w-56 bg-[hsl(var(--card))] rounded-xl border border-[hsl(var(--border))] shadow-xl z-50 overflow-hidden">
-                  <div className="px-4 py-3 border-b border-[hsl(var(--border))] bg-[hsl(var(--muted)/0.3)]">
-                    <p className="text-sm font-semibold text-[hsl(var(--foreground))]">
-                      {t("common.configureColumns")}
-                    </p>
-                    <p className="text-xs text-[hsl(var(--muted-foreground))] mt-0.5">
-                      {t("common.toggleColumnVisibility")}
-                    </p>
-                  </div>
-                  <div className="py-2 max-h-64 overflow-y-auto">
-                    {columns.map((col) => (
-                      <button
-                        key={col.id}
-                        onClick={() => toggleColumn(col.id)}
-                        disabled={col.required}
-                        className={cn(
-                          "w-full flex items-center gap-3 px-4 py-2.5 text-sm transition-colors",
-                          col.required
-                            ? "opacity-50 cursor-not-allowed"
-                            : "hover:bg-[hsl(var(--muted)/0.5)]",
-                        )}
-                      >
-                        <div
-                          className={cn(
-                            "w-5 h-5 rounded-md border-2 flex items-center justify-center transition-all",
-                            col.visible
-                              ? "bg-primary border-primary"
-                              : "border-[hsl(var(--border))]",
-                          )}
-                        >
-                          {col.visible && (
-                            <Check className="w-3.5 h-3.5 text-white" />
-                          )}
-                        </div>
-                        <span
-                          className={cn(
-                            "flex-1 text-start",
-                            col.visible
-                              ? "text-[hsl(var(--foreground))]"
-                              : "text-[hsl(var(--muted-foreground))]",
-                          )}
-                        >
-                          {col.label}
-                        </span>
-                        {col.required && (
-                          <span className="text-xs text-[hsl(var(--muted-foreground))]">
-                            {t("common.required")}
-                          </span>
-                        )}
-                      </button>
-                    ))}
-                  </div>
-                  <div className="px-4 py-3 border-t border-[hsl(var(--border))] bg-[hsl(var(--muted)/0.3)]">
-                    <button
-                      onClick={() => setColumns(defaultColumns)}
-                      className="text-xs text-primary hover:text-primary/90 font-medium"
-                    >
-                      {t("common.resetToDefaults")}
-                    </button>
-                  </div>
+      <PageToolbar
+        search={filter.search || ""}
+        onSearchChange={(value) =>
+          handleFilterChange("search", value || undefined)
+        }
+        searchPlaceholder={t("queries.searchPlaceholder")}
+        panel={
+          showFilters &&
+          !isScopedList && (
+            <div className="space-y-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div>
+                  <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
+                    {t("common.workflow")}
+                  </label>
+                  <Select
+                    value={filter.workflow_id || ""}
+                    onChange={(v) =>
+                      handleFilterChange("workflow_id", v || undefined)
+                    }
+                    options={[
+                      { value: "", label: t("common.allWorkflows") },
+                      ...(workflowsData?.data ?? []).map(
+                        (workflow: Workflow) => ({
+                          value: String(workflow.id),
+                          label: getLocalizedName(workflow),
+                        }),
+                      ),
+                    ]}
+                  />
                 </div>
-              )}
+                <div>
+                  <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
+                    {t("common.state")}
+                  </label>
+                  <Select
+                    value={filter.current_state_id || ""}
+                    onChange={(v) =>
+                      handleFilterChange("current_state_id", v || undefined)
+                    }
+                    disabled={!canViewAllQueries && hasUrlFilter}
+                    options={[
+                      { value: "", label: t("common.allStates") },
+                      ...uniqueStates.map((state: WorkflowState) => ({
+                        value: String(state.id),
+                        label: getLocalizedName(state),
+                      })),
+                    ]}
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
+                    {t("common.source")}
+                  </label>
+                  <Select
+                    value={filter.source || ""}
+                    onChange={(v) =>
+                      handleFilterChange("source", v || undefined)
+                    }
+                    options={[
+                      { value: "", label: t("common.allChannels") },
+                      { value: "phone", label: t("channels.phone") },
+                      { value: "email", label: t("channels.email") },
+                      { value: "web", label: t("channels.web") },
+                      { value: "mobile", label: t("channels.mobile") },
+                      { value: "in_person", label: t("channels.inPerson") },
+                      { value: "Chatbot", label: t("channels.chatbot") },
+                    ]}
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
+                    {t("common.assignee")}
+                  </label>
+                  <Select
+                    value={filter.assignee_id || ""}
+                    onChange={(v) =>
+                      handleFilterChange("assignee_id", v || undefined)
+                    }
+                    options={[
+                      { value: "", label: t("common.allAssignees") },
+                      ...(usersData?.data ?? []).map((user: UserType) => ({
+                        value: String(user.id),
+                        label: user.first_name
+                          ? `${user.first_name} ${user.last_name || ""}`
+                          : user.username,
+                      })),
+                    ]}
+                  />
+                </div>
+                <MultiTreeSelect
+                  data={departmentsData?.data || []}
+                  selectedIds={filter.department_ids || []}
+                  onSelectionChange={(ids) =>
+                    setFilter((prev) => ({
+                      ...prev,
+                      department_ids: ids.length ? ids : undefined,
+                      page: 1,
+                    }))
+                  }
+                  label={t("common.department")}
+                  placeholder={t("common.allDepartments")}
+                  leafOnly
+                />
+                <MultiTreeSelect
+                  data={classificationsData?.data || []}
+                  selectedIds={filter.classification_ids || []}
+                  onSelectionChange={(ids) =>
+                    setFilter((prev) => ({
+                      ...prev,
+                      classification_ids: ids.length ? ids : undefined,
+                      page: 1,
+                    }))
+                  }
+                  label={t("common.classification")}
+                  placeholder={t("common.allClassifications")}
+                  leafOnly
+                />
+                <MultiTreeSelect
+                  data={locationsData?.data || []}
+                  selectedIds={filter.location_ids || []}
+                  onSelectionChange={(ids) =>
+                    setFilter((prev) => ({
+                      ...prev,
+                      location_ids: ids.length ? ids : undefined,
+                      page: 1,
+                    }))
+                  }
+                  label={t("common.location")}
+                  placeholder={t("common.allLocations")}
+                  leafOnly
+                />
+                <div>
+                  <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
+                    {t("common.priority")}
+                  </label>
+                  <Select
+                    value={String(filter.priority ?? "")}
+                    onChange={(v) =>
+                      handleFilterChange(
+                        "priority",
+                        v === "" ? undefined : Number(v),
+                      )
+                    }
+                    options={[
+                      { value: "", label: t("common.allPriorities") },
+                      { value: "1", label: t("priorities.critical") },
+                      { value: "2", label: t("priorities.high") },
+                      { value: "3", label: t("priorities.medium") },
+                      { value: "4", label: t("priorities.low") },
+                      { value: "5", label: t("priorities.veryLow") },
+                    ]}
+                  />
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
-
-        {/* Expanded Filters */}
-        {showFilters && !isScopedList && (
-          <div className="mt-4 pt-4 border-t border-[hsl(var(--border))] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div>
-              <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
-                {t("common.workflow")}
-              </label>
-              <Select
-                value={filter.workflow_id || ""}
-                onChange={(v) =>
-                  handleFilterChange("workflow_id", v || undefined)
-                }
-                options={[
-                  { value: "", label: t("common.allWorkflows") },
-                  ...(workflowsData?.data ?? []).map((workflow: Workflow) => ({
-                    value: String(workflow.id),
-                    label: getLocalizedName(workflow),
-                  })),
-                ]}
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
-                {t("common.state")}
-              </label>
-              <Select
-                value={filter.current_state_id || ""}
-                onChange={(v) =>
-                  handleFilterChange("current_state_id", v || undefined)
-                }
-                disabled={!canViewAllQueries && hasUrlFilter}
-                options={[
-                  { value: "", label: t("common.allStates") },
-                  ...uniqueStates.map((state: WorkflowState) => ({
-                    value: String(state.id),
-                    label: getLocalizedName(state),
-                  })),
-                ]}
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
-                {t("common.source")}
-              </label>
-              <Select
-                value={filter.source || ""}
-                onChange={(v) => handleFilterChange("source", v || undefined)}
-                options={[
-                  { value: "", label: t("common.allChannels") },
-                  { value: "phone", label: t("channels.phone") },
-                  { value: "email", label: t("channels.email") },
-                  { value: "web", label: t("channels.web") },
-                  { value: "mobile", label: t("channels.mobile") },
-                  { value: "in_person", label: t("channels.inPerson") },
-                  { value: "Chatbot", label: t("channels.chatbot") },
-                ]}
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
-                {t("common.assignee")}
-              </label>
-              <Select
-                value={filter.assignee_id || ""}
-                onChange={(v) =>
-                  handleFilterChange("assignee_id", v || undefined)
-                }
-                options={[
-                  { value: "", label: t("common.allAssignees") },
-                  ...(usersData?.data ?? []).map((user: UserType) => ({
-                    value: String(user.id),
-                    label: user.first_name
-                      ? `${user.first_name} ${user.last_name || ""}`
-                      : user.username,
-                  })),
-                ]}
-              />
-            </div>
-            <MultiTreeSelect
-              data={departmentsData?.data || []}
-              selectedIds={filter.department_ids || []}
-              onSelectionChange={(ids) =>
-                setFilter((prev) => ({
-                  ...prev,
-                  department_ids: ids.length ? ids : undefined,
-                  page: 1,
-                }))
-              }
-              label={t("common.department")}
-              placeholder={t("common.allDepartments")}
-              leafOnly
-            />
-            <MultiTreeSelect
-              data={classificationsData?.data || []}
-              selectedIds={filter.classification_ids || []}
-              onSelectionChange={(ids) =>
-                setFilter((prev) => ({
-                  ...prev,
-                  classification_ids: ids.length ? ids : undefined,
-                  page: 1,
-                }))
-              }
-              label={t("common.classification")}
-              placeholder={t("common.allClassifications")}
-              leafOnly
-            />
-            <MultiTreeSelect
-              data={locationsData?.data || []}
-              selectedIds={filter.location_ids || []}
-              onSelectionChange={(ids) =>
-                setFilter((prev) => ({
-                  ...prev,
-                  location_ids: ids.length ? ids : undefined,
-                  page: 1,
-                }))
-              }
-              label={t("common.location")}
-              placeholder={t("common.allLocations")}
-              leafOnly
-            />
-            <div>
-              <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
-                {t("common.priority")}
-              </label>
-              <Select
-                value={String(filter.priority ?? "")}
-                onChange={(v) =>
-                  handleFilterChange(
-                    "priority",
-                    v === "" ? undefined : Number(v),
-                  )
-                }
-                options={[
-                  { value: "", label: t("common.allPriorities") },
-                  { value: "1", label: t("priorities.critical") },
-                  { value: "2", label: t("priorities.high") },
-                  { value: "3", label: t("priorities.medium") },
-                  { value: "4", label: t("priorities.low") },
-                  { value: "5", label: t("priorities.veryLow") },
-                ]}
-              />
-            </div>
-          </div>
+          )
+        }
+      >
+        {!isScopedList && (
+          <FilterToggle
+            open={showFilters}
+            activeCount={activeFilterCount}
+            onToggle={() => setShowFilters(!showFilters)}
+            onClear={clearFilters}
+            clearVisible={hasActiveFilters && canViewAllQueries}
+            label={t("common.filters")}
+            clearLabel={t("common.clear")}
+          />
         )}
-      </div>
+        {/* Column Configuration */}
+        <div className="relative" ref={columnConfigRef}>
+          <Button
+            variant={showColumnConfig ? "secondary" : "outline"}
+            size="lg"
+            icon={<Settings2 className="w-4 h-4" />}
+            onClick={() => setShowColumnConfig(!showColumnConfig)}
+          >
+            {t("common.columns")}
+            <span className="ml-1 text-xs text-[hsl(var(--muted-foreground))]">
+              ({visibleColumnCount})
+            </span>
+          </Button>
+          {showColumnConfig && (
+            <div className="absolute right-0 top-full mt-2 w-56 bg-[hsl(var(--card))] rounded-xl border border-[hsl(var(--border))] shadow-xl z-50 overflow-hidden">
+              <div className="px-4 py-3 border-b border-[hsl(var(--border))] bg-[hsl(var(--muted)/0.3)]">
+                <p className="text-sm font-semibold text-[hsl(var(--foreground))]">
+                  {t("common.configureColumns")}
+                </p>
+                <p className="text-xs text-[hsl(var(--muted-foreground))] mt-0.5">
+                  {t("common.toggleColumnVisibility")}
+                </p>
+              </div>
+              <div className="py-2 max-h-64 overflow-y-auto">
+                {columns.map((col) => (
+                  <button
+                    key={col.id}
+                    onClick={() => toggleColumn(col.id)}
+                    disabled={col.required}
+                    className={cn(
+                      "w-full flex items-center gap-3 px-4 py-2.5 text-sm transition-colors",
+                      col.required
+                        ? "opacity-50 cursor-not-allowed"
+                        : "hover:bg-[hsl(var(--muted)/0.5)]",
+                    )}
+                  >
+                    <div
+                      className={cn(
+                        "w-5 h-5 rounded-md border-2 flex items-center justify-center transition-all",
+                        col.visible
+                          ? "bg-primary border-primary"
+                          : "border-[hsl(var(--border))]",
+                      )}
+                    >
+                      {col.visible && (
+                        <Check className="w-3.5 h-3.5 text-white" />
+                      )}
+                    </div>
+                    <span
+                      className={cn(
+                        "flex-1 text-start",
+                        col.visible
+                          ? "text-[hsl(var(--foreground))]"
+                          : "text-[hsl(var(--muted-foreground))]",
+                      )}
+                    >
+                      {col.label}
+                    </span>
+                    {col.required && (
+                      <span className="text-xs text-[hsl(var(--muted-foreground))]">
+                        {t("common.required")}
+                      </span>
+                    )}
+                  </button>
+                ))}
+              </div>
+              <div className="px-4 py-3 border-t border-[hsl(var(--border))] bg-[hsl(var(--muted)/0.3)]">
+                <button
+                  onClick={() => setColumns(defaultColumns)}
+                  className="text-xs text-primary hover:text-primary/90 font-medium"
+                >
+                  {t("common.resetToDefaults")}
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+        <RefreshButton
+          onClick={() => refetch()}
+          loading={isFetching}
+          label={t("common.refresh")}
+        />
+      </PageToolbar>
 
       {/* Queries Table */}
       <div className="bg-[hsl(var(--card))] rounded-xl border border-[hsl(var(--border))] overflow-hidden shadow-sm">

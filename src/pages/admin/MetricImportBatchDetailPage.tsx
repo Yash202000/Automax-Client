@@ -30,6 +30,8 @@ import type {
 import { useAuthStore } from "../../stores/authStore";
 import { useGoalWebSocket } from "../../lib/services/goalWebSocket";
 import { EmptyState } from "@/components/common/EmptyState";
+import { PageHeader } from "@/components/common/PageHeader";
+import { Button } from "@/ui/button";
 
 // ── Helpers ────────────────────────────────────────────
 
@@ -539,22 +541,16 @@ export const MetricImportBatchDetailPage: React.FC = () => {
   // ── Render ─────────────────────────────────────────
   return (
     <div className="space-y-6 animate-fade-in">
-      {/* ── Back Link ─────────────────────────────── */}
-      <Link
-        to="/goals/metric-batches"
-        className="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-300 transition-colors"
-      >
-        <ArrowLeft className="w-4 h-4 rtl:-rotate-180" />
-        {t("goals.metricImport.detail.backToBatches")}
-      </Link>
-
       {/* ── Header ────────────────────────────────── */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div className="space-y-3">
-          <div className="flex items-center gap-3 flex-wrap">
-            <h1 className="text-xl font-bold text-slate-900 dark:text-white">
-              {batch.title}
-            </h1>
+      <PageHeader
+        title={batch.title}
+        back={{
+          to: "/goals/metric-batches",
+          label: t("goals.metricImport.detail.backToBatches"),
+          showLabel: true,
+        }}
+        titleExtra={
+          <>
             <StatusBadge status={batch.status} />
             {batch.current_state && (
               <StateBadgeFromColor
@@ -562,72 +558,77 @@ export const MetricImportBatchDetailPage: React.FC = () => {
                 color={batch.current_state.color}
               />
             )}
-          </div>
-          <div className="flex items-center gap-3 flex-wrap">
-            <InfoPill
-              icon={<User className="w-3.5 h-3.5" />}
-              label={t("goals.metricImport.detail.labelImportedBy")}
-              value={getUserName(
-                batch.imported_by,
-                t("goals.metricImport.system"),
-                t("goals.metricImport.unknown"),
-              )}
-            />
-            <InfoPill
-              icon={<FileSpreadsheet className="w-3.5 h-3.5" />}
-              label={t("goals.metricImport.detail.labelFile")}
-              value={batch.file_name}
-            />
-            <InfoPill
-              icon={<Clock className="w-3.5 h-3.5" />}
-              label={t("goals.metricImport.detail.labelCreated")}
-              value={formatDate(batch.created_at)}
-            />
-            <InfoPill
-              icon={<Send className="w-3.5 h-3.5" />}
-              label={t("goals.metricImport.detail.labelItems")}
-              value={String(batch.item_count)}
-            />
-            <InfoPill
-              icon={<CheckCircle2 className="w-3.5 h-3.5" />}
-              label={t("goals.metricImport.detail.labelGoals")}
-              value={String(batch.goal_count)}
-            />
-          </div>
-        </div>
-
-        {/* ── Actions ──────────────────────────────── */}
-        <div className="flex items-center gap-2 flex-wrap">
-          {transitions.map((t) => {
-            const disabled = !t.can_execute;
-            return (
-              <div key={t.transition.id} className="relative group">
-                <button
-                  onClick={() => !disabled && setSelectedTransition(t)}
-                  disabled={disabled}
-                  className={`inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${getTransitionButtonStyle(t.transition.code)}`}
-                >
-                  {t.transition.name}
-                </button>
-                {disabled && t.reason && (
-                  <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block z-10">
-                    <div className="px-3 py-1.5 text-xs text-white bg-slate-900 dark:bg-slate-700 rounded-lg shadow-lg whitespace-nowrap">
-                      {t.reason}
+          </>
+        }
+        actions={
+          <>
+            {transitions.map((t) => {
+              const disabled = !t.can_execute;
+              return (
+                <div key={t.transition.id} className="relative group">
+                  <Button
+                    variant="secondary"
+                    size="xl"
+                    onClick={() => !disabled && setSelectedTransition(t)}
+                    disabled={disabled}
+                    className={getTransitionButtonStyle(t.transition.code)}
+                  >
+                    {t.transition.name}
+                  </Button>
+                  {disabled && t.reason && (
+                    <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 hidden group-hover:block z-10">
+                      <div className="px-3 py-1.5 text-xs text-white bg-slate-900 dark:bg-slate-700 rounded-lg shadow-lg whitespace-nowrap">
+                        {t.reason}
+                      </div>
+                      <div className="w-2 h-2 bg-slate-900 dark:bg-slate-700 rotate-45 mx-auto -mt-1" />
                     </div>
-                    <div className="w-2 h-2 bg-slate-900 dark:bg-slate-700 rotate-45 mx-auto -mt-1" />
-                  </div>
-                )}
-              </div>
-            );
-          })}
-          <button
-            onClick={() => setShowDeleteDialog(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/20 rounded-lg transition-colors border border-red-200 dark:border-red-800/50"
-          >
-            <Trash2 className="w-4 h-4" />
-            {t("common.delete")}
-          </button>
-        </div>
+                  )}
+                </div>
+              );
+            })}
+            <Button
+              variant="outline"
+              size="xl"
+              onClick={() => setShowDeleteDialog(true)}
+              icon={<Trash2 className="w-4 h-4" />}
+              className="text-red-600 border-red-200 hover:bg-red-50 hover:border-red-200 dark:text-red-400 dark:border-red-800/50 dark:hover:bg-red-900/20"
+            >
+              {t("common.delete")}
+            </Button>
+          </>
+        }
+      />
+
+      <div className="flex items-center gap-3 flex-wrap">
+        <InfoPill
+          icon={<User className="w-3.5 h-3.5" />}
+          label={t("goals.metricImport.detail.labelImportedBy")}
+          value={getUserName(
+            batch.imported_by,
+            t("goals.metricImport.system"),
+            t("goals.metricImport.unknown"),
+          )}
+        />
+        <InfoPill
+          icon={<FileSpreadsheet className="w-3.5 h-3.5" />}
+          label={t("goals.metricImport.detail.labelFile")}
+          value={batch.file_name}
+        />
+        <InfoPill
+          icon={<Clock className="w-3.5 h-3.5" />}
+          label={t("goals.metricImport.detail.labelCreated")}
+          value={formatDate(batch.created_at)}
+        />
+        <InfoPill
+          icon={<Send className="w-3.5 h-3.5" />}
+          label={t("goals.metricImport.detail.labelItems")}
+          value={String(batch.item_count)}
+        />
+        <InfoPill
+          icon={<CheckCircle2 className="w-3.5 h-3.5" />}
+          label={t("goals.metricImport.detail.labelGoals")}
+          value={String(batch.goal_count)}
+        />
       </div>
 
       {/* ── Comment ────────────────────────────────── */}

@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from "react";
-import { useNavigate, useParams, Link } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, BookOpen, Save, FolderOpen } from "lucide-react";
+import { Save, FolderOpen } from "lucide-react";
 import { toast } from "sonner";
 import {
   useCreateStrategicKPI,
@@ -15,6 +15,7 @@ import {
 } from "../../../hooks/useKpi";
 import { departmentApi } from "../../../api/admin";
 import { Button } from "@/ui/button";
+import { PageHeader } from "@/components/common/PageHeader";
 import { MultiSelect } from "../../../components/ui/MultiSelect";
 import { DocumentaFolderPicker } from "../../../components/kpi/DocumentaFolderPicker";
 import { KpiTaxonomyFields } from "../../../components/kpi/KpiTaxonomyFields";
@@ -199,27 +200,15 @@ export const KpiDictionaryFormPage: React.FC = () => {
 
   return (
     <div className="space-y-6 animate-fade-in max-w-3xl mx-auto">
-      <Link
-        to="/goals/kpi/dictionary"
-        className="inline-flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300 transition-colors"
-      >
-        <ArrowLeft className="w-4 h-4" />
-        {t("kpi.dictionary.backToDictionary")}
-      </Link>
-
-      <div className="flex items-center gap-3">
-        <div className="p-2 rounded-lg bg-blue-500/10">
-          <BookOpen className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-        </div>
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-            {isEdit ? "Edit KPI" : t("kpi.dictionary.newKpi")}
-          </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
-            {t("kpi.dictionary.subtitle")}
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        back={{
+          to: "/goals/kpi/dictionary",
+          label: t("kpi.dictionary.backToDictionary"),
+          showLabel: true,
+        }}
+        title={isEdit ? "Edit KPI" : t("kpi.dictionary.newKpi")}
+        subtitle={t("kpi.dictionary.subtitle")}
+      />
 
       <form onSubmit={handleSubmit} className="space-y-6">
         <div className="rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 overflow-hidden p-6 space-y-4">

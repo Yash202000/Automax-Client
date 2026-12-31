@@ -5,6 +5,8 @@ import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Select } from "@/components/form";
+import { PageHeader } from "@/components/common/PageHeader";
+import { Button } from "@/ui/button";
 import {
   Target,
   TrendingUp,
@@ -15,7 +17,6 @@ import {
   ChevronLeft,
   ChevronRight,
   FileDown,
-  Loader2,
   Maximize2,
   Minimize2,
   Building2,
@@ -363,57 +364,50 @@ export function GoalAnalyticsPage() {
 
   return (
     <div className="animate-fade-in space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-            {t("goals.analytics.title")}
-          </h1>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            {t("goals.analytics.subtitle")}
-          </p>
-        </div>
-        <div className="flex items-center gap-2" data-print-hide>
-          <button
-            onClick={handleDownloadPDF}
-            disabled={isGenerating}
-            title={t("goals.analytics.downloadPdfTitle")}
-            aria-label={t("goals.analytics.downloadPdfTitle")}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
-          >
-            {isGenerating ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
-            ) : (
-              <FileDown className="w-4 h-4" />
-            )}
-            <span className="hidden sm:inline">
-              {isGenerating
-                ? t("goals.analytics.generating")
-                : t("goals.analytics.downloadPdf")}
-            </span>
-          </button>
-          <button
-            onClick={toggleFullscreen}
-            title={
-              isFullscreen
-                ? t("goals.analytics.exitFullscreen")
-                : t("goals.analytics.enterFullscreen")
-            }
-            aria-label={
-              isFullscreen
-                ? t("goals.analytics.exitFullscreen")
-                : t("goals.analytics.enterFullscreen")
-            }
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors"
-          >
-            {isFullscreen ? (
-              <Minimize2 className="w-4 h-4" />
-            ) : (
-              <Maximize2 className="w-4 h-4" />
-            )}
-          </button>
-        </div>
-      </div>
+      <PageHeader
+        title={t("goals.analytics.title")}
+        subtitle={t("goals.analytics.subtitle")}
+        actions={
+          <div className="flex items-center gap-3" data-print-hide>
+            <Button
+              variant="outline"
+              size="xl"
+              onClick={handleDownloadPDF}
+              loading={isGenerating}
+              icon={<FileDown className="w-4 h-4" />}
+              title={t("goals.analytics.downloadPdfTitle")}
+              aria-label={t("goals.analytics.downloadPdfTitle")}
+            >
+              <span className="hidden sm:inline">
+                {isGenerating
+                  ? t("goals.analytics.generating")
+                  : t("goals.analytics.downloadPdf")}
+              </span>
+            </Button>
+            <Button
+              variant="outline"
+              size="icon-xl"
+              onClick={toggleFullscreen}
+              title={
+                isFullscreen
+                  ? t("goals.analytics.exitFullscreen")
+                  : t("goals.analytics.enterFullscreen")
+              }
+              aria-label={
+                isFullscreen
+                  ? t("goals.analytics.exitFullscreen")
+                  : t("goals.analytics.enterFullscreen")
+              }
+            >
+              {isFullscreen ? (
+                <Minimize2 className="w-4 h-4" />
+              ) : (
+                <Maximize2 className="w-4 h-4" />
+              )}
+            </Button>
+          </div>
+        }
+      />
 
       {/* Filters Toolbar */}
       <div

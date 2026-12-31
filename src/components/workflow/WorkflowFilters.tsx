@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Search, Filter } from "lucide-react";
-import { Button } from "@/ui/button";
+import { FilterToggle, PageToolbar } from "@/components/common/PageToolbar";
 import { Select } from "@/components/form";
 import type { WorkflowFilter, User } from "../../types";
 import { useQuery } from "@tanstack/react-query";
@@ -62,176 +61,177 @@ const WorkflowFilters: React.FC<WorkflowFilterProps> = ({
     },
   ] as const;
 
+  const activeFilterCount = (
+    [
+      "status",
+      "record_type",
+      "created_by",
+      "created_from",
+      "created_to",
+      "modified_from",
+      "modified_to",
+    ] as const
+  ).filter((key) => !!filter[key]).length;
+
   const recordTypeOptions = RECORD_TYPE_PERMISSION_MAP.filter(
     ({ permission }) => hasPermission(permission),
   );
 
   return (
-    <div className="bg-[hsl(var(--card))] rounded-xl border border-[hsl(var(--border))] p-4 shadow-sm">
-      {/* Search + Filter */}
-      <div className="flex flex-col sm:flex-row gap-4">
-        <div className="relative flex-1">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-[hsl(var(--muted-foreground))] w-5 h-5" />
-          <input
-            type="text"
-            value={filter.search ?? ""}
-            onChange={(e) => onFilterChange("search", e.target.value)}
-            placeholder={t(
-              "workflows.searchPlaceholder",
-              "Search workflow name...",
-            )}
-            className="w-full pl-12 pr-4 py-3 bg-[hsl(var(--muted)/0.5)] border border-[hsl(var(--border))] rounded-lg focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))] focus:bg-[hsl(var(--background))] transition-all text-sm text-[hsl(var(--foreground))] placeholder:text-[hsl(var(--muted-foreground))]"
-          />
-        </div>
-
-        <div className="flex items-center gap-2">
-          <Button
-            variant={showFilters ? "secondary" : "outline"}
-            size="lg"
-            icon={<Filter className="w-4 h-4" />}
-            onClick={() => setShowFilters((prev) => !prev)}
-          >
-            {t("common.filters")}
-            {hasActiveFilters && (
-              <span className="ml-1 w-2 h-2 rounded-full bg-[hsl(var(--primary))]" />
-            )}
-          </Button>
-          {/* clear all filters */}
-          {hasActiveFilters && (
-            <Button
-              className="text-muted-foreground"
-              variant="ghost"
-              size="lg"
-              onClick={onClearFilters}
-            >
-              {t("common.clear")}
-            </Button>
-          )}
-        </div>
-      </div>
-
-      {/* Expanded Filters */}
-      {showFilters && (
-        <div className="mt-4 pt-4 border-t border-[hsl(var(--border))] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {/* Status */}
-          <div>
-            <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
-              {t("common.status")}
-            </label>
-            <Select
-              size="default"
-              value={filter.status ?? ""}
-              onChange={(v) => onFilterChange("status", v)}
-              options={[
-                { value: "", label: t("common.allStatuses", "All Statuses") },
-                { value: "active", label: t("common.active", "Active") },
-                { value: "inactive", label: t("common.inactive", "Inactive") },
-              ]}
-            />
-          </div>
-
-          {/* Module */}
-          <div>
-            <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
-              {t("workflows.recordType", "Record Type")}
-            </label>
-            <Select
-              size="default"
-              value={filter.record_type ?? ""}
-              onChange={(v) =>
-                onFilterChange(
-                  "record_type",
-                  v as WorkflowFilter["record_type"],
-                )
-              }
-              options={[
-                {
-                  value: "",
-                  label: t("workflows.recordTypeAllDesc", "All Records"),
-                },
-                ...recordTypeOptions.map((option) => ({
-                  value: option.value,
-                  label: option.label,
-                })),
-              ]}
-            />
-          </div>
-
-          {/* Created By */}
-          <div>
-            <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
-              {t("common.createdBy", "Created By")}
-            </label>
-            <Select
-              size="default"
-              value={filter.created_by ?? ""}
-              onChange={(v) => onFilterChange("created_by", v)}
-              options={[
-                { value: "", label: t("common.allUsers", "All Users") },
-                ...(usersData?.data?.map((user: User) => ({
-                  value: String(user.id),
-                  label: user.first_name
-                    ? `${user.first_name} ${user.last_name || ""}`
-                    : user.username,
-                })) ?? []),
-              ]}
-            />
-          </div>
-
-          {/* Created From */}
-          <div>
-            <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
-              {t("common.createdFrom", "Created From")}
-            </label>
-            <input
-              type="date"
-              className="w-full px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))]"
-              value={filter.created_from ?? ""}
-              onChange={(e) => onFilterChange("created_from", e.target.value)}
-            />
-          </div>
-
-          {/* Created To */}
-          <div>
-            <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
-              {t("common.createdTo", "Created To")}
-            </label>
-            <input
-              type="date"
-              value={filter.created_to ?? ""}
-              onChange={(e) => onFilterChange("created_to", e.target.value)}
-              className="w-full px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))]"
-            />
-          </div>
-
-          {/* Last Modified From */}
-          <div>
-            <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
-              {t("common.modifiedFrom", "Last Modified From")}
-            </label>
-            <input
-              type="date"
-              className="w-full px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))]"
-              value={filter.modified_from ?? ""}
-              onChange={(e) => onFilterChange("modified_from", e.target.value)}
-            />
-          </div>
-
-          {/* Last Modified To */}
-          <div>
-            <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
-              {t("common.modifiedTo", "Last Modified To")}
-            </label>
-            <input
-              type="date"
-              value={filter.modified_to ?? ""}
-              onChange={(e) => onFilterChange("modified_to", e.target.value)}
-              className="w-full px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))]"
-            />
-          </div>
-        </div>
+    <PageToolbar
+      search={filter.search ?? ""}
+      onSearchChange={(value) => onFilterChange("search", value)}
+      searchPlaceholder={t(
+        "workflows.searchPlaceholder",
+        "Search workflow name...",
       )}
-    </div>
+      panel={
+        showFilters && (
+          <div className="space-y-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {/* Status */}
+              <div>
+                <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
+                  {t("common.status")}
+                </label>
+                <Select
+                  size="default"
+                  value={filter.status ?? ""}
+                  onChange={(v) => onFilterChange("status", v)}
+                  options={[
+                    {
+                      value: "",
+                      label: t("common.allStatuses", "All Statuses"),
+                    },
+                    { value: "active", label: t("common.active", "Active") },
+                    {
+                      value: "inactive",
+                      label: t("common.inactive", "Inactive"),
+                    },
+                  ]}
+                />
+              </div>
+
+              {/* Module */}
+              <div>
+                <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
+                  {t("workflows.recordType", "Record Type")}
+                </label>
+                <Select
+                  size="default"
+                  value={filter.record_type ?? ""}
+                  onChange={(v) =>
+                    onFilterChange(
+                      "record_type",
+                      v as WorkflowFilter["record_type"],
+                    )
+                  }
+                  options={[
+                    {
+                      value: "",
+                      label: t("workflows.recordTypeAllDesc", "All Records"),
+                    },
+                    ...recordTypeOptions.map((option) => ({
+                      value: option.value,
+                      label: option.label,
+                    })),
+                  ]}
+                />
+              </div>
+
+              {/* Created By */}
+              <div>
+                <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
+                  {t("common.createdBy", "Created By")}
+                </label>
+                <Select
+                  size="default"
+                  value={filter.created_by ?? ""}
+                  onChange={(v) => onFilterChange("created_by", v)}
+                  options={[
+                    { value: "", label: t("common.allUsers", "All Users") },
+                    ...(usersData?.data?.map((user: User) => ({
+                      value: String(user.id),
+                      label: user.first_name
+                        ? `${user.first_name} ${user.last_name || ""}`
+                        : user.username,
+                    })) ?? []),
+                  ]}
+                />
+              </div>
+
+              {/* Created From */}
+              <div>
+                <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
+                  {t("common.createdFrom", "Created From")}
+                </label>
+                <input
+                  type="date"
+                  className="w-full px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))]"
+                  value={filter.created_from ?? ""}
+                  onChange={(e) =>
+                    onFilterChange("created_from", e.target.value)
+                  }
+                />
+              </div>
+
+              {/* Created To */}
+              <div>
+                <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
+                  {t("common.createdTo", "Created To")}
+                </label>
+                <input
+                  type="date"
+                  value={filter.created_to ?? ""}
+                  onChange={(e) => onFilterChange("created_to", e.target.value)}
+                  className="w-full px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))]"
+                />
+              </div>
+
+              {/* Last Modified From */}
+              <div>
+                <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
+                  {t("common.modifiedFrom", "Last Modified From")}
+                </label>
+                <input
+                  type="date"
+                  className="w-full px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))]"
+                  value={filter.modified_from ?? ""}
+                  onChange={(e) =>
+                    onFilterChange("modified_from", e.target.value)
+                  }
+                />
+              </div>
+
+              {/* Last Modified To */}
+              <div>
+                <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
+                  {t("common.modifiedTo", "Last Modified To")}
+                </label>
+                <input
+                  type="date"
+                  value={filter.modified_to ?? ""}
+                  onChange={(e) =>
+                    onFilterChange("modified_to", e.target.value)
+                  }
+                  className="w-full px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))]"
+                />
+              </div>
+            </div>
+          </div>
+        )
+      }
+    >
+      <FilterToggle
+        open={showFilters}
+        activeCount={activeFilterCount}
+        onToggle={() => setShowFilters((prev) => !prev)}
+        onClear={onClearFilters}
+        clearVisible={hasActiveFilters}
+        label={t("common.filters")}
+        clearLabel={t("common.clear")}
+      />
+    </PageToolbar>
   );
 };
 

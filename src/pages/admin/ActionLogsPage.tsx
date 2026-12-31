@@ -644,7 +644,7 @@ export const ActionLogsPage: React.FC = () => {
           onToggle={() => setShowFilters(!showFilters)}
           onClear={clearFilters}
           clearVisible={!!hasActiveFilters}
-          label={t("common.filter")}
+          label={t("common.filters")}
           clearLabel={t("common.clear")}
         />
         <RefreshButton

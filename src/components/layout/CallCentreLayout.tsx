@@ -2,7 +2,6 @@ import React, { useState, useRef, useEffect } from "react";
 import { Outlet, NavLink, useNavigate, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
-  HelpCircle,
   ChevronLeft,
   LogOut,
   Home,
@@ -29,6 +28,7 @@ import { NotificationBell } from "../common/NotificationBell";
 import { useSoftphoneStore } from "@/stores/softphoneStore";
 import { SoftphoneButton } from "../sip/SoftphoneButton";
 import { usePermissions } from "@/hooks/usePermissions";
+import { BrandLogo } from "@/components/common/BrandLogo";
 import { PERMISSIONS } from "@/constants/permissions";
 
 export const CallCentreLayout: React.FC = () => {
@@ -95,22 +95,7 @@ export const CallCentreLayout: React.FC = () => {
         className={`h-[70px] flex items-center ${collapsed ? "justify-center px-2" : "px-5"} border-b border-sidebar-foreground/10`}
       >
         <div className="flex items-center gap-3">
-          <div className="relative">
-            <div className="w-10 h-10 bg-gradient-to-br from-primary to-accent rounded-xl flex items-center justify-center shadow-lg shadow-violet-500/30">
-              <HelpCircle className="w-5 h-5 text-primary-foreground" />
-            </div>
-            <div className="absolute -top-1 -end-1 w-3 h-3 bg-primary rounded-full border-2 border-sidebar" />
-          </div>
-          {!collapsed && (
-            <div>
-              <h1 className="text-lg font-bold text-sidebar-foreground tracking-tight">
-                {t("sidebar.callCentre")}
-              </h1>
-              <p className="text-[10px] text-sidebar-foreground/90 uppercase tracking-widest">
-                {t("sidebar.management")}
-              </p>
-            </div>
-          )}
+          <BrandLogo className={collapsed ? "h-8 w-auto" : "h-10 w-auto"} />
         </div>
       </div>
 
@@ -126,7 +111,11 @@ export const CallCentreLayout: React.FC = () => {
 
       {/* Navigation */}
       <nav className="flex-1 py-6 px-3 overflow-y-auto">
-        {/* Main Actions */}
+        {!collapsed && (
+          <p className="px-3 mb-3 text-[10px] font-semibold text-sidebar-foreground/75 uppercase tracking-wider">
+            {t("sidebar.callCentre")}
+          </p>
+        )}
 
         <div className="space-y-1">
           <NavLink
@@ -204,18 +193,9 @@ export const CallCentreLayout: React.FC = () => {
                   )}
                   <ShieldCheck size={20} className="flex-shrink-0" />
                   {!collapsed && (
-                    <>
-                      <span className="ms-3 font-medium text-sm">
-                        {t("sidebar.callRecordingHistory")}
-                      </span>
-                      <span
-                        className={`ms-auto ps-2 text-[10px] font-bold uppercase tracking-wide ${
-                          isActive
-                            ? "text-sidebar-foreground"
-                            : "text-emerald-400"
-                        }`}
-                      ></span>
-                    </>
+                    <span className="ms-3 font-medium text-sm">
+                      {t("sidebar.callRecordingHistory")}
+                    </span>
                   )}
                 </>
               )}
@@ -305,6 +285,11 @@ export const CallCentreLayout: React.FC = () => {
           </NavLink>
         </div>
 
+        {/* Divider + Quick Links */}
+        {!collapsed && (
+          <div className="my-6 border-t border-sidebar-foreground/10" />
+        )}
+
         <NavLink
           to="/dashboard"
           onClick={() => setMobileMenuOpen(false)}
@@ -335,10 +320,10 @@ export const CallCentreLayout: React.FC = () => {
                 <img
                   src={user.avatar}
                   alt={user.username}
-                  className="w-10 h-10 rounded-xl object-cover ring-2 ring-violet-500/30"
+                  className="w-10 h-10 rounded-xl object-cover ring-2 ring-sidebar-foreground/20"
                 />
               ) : (
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-500 to-accent flex items-center justify-center ring-2 ring-violet-500/30">
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-accent flex items-center justify-center ring-2 ring-sidebar-foreground/20">
                   <span className="text-primary-foreground text-sm font-bold">
                     {user?.first_name?.[0] || user?.username?.[0] || "U"}
                   </span>
@@ -418,7 +403,7 @@ export const CallCentreLayout: React.FC = () => {
             <div className="hidden sm:flex items-center gap-2 text-sm">
               <span className="text-slate-400">{t("sidebar.callCentre")}</span>
               <span className="text-slate-300">/</span>
-              <span className="font-semibold text-muted-foreground">
+              <span className="font-semibold text-slate-700 dark:text-muted-foreground">
                 {t("sidebar.management")}
               </span>
             </div>
@@ -438,10 +423,6 @@ export const CallCentreLayout: React.FC = () => {
                 {t("sidebar.backToHome")}
               </span>
             </Link>
-            {/* Softphone Toggle */}
-            {(isSuperAdmin || hasAnyPermission(["dashboard:ccm"])) && (
-              <SoftphoneButton />
-            )}
 
             {/* Search */}
             {/* <div className="hidden md:flex items-center">
@@ -481,7 +462,7 @@ export const CallCentreLayout: React.FC = () => {
                       onClick={() => handleLanguageChange(lang.code)}
                       className={`w-full flex items-center gap-3 px-3 py-2.5 text-sm transition-colors ${
                         currentLang === lang.code
-                          ? "bg-violet-50 text-primary"
+                          ? "bg-primary/10 text-primary"
                           : "text-slate-700 hover:bg-slate-50"
                       }`}
                     >
@@ -498,13 +479,18 @@ export const CallCentreLayout: React.FC = () => {
               )}
             </div>
 
+            {/* Phone/Softphone */}
+            {(isSuperAdmin || hasAnyPermission(["dashboard:ccm"])) && (
+              <SoftphoneButton />
+            )}
+
             {/* Notifications */}
             <NotificationBell />
 
             <ThemeToggle />
 
             {/* Divider */}
-            <div className="hidden sm:block w-px h-8 bg-background" />
+            <div className="hidden sm:block w-px h-8 bg-slate-200 dark:bg-muted" />
 
             {/* User Menu */}
             <div className="relative">

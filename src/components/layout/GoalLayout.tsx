@@ -110,8 +110,8 @@ export const GoalLayout: React.FC = () => {
   const navLinkClass = (isActive: boolean) =>
     `group relative flex items-center ${collapsed ? "justify-center" : ""} px-3 py-2.5 rounded-xl transition-all duration-200 ${
       isActive
-        ? "bg-gradient-to-r from-primary to-accent text-white shadow-lg shadow-blue-500/20"
-        : "text-slate-400 hover:text-white hover:bg-white/5"
+        ? "bg-linear-to-r rtl:bg-linear-to-l from-primary to-accent text-primary-foreground shadow-lg shadow-primary/20"
+        : "text-sidebar-foreground/90 hover:text-sidebar-foreground hover:bg-sidebar-foreground/10"
     }`;
 
   const SidebarContent = () => (
@@ -136,7 +136,7 @@ export const GoalLayout: React.FC = () => {
       </button>
 
       {/* Navigation */}
-      <nav className="flex-1 py-6 px-3">
+      <nav className="flex-1 py-6 px-3 overflow-y-auto">
         {!collapsed && (
           <p className="px-3 mb-3 text-[10px] font-semibold text-sidebar-foreground/75 uppercase tracking-wider">
             {t("goals.goalManagement")}
@@ -344,9 +344,9 @@ export const GoalLayout: React.FC = () => {
           </ModuleNavLink>
 
           {/* KPI Management */}
-          <div className="mt-6 mb-2 px-3">
+          <div className="mt-6">
             {!collapsed && (
-              <p className="text-xs font-semibold uppercase tracking-wider text-sidebar-foreground/75">
+              <p className="px-3 mb-3 text-[10px] font-semibold text-sidebar-foreground/75 uppercase tracking-wider">
                 {t("kpi.sidebarTitle")}
               </p>
             )}
@@ -548,9 +548,9 @@ export const GoalLayout: React.FC = () => {
         {/* Master Data Management */}
         {canAdminGoals && (
           <>
-            <div className="mt-6 mb-2 px-3">
+            <div className="mt-6">
               {!collapsed && (
-                <p className="text-xs font-semibold uppercase tracking-wider text-sidebar-foreground/75">
+                <p className="px-3 mb-3 text-[10px] font-semibold text-sidebar-foreground/75 uppercase tracking-wider">
                   {t("kpi.masterData.title")}
                 </p>
               )}
@@ -664,7 +664,7 @@ export const GoalLayout: React.FC = () => {
     <div className="flex h-screen bg-background">
       {/* Desktop Sidebar */}
       <aside
-        className={`${collapsed ? "w-[72px]" : "w-[264px]"} bg-sidebar transition-all duration-300 flex-col hidden lg:flex relative overflow-y-auto`}
+        className={`${collapsed ? "w-[72px]" : "w-[264px]"} bg-sidebar transition-all duration-300 flex-col hidden lg:flex relative`}
       >
         <SidebarContent />
       </aside>
@@ -679,7 +679,7 @@ export const GoalLayout: React.FC = () => {
 
       {/* Mobile Sidebar */}
       <aside
-        className={`fixed inset-y-0 start-0 w-[264px] bg-sidebar z-50 transform transition-transform duration-300 lg:hidden overflow-y-auto ${mobileMenuOpen ? "translate-x-0" : "ltr:-translate-x-full rtl:translate-x-full"}`}
+        className={`fixed inset-y-0 start-0 w-[264px] bg-sidebar z-50 transform transition-transform duration-300 lg:hidden ${mobileMenuOpen ? "translate-x-0" : "ltr:-translate-x-full rtl:translate-x-full"}`}
       >
         <button
           onClick={() => setMobileMenuOpen(false)}
@@ -702,7 +702,6 @@ export const GoalLayout: React.FC = () => {
               <Menu className="w-5 h-5 text-slate-600" />
             </button>
             <div className="hidden sm:flex items-center gap-2 text-sm">
-              <Target className="w-4 h-4 text-blue-500" />
               <span className="text-slate-400">
                 {t("goals.goalManagement")}
               </span>
@@ -750,7 +749,7 @@ export const GoalLayout: React.FC = () => {
                       onClick={() => handleLanguageChange(lang.code)}
                       className={`w-full flex items-center gap-3 px-3 py-2.5 text-sm transition-colors ${
                         currentLang === lang.code
-                          ? "bg-blue-50 text-blue-600"
+                          ? "bg-primary/10 text-primary"
                           : "text-slate-700 hover:bg-slate-50"
                       }`}
                     >

@@ -6,7 +6,6 @@ import { toast } from "sonner";
 import {
   AlertCircle,
   AlertTriangle,
-  ArrowLeft,
   CheckCircle2,
   Download,
   FileSpreadsheet,
@@ -23,6 +22,8 @@ import type {
   KpiImportResult,
 } from "../../../types/kpi";
 import { Select } from "@/components/form";
+import { Button } from "@/ui/button";
+import { PageHeader } from "@/components/common/PageHeader";
 
 export type KpiImportPageApi = {
   validate: (
@@ -265,45 +266,29 @@ export const KpiImportPage: React.FC<{ config: KpiImportPageConfig }> = ({
 
   return (
     <div className="space-y-6 animate-fade-in">
-      <div className="flex items-center justify-between gap-4 flex-wrap">
-        <div className="flex items-center gap-3">
-          <div className="p-2 rounded-lg bg-blue-500/10">
-            <FileSpreadsheet className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-          </div>
-          <div>
-            <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-              {t(`${ns}.title`)}
-            </h1>
-            <p className="text-sm text-slate-500 dark:text-slate-400">
-              {t(`${ns}.subtitle`)}
-            </p>
-          </div>
-        </div>
-        <div className="flex items-center gap-2">
-          {config.api.downloadTemplate && (
-            <button
+      <PageHeader
+        back={{
+          to: config.backTo,
+          label: t(config.backLabelKey),
+          showLabel: true,
+        }}
+        title={t(`${ns}.title`)}
+        subtitle={t(`${ns}.subtitle`)}
+        actions={
+          config.api.downloadTemplate && (
+            <Button
               type="button"
+              variant="outline"
+              size="xl"
               onClick={downloadTemplate}
-              disabled={downloadingTemplate}
-              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg border border-slate-300 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer"
+              loading={downloadingTemplate}
+              icon={<Download className="w-4 h-4" />}
             >
-              {downloadingTemplate ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
-              ) : (
-                <Download className="w-4 h-4" />
-              )}
               {t(`${ns}.downloadTemplate`)}
-            </button>
-          )}
-          <Link
-            to={config.backTo}
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg border border-slate-300 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4 rtl:rotate-180" />
-            {t(config.backLabelKey)}
-          </Link>
-        </div>
-      </div>
+            </Button>
+          )
+        }
+      />
 
       {/* Step 1 — upload + options */}
       {!completed && (

@@ -2,7 +2,6 @@ import React, { useState, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import {
   FileSpreadsheet,
-  Search,
   ChevronLeft,
   ChevronRight,
   AlertCircle,
@@ -48,6 +47,8 @@ import {
   periodWithYear,
 } from "../../../types/kpi";
 import { Input, Select } from "@/components/form";
+import { PageHeader } from "@/components/common/PageHeader";
+import { PageToolbar } from "@/components/common/PageToolbar";
 import { EmptyState } from "@/components/common/EmptyState";
 
 const entryStatusColor: Record<string, string> = {
@@ -645,37 +646,17 @@ export const KpiEntriesPage: React.FC = () => {
 
   return (
     <div className="space-y-6 animate-fade-in">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="p-2 rounded-lg bg-emerald-500/10">
-            <FileSpreadsheet className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-          </div>
-          <div>
-            <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-              All Entries
-            </h1>
-            <p className="text-sm text-slate-500 dark:text-slate-400">
-              Entries — All Metrics
-            </p>
-          </div>
-        </div>
-      </div>
+      <PageHeader title="All Entries" subtitle="Entries — All Metrics" />
 
       {/* Filters */}
-      <div className="flex items-center gap-4 flex-wrap">
-        <div className="relative">
-          <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => {
-              setSearch(e.target.value);
-              setPage(1);
-            }}
-            placeholder="Search entries..."
-            className="ps-9 pe-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 w-64"
-          />
-        </div>
+      <PageToolbar
+        search={search}
+        onSearchChange={(value) => {
+          setSearch(value);
+          setPage(1);
+        }}
+        searchPlaceholder="Search entries..."
+      >
         <input
           type="text"
           value={kpiCodeFilter}
@@ -712,7 +693,7 @@ export const KpiEntriesPage: React.FC = () => {
             label: f.label,
           }))}
         />
-      </div>
+      </PageToolbar>
 
       {/* Table */}
       <div className="rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 overflow-hidden">

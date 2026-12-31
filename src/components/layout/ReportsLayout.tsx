@@ -13,7 +13,6 @@ import {
   Plus,
   List,
   LayoutTemplate,
-  FileBarChart,
   Languages,
 } from "lucide-react";
 import { useAuthStore } from "../../stores/authStore";
@@ -80,8 +79,8 @@ export const ReportsLayout: React.FC = () => {
   const navLinkClass = (isActive: boolean) =>
     `group relative flex items-center ${collapsed ? "justify-center" : ""} px-3 py-2.5 rounded-xl transition-all duration-200 ${
       isActive
-        ? "bg-gradient-to-r from-primary to-accent text-white shadow-lg shadow-blue-500/20"
-        : "text-slate-400 hover:text-white hover:bg-white/5"
+        ? "bg-linear-to-r rtl:bg-linear-to-l from-primary to-accent text-primary-foreground shadow-lg shadow-primary/20"
+        : "text-sidebar-foreground/90 hover:text-sidebar-foreground hover:bg-sidebar-foreground/10"
     }`;
 
   const SidebarContent = () => (
@@ -289,7 +288,6 @@ export const ReportsLayout: React.FC = () => {
               <Menu className="w-5 h-5 text-slate-600" />
             </button>
             <div className="hidden sm:flex items-center gap-2 text-sm">
-              <FileBarChart className="w-4 h-4 text-blue-500" />
               <span className="text-slate-400">{t("reports.title")}</span>
             </div>
             <h1 className="text-lg font-bold text-slate-800 sm:hidden">
@@ -335,7 +333,7 @@ export const ReportsLayout: React.FC = () => {
                       onClick={() => handleLanguageChange(lang.code)}
                       className={`w-full flex items-center gap-3 px-3 py-2.5 text-sm transition-colors ${
                         currentLang === lang.code
-                          ? "bg-blue-50 text-blue-600"
+                          ? "bg-primary/10 text-primary"
                           : "text-slate-700 hover:bg-slate-50"
                       }`}
                     >

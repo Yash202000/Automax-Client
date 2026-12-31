@@ -15,17 +15,11 @@ import {
   Trash2,
   CheckCircle2,
   XCircle,
-  Filter,
-  Search,
   ChevronLeft,
   ChevronRight,
   MoreHorizontal,
-  RefreshCw,
-  X,
   Truck,
-  Layers,
   Building2,
-  type LucideIcon,
 } from "lucide-react";
 import {
   unitTypeApi,
@@ -59,6 +53,12 @@ import { STATUS_LABELS } from "./unitStatus";
 import type { TreeSelectNode } from "../../utils/treeUtils";
 import { Select } from "@/components/form";
 import { EmptyState } from "@/components/common/EmptyState";
+import { PageHeader } from "@/components/common/PageHeader";
+import {
+  PageToolbar,
+  FilterToggle,
+  RefreshButton,
+} from "@/components/common/PageToolbar";
 
 export type UnitManagementKind = "units" | "unitTypes" | "fireStations";
 
@@ -206,7 +206,6 @@ export const StatusBadge: React.FC<{ active: boolean }> = ({ active }) => {
 };
 
 export const TableShell: React.FC<{
-  icon: LucideIcon;
   entity: EntityPerm;
   title: string;
   subtitle: string;
@@ -228,7 +227,6 @@ export const TableShell: React.FC<{
   head: React.ReactNode;
   children: React.ReactNode;
 }> = ({
-  icon: Icon,
   entity,
   title,
   subtitle,
@@ -257,23 +255,11 @@ export const TableShell: React.FC<{
 
   return (
     <div className="space-y-6">
-      {/* Page Header */}
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-3 mb-1">
-            <div className="p-2 rounded-lg bg-[hsl(var(--primary)/0.1)]">
-              <Icon className="w-5 h-5 text-[hsl(var(--primary))]" />
-            </div>
-            <h1 className="text-2xl font-bold text-[hsl(var(--foreground))]">
-              {title}
-            </h1>
-          </div>
-          <p className="text-[hsl(var(--muted-foreground))] mt-1 ms-12">
-            {subtitle}
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center justify-start lg:justify-end gap-3">
-          {canCreate && (
+      <PageHeader
+        title={title}
+        subtitle={subtitle}
+        actions={
+          canCreate && (
             <Button
               size="xl"
               icon={<Plus className="w-4 h-4" />}
@@ -281,70 +267,35 @@ export const TableShell: React.FC<{
             >
               {addLabel}
             </Button>
-          )}
-        </div>
-      </div>
+          )
+        }
+      />
 
-      {/* Filters Bar */}
-      <div className="bg-[hsl(var(--card))] rounded-xl border border-[hsl(var(--border))] shadow-sm">
-        <div className="p-4 flex flex-col sm:flex-row gap-4">
-          <div className="relative flex-1">
-            <Search className="absolute start-4 top-1/2 -translate-y-1/2 text-[hsl(var(--muted-foreground))] w-5 h-5" />
-            <input
-              type="text"
-              placeholder={t("common.search", "Search") + "..."}
-              value={search}
-              onChange={(e) => onSearch(e.target.value)}
-              className="w-full ps-12 pe-4 py-3 bg-[hsl(var(--muted)/0.5)] border border-[hsl(var(--border))] rounded-lg focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))] focus:bg-[hsl(var(--background))] transition-all text-sm text-[hsl(var(--foreground))] placeholder:text-[hsl(var(--muted-foreground))]"
-            />
-          </div>
-          <div className="flex items-center gap-2">
-            {filterPanel && (
-              <button
-                onClick={() => setFilterOpen((v) => !v)}
-                className={cn(
-                  "inline-flex items-center gap-2 px-3 py-2 text-sm font-medium rounded-lg border transition-all",
-                  filterOpen || activeFilterCount > 0
-                    ? "bg-[hsl(var(--primary)/0.1)] border-[hsl(var(--primary)/0.3)] text-[hsl(var(--primary))]"
-                    : "bg-transparent border-[hsl(var(--border))] text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]",
-                )}
-              >
-                <Filter className="w-4 h-4" />
-                {t("common.filter", "Filter")}
-                {activeFilterCount > 0 && (
-                  <span className="flex items-center justify-center w-5 h-5 text-xs font-bold bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] rounded-full">
-                    {activeFilterCount}
-                  </span>
-                )}
-              </button>
-            )}
-            {activeFilterCount > 0 && (
-              <button
-                onClick={onClearFilters}
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-[hsl(var(--destructive))] hover:bg-[hsl(var(--destructive)/0.1)] rounded-lg border border-transparent transition-all"
-              >
-                <X className="w-3.5 h-3.5" />
-                {t("common.clear", "Clear")}
-              </button>
-            )}
-            <Button
-              className="text-muted-foreground"
-              variant="ghost"
-              size="lg"
-              onClick={onRefresh}
-              loading={isFetching}
-              icon={!isFetching ? <RefreshCw className="w-4 h-4" /> : undefined}
-            >
-              {t("common.refresh", "Refresh")}
-            </Button>
-          </div>
-        </div>
-        {filterPanel && filterOpen && (
-          <div className="border-t border-[hsl(var(--border))] p-5 space-y-5">
-            {filterPanel}
-          </div>
+      <PageToolbar
+        search={search}
+        onSearchChange={onSearch}
+        searchPlaceholder={t("common.search", "Search") + "..."}
+        panel={
+          filterPanel &&
+          filterOpen && <div className="space-y-5">{filterPanel}</div>
+        }
+      >
+        {filterPanel && (
+          <FilterToggle
+            open={filterOpen}
+            activeCount={activeFilterCount}
+            onToggle={() => setFilterOpen((v) => !v)}
+            onClear={onClearFilters}
+            label={t("common.filter", "Filter")}
+            clearLabel={t("common.clear", "Clear")}
+          />
         )}
-      </div>
+        <RefreshButton
+          onClick={onRefresh}
+          loading={isFetching}
+          label={t("common.refresh", "Refresh")}
+        />
+      </PageToolbar>
 
       {/* Table */}
       <div className="bg-[hsl(var(--card))] rounded-xl border border-[hsl(var(--border))] shadow-sm">
@@ -632,7 +583,6 @@ const UnitsTable: React.FC = () => {
     <>
       <TableShell
         entity="UNITS"
-        icon={Truck}
         title={t("sidebar.units", "Units")}
         subtitle={t("unitManagement.unitsSubtitle", "Manage dispatch units")}
         addLabel={t("unitManagement.addUnit", "Add Unit")}
@@ -847,7 +797,6 @@ const UnitTypesTable: React.FC = () => {
     <>
       <TableShell
         entity="UNIT_TYPES"
-        icon={Layers}
         title={t("sidebar.unitTypes", "Unit Types")}
         subtitle={t("unitManagement.unitTypesSubtitle", "Manage unit types")}
         addLabel={t("unitManagement.addUnitType", "Add Unit Type")}
@@ -1035,7 +984,6 @@ const FireStationsTable: React.FC = () => {
     <>
       <TableShell
         entity="FIRE_STATIONS"
-        icon={Building2}
         title={t("sidebar.fireStations", "Fire Stations")}
         subtitle={t(
           "unitManagement.fireStationsSubtitle",

@@ -62,6 +62,7 @@ import { cn, getLocalizedField, getLocalizedName } from "@/lib/utils";
 import "leaflet/dist/leaflet.css";
 import { resolveSourceLabel } from "@/utils/sourceLabel";
 import { EmptyState } from "@/components/common/EmptyState";
+import { PageHeader } from "@/components/common/PageHeader";
 
 export const QueryDetailPage: React.FC = () => {
   const { t, i18n } = useTranslation();
@@ -817,17 +818,15 @@ export const QueryDetailPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
-        <div>
-          <button
-            onClick={() => navigate("/queries")}
-            className="flex items-center gap-1 text-sm text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] mb-3 transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            {t("common.backToQueries")}
-          </button>
-          <div className="flex items-center gap-3 mb-2">
+      <PageHeader
+        title={query.title}
+        back={{
+          to: "/queries",
+          label: t("common.backToQueries"),
+          showLabel: true,
+        }}
+        titleExtra={
+          <>
             <span className="text-sm font-medium text-[hsl(var(--primary))]">
               {query.incident_number}
             </span>
@@ -850,49 +849,46 @@ export const QueryDetailPage: React.FC = () => {
                 {t("queries.slaBreached")}
               </span>
             )}
-          </div>
-          <h1 className="text-2xl font-bold text-[hsl(var(--foreground))]">
-            {query.title}
-          </h1>
-        </div>
-
-        <div className="flex items-center gap-2 flex-wrap">
-          {availableTransitions
-            .filter((t) => t.can_execute)
-            .map((transition) => (
+          </>
+        }
+        actions={
+          <>
+            {availableTransitions
+              .filter((t) => t.can_execute)
+              .map((transition) => (
+                <Button
+                  key={transition.transition.id}
+                  variant="outline"
+                  size="xl"
+                  onClick={() => handleTransitionClick(transition)}
+                  icon={<Play className="w-4 h-4" />}
+                >
+                  {transition.transition.name}
+                </Button>
+              ))}
+            {isClosed && (
               <Button
-                key={transition.transition.id}
                 variant="outline"
-                size="lg"
-                onClick={() => handleTransitionClick(transition)}
-                icon={<Play className="w-4 h-4" />}
+                size="xl"
+                onClick={() => evaluateMutation.mutate()}
+                loading={evaluateMutation.isPending}
+                icon={<ThumbsUp className="w-4 h-4" />}
               >
-                {transition.transition.name}
+                {t("queries.evaluate")} ({query.evaluation_count || 0})
               </Button>
-            ))}
-          {isClosed && (
+            )}
             <Button
               variant="outline"
-              size="lg"
-              onClick={() => evaluateMutation.mutate()}
-              loading={evaluateMutation.isPending}
-              icon={<ThumbsUp className="w-4 h-4" />}
+              size="xl"
+              onClick={() => refetch()}
+              loading={isRefetching}
+              icon={<RefreshCw className="w-4 h-4" />}
             >
-              {t("queries.evaluate")} ({query.evaluation_count || 0})
+              {t("common.refresh")}
             </Button>
-          )}
-          <Button
-            className="text-muted-foreground"
-            variant="ghost"
-            size="lg"
-            onClick={() => refetch()}
-            loading={isRefetching}
-            icon={<RefreshCw className="w-4 h-4" />}
-          >
-            {t("common.refresh")}
-          </Button>
-        </div>
-      </div>
+          </>
+        }
+      />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Main Content */}

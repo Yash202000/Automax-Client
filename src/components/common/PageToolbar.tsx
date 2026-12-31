@@ -55,6 +55,7 @@ export function PageToolbar({
                 ) : undefined
               }
               placeholder={searchPlaceholder}
+              aria-label={searchPlaceholder}
               value={search ?? ""}
               onChange={(e) => onSearchChange(e.target.value)}
             />

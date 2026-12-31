@@ -9,7 +9,7 @@ import {
   X,
   HelpCircle,
   History,
-  FileSpreadsheet,
+  Upload,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -24,6 +24,7 @@ import {
 } from "../../../hooks/useKpi";
 import { Button } from "@/ui/button";
 import { Select } from "@/components/form";
+import { PageHeader } from "@/components/common/PageHeader";
 import { Modal } from "../../../components/ui/Modal";
 import { usePermissions } from "../../../hooks/usePermissions";
 import { PERMISSIONS } from "../../../constants/permissions";
@@ -796,42 +797,36 @@ export const KpiTargetsPage: React.FC = () => {
 
   return (
     <div className="space-y-6 animate-fade-in">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="p-2 rounded-lg bg-amber-500/10">
-            <Crosshair className="w-5 h-5 text-amber-600 dark:text-amber-400" />
-          </div>
-          <div>
-            <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-              {t("kpi.targets.title")}
-            </h1>
-            <p className="text-sm text-slate-500 dark:text-slate-400">
-              {t("kpi.targets.subtitle")}
-            </p>
-          </div>
-        </div>
-
-        {canSetTargets && kpiAccess.canOnAny("manage_targets") && (
-          <div className="flex items-center gap-2">
-            {KPI_BULK_IMPORT_ENABLED && (
-              <Link
-                to="/goals/kpi/targets/import"
-                className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg border border-slate-300 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
+      <PageHeader
+        title={t("kpi.targets.title")}
+        subtitle={t("kpi.targets.subtitle")}
+        actions={
+          canSetTargets &&
+          kpiAccess.canOnAny("manage_targets") && (
+            <>
+              {KPI_BULK_IMPORT_ENABLED && (
+                <Button
+                  asChild
+                  variant="outline"
+                  size="xl"
+                  icon={<Upload className="w-4 h-4" />}
+                >
+                  <Link to="/goals/kpi/targets/import">
+                    {t("kpi.targetsImport.button")}
+                  </Link>
+                </Button>
+              )}
+              <Button
+                size="xl"
+                icon={<Plus className="w-4 h-4" />}
+                onClick={handleOpenCreate}
               >
-                <FileSpreadsheet className="w-4 h-4" />
-                {t("kpi.targetsImport.button")}
-              </Link>
-            )}
-            <Button
-              size="xl"
-              icon={<Plus className="w-4 h-4" />}
-              onClick={handleOpenCreate}
-            >
-              {t("kpi.targets.setTarget")}
-            </Button>
-          </div>
-        )}
-      </div>
+                {t("kpi.targets.setTarget")}
+              </Button>
+            </>
+          )
+        }
+      />
 
       <div className="rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 p-4">
         <div className="flex items-end gap-4 flex-wrap">

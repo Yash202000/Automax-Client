@@ -35,6 +35,8 @@ import {
 } from "../../../hooks/useKpi";
 import { Link } from "react-router-dom";
 import { Select } from "@/components/form";
+import { Button } from "@/ui/button";
+import { PageHeader } from "@/components/common/PageHeader";
 import { MultiSelectFilter } from "../../../components/kpi/MultiSelectFilter";
 import {
   DASHBOARD_PERIOD_OPTIONS,
@@ -214,37 +216,30 @@ export const KpiDashboardPage: React.FC = () => {
 
   return (
     <div className="space-y-6 animate-fade-in">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="p-2 rounded-lg bg-blue-500/10">
-            <LayoutDashboard className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-          </div>
-          <div>
-            <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-              {t("kpi.dashboard.title")}
-            </h1>
-            <p className="text-sm text-slate-500 dark:text-slate-400">
-              {t("kpi.dashboard.subtitle")}
-            </p>
-          </div>
-        </div>
-        <div className="flex items-center gap-2">
-          <Link
-            to="/goals/kpi/benchmarks"
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg border border-slate-300 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
-          >
-            <BarChart3 className="w-4 h-4" />
-            Benchmarks
-          </Link>
-          <Link
-            to="/goals/kpi/report"
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg border border-slate-300 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
-          >
-            <FileText className="w-4 h-4" />
-            KPI Report
-          </Link>
-        </div>
-      </div>
+      <PageHeader
+        title={t("kpi.dashboard.title")}
+        subtitle={t("kpi.dashboard.subtitle")}
+        actions={
+          <>
+            <Button
+              asChild
+              variant="outline"
+              size="xl"
+              icon={<BarChart3 className="w-4 h-4" />}
+            >
+              <Link to="/goals/kpi/benchmarks">Benchmarks</Link>
+            </Button>
+            <Button
+              asChild
+              variant="outline"
+              size="xl"
+              icon={<FileText className="w-4 h-4" />}
+            >
+              <Link to="/goals/kpi/report">KPI Report</Link>
+            </Button>
+          </>
+        }
+      />
 
       <div className="flex items-center gap-4 flex-wrap">
         <Select

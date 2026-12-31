@@ -35,6 +35,7 @@ import {
 import { WorkflowFilters } from "@/components/workflow";
 import WorkflowCard from "@/components/workflow/WorkflowCard";
 import { EmptyState } from "@/components/common/EmptyState";
+import { PageHeader } from "@/components/common/PageHeader";
 
 interface WorkflowFormData {
   name: string;
@@ -384,57 +385,34 @@ export const WorkflowsPage: React.FC = () => {
   //   ? flattenClassifications(classificationsData.data)
   //   : [];
 
-  const getWorkflowGradient = (workflow: Workflow) => {
-    if (workflow.is_default) return "from-amber-500 to-orange-500";
-    const gradients = [
-      "from-violet-500 to-purple-500",
-      "from-blue-500 to-cyan-500",
-      "from-emerald-500 to-teal-500",
-      "from-rose-500 to-pink-500",
-      "from-indigo-500 to-blue-500",
-    ];
-    const index = workflow.name.charCodeAt(0) % gradients.length;
-    return gradients[index];
-  };
-
   return (
     <div className="space-y-6">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-3 mb-1">
-            <div className="p-2 rounded-lg bg-[hsl(var(--primary)/0.1)]">
-              <GitBranch className="w-5 h-5 text-[hsl(var(--primary))]" />
-            </div>
-            <h2 className="text-2xl font-bold text-[hsl(var(--foreground))]">
-              {t("workflows.title")}
-            </h2>
-          </div>
-          <p className="text-[hsl(var(--muted-foreground))] mt-1 ml-12">
-            {t("workflows.subtitle")}
-          </p>
-        </div>
-
-        {canCreateWorkflow && (
-          <div className="flex gap-2">
-            <Button
-              size="xl"
-              variant="outline"
-              onClick={() => setIsImportModalOpen(true)}
-              icon={<Upload className="w-4 h-4" />}
-            >
-              {t("common.import")}
-            </Button>
-            <Button
-              size="xl"
-              onClick={openCreateModal}
-              icon={<Plus className="w-4 h-4" />}
-            >
-              {t("workflows.addWorkflow")}
-            </Button>
-          </div>
-        )}
-      </div>
+      <PageHeader
+        title={t("workflows.title")}
+        subtitle={t("workflows.subtitle")}
+        actions={
+          canCreateWorkflow && (
+            <>
+              <Button
+                size="xl"
+                variant="outline"
+                onClick={() => setIsImportModalOpen(true)}
+                icon={<Upload className="w-4 h-4" />}
+              >
+                {t("common.import")}
+              </Button>
+              <Button
+                size="xl"
+                onClick={openCreateModal}
+                icon={<Plus className="w-4 h-4" />}
+              >
+                {t("workflows.addWorkflow")}
+              </Button>
+            </>
+          )
+        }
+      />
 
       {/* SEARCH AND FILTER */}
       <WorkflowFilters
@@ -470,7 +448,6 @@ export const WorkflowsPage: React.FC = () => {
                 key={workflow.id}
                 workflow={workflow}
                 onEdit={openEditModal}
-                getWorkflowGradient={getWorkflowGradient}
                 onDelete={setDeleteConfirm}
                 onDuplicate={(id) => duplicateMutation.mutate(id)}
                 onExport={(id) => exportMutation.mutate(id)}

@@ -59,6 +59,7 @@ import { PERMISSIONS } from "../../constants/permissions";
 import { generateRecordTitle } from "@/utils/generateLocalizedTitle";
 import { resolveSourceLabel } from "@/utils/sourceLabel";
 import { EmptyState } from "@/components/common/EmptyState";
+import { PageHeader } from "@/components/common/PageHeader";
 
 export const RequestDetailPage: React.FC = () => {
   const { t, i18n } = useTranslation();
@@ -519,134 +520,128 @@ export const RequestDetailPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
-        <div>
-          <button
-            onClick={() => navigate("/requests")}
-            className="flex items-center gap-1 text-sm text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] mb-3 transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4 rtl:-rotate-180" />
-            {t("requests.backToRequests")}
-          </button>
-          <div className="flex items-center gap-3 mb-2">
-            <span className="text-sm font-medium text-emerald-600">
-              {request.incident_number}
-            </span>
-            {request.current_state && (
-              <span
-                className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium"
-                style={{
-                  backgroundColor: request.current_state.color
-                    ? `${request.current_state.color}20`
-                    : "hsl(var(--muted))",
-                  color:
-                    request.current_state.color || "hsl(var(--foreground))",
-                }}
-              >
-                {getLocalizedName(request.current_state)}
+      <div>
+        <PageHeader
+          title={generatedTitle}
+          back={{
+            to: "/requests",
+            label: t("requests.backToRequests"),
+            showLabel: true,
+          }}
+          titleExtra={
+            <>
+              <span className="text-sm font-medium text-emerald-600">
+                {request.incident_number}
               </span>
-            )}
-            {request.sla_breached && (
-              <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium bg-red-500/10 text-red-600">
-                <AlertTriangle className="w-3 h-3" />
-                {t("requests.slaBreached")}
+              {request.current_state && (
+                <span
+                  className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium"
+                  style={{
+                    backgroundColor: request.current_state.color
+                      ? `${request.current_state.color}20`
+                      : "hsl(var(--muted))",
+                    color:
+                      request.current_state.color || "hsl(var(--foreground))",
+                  }}
+                >
+                  {getLocalizedName(request.current_state)}
+                </span>
+              )}
+              {request.sla_breached && (
+                <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium bg-red-500/10 text-red-600">
+                  <AlertTriangle className="w-3 h-3" />
+                  {t("requests.slaBreached")}
+                </span>
+              )}
+              <span className="px-2 py-1 rounded-md text-xs font-medium bg-emerald-100 text-emerald-700">
+                {t("requests.request")}
               </span>
-            )}
-            <span className="px-2 py-1 rounded-md text-xs font-medium bg-emerald-100 text-emerald-700">
-              {t("requests.request")}
-            </span>
-          </div>
-          <h1 className="text-2xl font-bold text-[hsl(var(--foreground))]">
-            {generatedTitle}
-          </h1>
-
-          {/* Source Incident Link */}
-          {request.source_incidents && request.source_incidents.length > 0 ? (
-            <div className="mt-3 flex flex-wrap items-center gap-2">
-              <span className="text-sm text-[hsl(var(--muted-foreground))]">
-                {t("requests.convertedFrom")}:
-              </span>
-
-              {request.source_incidents.map((incident: any) => (
-                <div>
-                  <Link
-                    key={incident.id}
-                    to={`/incidents/${incident.id}`}
-                    className="inline-flex items-center gap-1.5 text-sm font-medium text-blue-600 hover:text-blue-700 hover:underline"
+            </>
+          }
+          actions={
+            <>
+              {availableTransitions
+                .filter((t) => t.can_execute)
+                .map((transition) => (
+                  <Button
+                    key={transition.transition.id}
+                    variant="outline"
+                    size="xl"
+                    onClick={() => handleTransitionClick(transition)}
+                    icon={<Play className="w-4 h-4 rtl:-scale-x-100" />}
+                    className="border-emerald-200 text-emerald-700 hover:bg-emerald-50"
                   >
-                    <ExternalLink className="w-3.5 h-3.5" />
-                    {incident.incident_number}
-                  </Link>
-                </div>
-              ))}
-            </div>
-          ) : request.source_incident_id ? (
-            <div className="mt-3 flex items-center gap-2">
-              <span className="text-sm text-[hsl(var(--muted-foreground))]">
-                {t("requests.convertedFrom")}:
-              </span>
-              <Link
-                to={`/incidents/${request.source_incident_id}`}
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-blue-600 hover:text-blue-700 hover:underline"
-              >
-                <ExternalLink className="w-3.5 h-3.5" />
-                {request.source_incident?.incident_number ||
-                  t("requests.viewSourceIncident")}
-              </Link>
-            </div>
-          ) : null}
-        </div>
-
-        <div className="flex items-center gap-2 flex-wrap">
-          {availableTransitions
-            .filter((t) => t.can_execute)
-            .map((transition) => (
+                    {getLocalizedName(transition.transition) ||
+                      transition.transition.name}
+                  </Button>
+                ))}
               <Button
-                key={transition.transition.id}
                 variant="outline"
-                size="lg"
-                onClick={() => handleTransitionClick(transition)}
-                icon={<Play className="w-4 h-4 rtl:-scale-x-100" />}
-                className="border-emerald-200 text-emerald-700 hover:bg-emerald-50"
+                size="xl"
+                onClick={() => refetch()}
+                loading={isRefetching}
+                icon={<RefreshCw className="w-4 h-4" />}
               >
-                {getLocalizedName(transition.transition) ||
-                  transition.transition.name}
+                {t("common.refresh")}
               </Button>
+              {canEditRequest && (
+                <Button
+                  variant="outline"
+                  size="xl"
+                  icon={<Edit2 className="w-4 h-4" />}
+                  onClick={() => setEditModalOpen(true)}
+                >
+                  {t("common.edit")}
+                </Button>
+              )}
+              {canDeleteRequest && (
+                <Button
+                  variant="outline"
+                  size="xl"
+                  icon={<Trash2 className="w-4 h-4" />}
+                  onClick={() => setDeleteModalOpen(true)}
+                >
+                  {t("common.delete")}
+                </Button>
+              )}
+            </>
+          }
+        />
+        {/* Source Incident Link */}
+        {request.source_incidents && request.source_incidents.length > 0 ? (
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <span className="text-sm text-[hsl(var(--muted-foreground))]">
+              {t("requests.convertedFrom")}:
+            </span>
+
+            {request.source_incidents.map((incident: any) => (
+              <div>
+                <Link
+                  key={incident.id}
+                  to={`/incidents/${incident.id}`}
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-blue-600 hover:text-blue-700 hover:underline"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" />
+                  {incident.incident_number}
+                </Link>
+              </div>
             ))}
-          <Button
-            className="text-muted-foreground"
-            variant="ghost"
-            size="lg"
-            onClick={() => refetch()}
-            loading={isRefetching}
-            icon={<RefreshCw className="w-4 h-4" />}
-          >
-            {t("common.refresh")}
-          </Button>
-          {canEditRequest && (
-            <Button
-              className="text-muted-foreground"
-              variant="ghost"
-              size="lg"
-              icon={<Edit2 className="w-4 h-4" />}
-              onClick={() => setEditModalOpen(true)}
+          </div>
+        ) : request.source_incident_id ? (
+          <div className="mt-3 flex items-center gap-2">
+            <span className="text-sm text-[hsl(var(--muted-foreground))]">
+              {t("requests.convertedFrom")}:
+            </span>
+            <Link
+              to={`/incidents/${request.source_incident_id}`}
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-blue-600 hover:text-blue-700 hover:underline"
             >
-              {t("common.edit")}
-            </Button>
-          )}
-          {canDeleteRequest && (
-            <Button
-              className="text-muted-foreground"
-              variant="ghost"
-              size="lg"
-              icon={<Trash2 className="w-4 h-4" />}
-              onClick={() => setDeleteModalOpen(true)}
-            >
-              {t("common.delete")}
-            </Button>
-          )}
-        </div>
+              <ExternalLink className="w-3.5 h-3.5" />
+              {request.source_incident?.incident_number ||
+                t("requests.viewSourceIncident")}
+            </Link>
+          </div>
+        ) : null}{" "}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

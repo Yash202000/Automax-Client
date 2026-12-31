@@ -27,6 +27,7 @@ import { DataTable, type DataTableColumn } from "@/components/ui/DataTable";
 import { DatePickerWithRange } from "@/ui/date-range-picker";
 import { useDebounce } from "@/hooks/useDebounce";
 import { cn } from "@/lib/utils";
+import { PageHeader } from "@/components/common/PageHeader";
 
 const PAGE_SIZE = 20;
 const DATE_PARAM_FORMAT = "yyyy-MM-dd";
@@ -388,14 +389,10 @@ export const CallRecordingHistoryPage: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div>
-        <h1 className="text-2xl font-bold">
-          {t("callCentre.recordingHistory.title")}
-        </h1>
-        <p className="text-muted-foreground mt-1">
-          {t("callCentre.recordingHistory.subtitle")}
-        </p>
-      </div>
+      <PageHeader
+        title={t("callCentre.recordingHistory.title")}
+        subtitle={t("callCentre.recordingHistory.subtitle")}
+      />
 
       {/* Tabs */}
       <div

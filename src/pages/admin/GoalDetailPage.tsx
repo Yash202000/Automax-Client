@@ -29,6 +29,8 @@ import {
 } from "lucide-react";
 import { usePermissions } from "../../hooks/usePermissions";
 import { PERMISSIONS } from "../../constants/permissions";
+import { PageHeader } from "@/components/common/PageHeader";
+import { Button } from "@/ui/button";
 import {
   useGoal,
   useTransitionGoal,
@@ -437,69 +439,73 @@ export const GoalDetailPage: React.FC = () => {
       </div>
 
       {/* ── Header ────────────────────────────────── */}
-      <div className="rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 p-6">
-        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-3 mb-2">
-              <h1 className="text-xl font-bold text-slate-900 dark:text-white truncate">
-                {goal.title}
-              </h1>
-              <GoalStatusBadge status={goal.status} />
-              <GoalPriorityBadge priority={goal.priority} />
-            </div>
-            {goal.category && (
-              <p className="text-sm text-slate-500 dark:text-slate-400">
-                {t("goals.detail.categoryLabel", { name: goal.category })}
-              </p>
-            )}
-          </div>
-
-          {/* Action buttons */}
-          <div className="flex items-center gap-2 flex-shrink-0">
+      <PageHeader
+        title={goal.title}
+        subtitle={
+          goal.category
+            ? t("goals.detail.categoryLabel", { name: goal.category })
+            : undefined
+        }
+        titleExtra={
+          <>
+            <GoalStatusBadge status={goal.status} />
+            <GoalPriorityBadge priority={goal.priority} />
+          </>
+        }
+        actions={
+          <>
             {/* Status transitions */}
             {validTransitions.map((nextStatus) => (
-              <button
+              <Button
                 key={nextStatus}
+                variant="secondary"
+                size="xl"
                 onClick={() => handleTransition(nextStatus)}
                 disabled={transitionGoal.isPending}
-                className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors disabled:opacity-50 ${TRANSITION_BUTTON_STYLES[nextStatus] ?? "bg-slate-600 hover:bg-slate-700 text-white"}`}
+                className={
+                  TRANSITION_BUTTON_STYLES[nextStatus] ??
+                  "bg-slate-600 hover:bg-slate-700 text-white"
+                }
               >
                 {GOAL_STATUS_LABELS[nextStatus]}
-              </button>
+              </Button>
             ))}
 
             {canEdit && (
-              <button
+              <Button
+                variant="outline"
+                size="xl"
                 onClick={() => setShowCloneModal(true)}
-                className="inline-flex items-center gap-1.5 px-3 py-2 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-lg text-sm font-medium transition-colors"
+                icon={<Copy className="w-4 h-4" />}
               >
-                <Copy className="w-4 h-4" />
                 {t("goals.detail.clone")}
-              </button>
+              </Button>
             )}
 
             {canEdit && (
-              <Link
-                to={`/goals/${goal.id}/edit`}
-                className="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition-colors"
+              <Button
+                asChild
+                variant="outline"
+                size="xl"
+                icon={<Edit2 className="w-4 h-4" />}
               >
-                <Edit2 className="w-4 h-4" />
-                {t("common.edit")}
-              </Link>
+                <Link to={`/goals/${goal.id}/edit`}>{t("common.edit")}</Link>
+              </Button>
             )}
 
             {canDelete && (
-              <button
+              <Button
+                variant="destructive"
+                size="xl"
                 onClick={() => setShowDeleteConfirm(true)}
-                className="inline-flex items-center gap-1.5 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm font-medium transition-colors"
+                icon={<Trash2 className="w-4 h-4" />}
               >
-                <Trash2 className="w-4 h-4" />
                 {t("common.delete")}
-              </button>
+              </Button>
             )}
-          </div>
-        </div>
-      </div>
+          </>
+        }
+      />
 
       {/* ── Delete Confirmation Modal ─────────────── */}
       {showDeleteConfirm && (

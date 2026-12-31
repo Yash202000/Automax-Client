@@ -3,7 +3,6 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import {
   TrendingUp,
-  Search,
   ChevronLeft,
   ChevronRight,
   AlertCircle,
@@ -20,6 +19,8 @@ import { Button } from "@/ui/button";
 import { Select } from "@/components/form";
 import { AddPerformanceActualModal } from "../../../components/kpi/AddPerformanceActualModal";
 import type { KpiPerformance, KPIPerfStatus } from "../../../types/kpi";
+import { PageHeader } from "@/components/common/PageHeader";
+import { PageToolbar } from "@/components/common/PageToolbar";
 
 const AchievementBar: React.FC<{ kpiCode: string; achievementPct: number }> = ({
   kpiCode,
@@ -93,46 +94,31 @@ export const KpiPerformancePage: React.FC = () => {
 
   return (
     <div className="space-y-6 animate-fade-in">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="p-2 rounded-lg bg-green-500/10">
-            <TrendingUp className="w-5 h-5 text-green-600 dark:text-green-400" />
-          </div>
-          <div>
-            <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-              {t("kpi.performance.title")}
-            </h1>
-            <p className="text-sm text-slate-500 dark:text-slate-400">
-              {t("kpi.performance.subtitle")}
-            </p>
-          </div>
-        </div>
-        {canSubmitKpiPerformance() && (
-          <Button
-            size="xl"
-            icon={<Plus className="w-4 h-4" />}
-            onClick={() => setShowAddActual(true)}
-          >
-            {t("kpi.performance.addActual.title")}
-          </Button>
-        )}
-      </div>
+      <PageHeader
+        title={t("kpi.performance.title")}
+        subtitle={t("kpi.performance.subtitle")}
+        actions={
+          canSubmitKpiPerformance() && (
+            <Button
+              size="xl"
+              icon={<Plus className="w-4 h-4" />}
+              onClick={() => setShowAddActual(true)}
+            >
+              {t("kpi.performance.addActual.title")}
+            </Button>
+          )
+        }
+      />
 
       {/* Filters */}
-      <div className="flex items-center gap-4 flex-wrap">
-        <div className="relative">
-          <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => {
-              setSearch(e.target.value);
-              setPage(1);
-            }}
-            placeholder={t("kpi.performance.searchPlaceholder")}
-            className="ps-9 pe-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 w-64"
-          />
-        </div>
+      <PageToolbar
+        search={search}
+        onSearchChange={(value) => {
+          setSearch(value);
+          setPage(1);
+        }}
+        searchPlaceholder={t("kpi.performance.searchPlaceholder")}
+      >
         <Select
           value={statusFilter}
           onChange={(v) => {
@@ -142,7 +128,7 @@ export const KpiPerformancePage: React.FC = () => {
           className="w-48"
           options={statusFilters}
         />
-      </div>
+      </PageToolbar>
 
       {/* Table */}
       <div className="rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 overflow-hidden">

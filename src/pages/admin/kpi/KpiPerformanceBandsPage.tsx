@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Gauge, Plus, Trash2, Loader2, AlertCircle } from "lucide-react";
+import { Plus, Trash2, Loader2, AlertCircle } from "lucide-react";
 import {
   usePerformanceBands,
   useUpsertPerformanceBand,
@@ -13,6 +13,7 @@ import { Modal } from "../../../components/ui/Modal";
 import type { PerformanceBand } from "../../../types/kpi";
 import { useTranslation } from "react-i18next";
 import { useConfirm } from "@/components/common/ConfirmProvider";
+import { PageHeader } from "@/components/common/PageHeader";
 
 const GlobalBandEditor: React.FC<{
   band?: PerformanceBand;
@@ -111,22 +112,10 @@ export const KpiPerformanceBandsPage: React.FC = () => {
 
   return (
     <div className="space-y-6 animate-fade-in">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="p-2 rounded-lg bg-emerald-500/10">
-            <Gauge className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-          </div>
-          <div>
-            <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-              Performance Bands
-            </h1>
-            <p className="text-sm text-slate-500 dark:text-slate-400">
-              Configure the Red / Amber / Green achievement thresholds used
-              across KPI dashboards
-            </p>
-          </div>
-        </div>
-      </div>
+      <PageHeader
+        title="Performance Bands"
+        subtitle="Configure the Red / Amber / Green achievement thresholds used across KPI dashboards"
+      />
 
       {isLoading ? (
         <div className="flex items-center justify-center py-20">

@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { ArrowLeft, Save, LayoutTemplate, Info } from "lucide-react";
+import { Save, LayoutTemplate, Info } from "lucide-react";
 import { toast } from "sonner";
 import { useQuery } from "@tanstack/react-query";
 import { useCreateGoal, useGoal } from "../../hooks/useGoals";
@@ -21,6 +21,7 @@ import type { Category } from "../../types/category";
 import { ParentGoalSelector } from "../../components/goals/ParentGoalSelector";
 import { isHiddenModulePath } from "../../constants/hiddenModules";
 import { Select } from "@/components/form";
+import { PageHeader } from "@/components/common/PageHeader";
 
 // Flatten the category tree into a sorted flat list for select rendering.
 const flattenCategories = (
@@ -247,24 +248,11 @@ export const GoalCreatePage: React.FC = () => {
 
   return (
     <div className="space-y-6 animate-fade-in">
-      {/* Page Header */}
-      <div className="flex items-center gap-4">
-        <Link
-          to="/goals"
-          className="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
-          aria-label={t("goals.backToGoals")}
-        >
-          <ArrowLeft className="w-4 h-4 rtl:-rotate-180" />
-        </Link>
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-            {t("goals.create.title")}
-          </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
-            {t("goals.create.subtitle")}
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        title={t("goals.create.title")}
+        subtitle={t("goals.create.subtitle")}
+        back={{ to: "/goals", label: t("goals.backToGoals") }}
+      />
 
       {/* Form Card */}
       <form onSubmit={handleSubmit}>

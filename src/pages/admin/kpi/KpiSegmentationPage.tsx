@@ -1,7 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  Search,
   Plus,
   Trash2,
   Pencil,
@@ -23,6 +22,8 @@ import { Button } from "@/ui/button";
 import { Select } from "@/components/form";
 import type { KpiSegmentGroup, KpiSegmentSplitKey } from "../../../types/kpi";
 import { useConfirm } from "@/components/common/ConfirmProvider";
+import { PageHeader } from "@/components/common/PageHeader";
+import { PageToolbar } from "@/components/common/PageToolbar";
 // SEG-POPUP: the graph opens per KPI in a popup (was the page-wide
 // KpiSegmentChart above the list).
 import { KpiSegmentGraphModal } from "./KpiSegmentGraphModal";
@@ -186,37 +187,25 @@ export const KpiSegmentationPage: React.FC = () => {
 
   return (
     <div className="space-y-6 animate-fade-in">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="p-2 rounded-lg bg-purple-500/10">
-            <Layers className="w-5 h-5 text-purple-600 dark:text-purple-400" />
-          </div>
-          <div>
-            <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-              {t("kpi.segmentation.title")}
-            </h1>
-            <p className="text-sm text-slate-500 dark:text-slate-400">
-              {t("kpi.segmentation.subtitle")}
-            </p>
-          </div>
-        </div>
-        <Button size="xl" onClick={openAdd}>
-          <Plus className="w-4 h-4" />
-          {t("kpi.segmentation.addSegment")}
-        </Button>
-      </div>
+      <PageHeader
+        title={t("kpi.segmentation.title")}
+        subtitle={t("kpi.segmentation.subtitle")}
+        actions={
+          <Button
+            size="xl"
+            icon={<Plus className="w-4 h-4" />}
+            onClick={openAdd}
+          >
+            {t("kpi.segmentation.addSegment")}
+          </Button>
+        }
+      />
 
-      <div className="flex items-center gap-4 flex-wrap">
-        <div className="relative">
-          <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder={t("kpi.segmentation.searchPlaceholder")}
-            className={`ps-9 pe-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 w-64`}
-          />
-        </div>
+      <PageToolbar
+        search={search}
+        onSearchChange={setSearch}
+        searchPlaceholder={t("kpi.segmentation.searchPlaceholder")}
+      >
         <Select
           value={dimensionFilter}
           onChange={(v) => setDimensionFilter(v)}
@@ -270,7 +259,7 @@ export const KpiSegmentationPage: React.FC = () => {
             ]}
           />
         )}
-      </div>
+      </PageToolbar>
 
       {/* SEG-POPUP: hint + Expand all / Collapse all (was the chart) */}
       {!isLoading && !error && groups.length > 0 && (

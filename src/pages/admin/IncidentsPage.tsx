@@ -60,6 +60,7 @@ import { LocationMap } from "@/components/maps";
 import { generateRecordTitle } from "@/utils/generateLocalizedTitle";
 import { Checkbox } from "@/components/form";
 import { EmptyState } from "@/components/common/EmptyState";
+import { PageHeader } from "@/components/common/PageHeader";
 
 // Column configuration
 interface ColumnConfig {
@@ -734,69 +735,59 @@ export const IncidentsPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Page Header */}
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <div>
-          <div className="flex items-center gap-3 mb-1">
-            <div
-              className={`p-2 rounded-lg ${!hasStatusFilter && filter.sla_breached ? "bg-red-500/10" : "bg-[hsl(var(--primary)/0.1)]"}`}
-            >
-              <AlertTriangle
-                className={`w-5 h-5 ${!hasStatusFilter && filter.sla_breached ? "text-red-500" : "text-[hsl(var(--primary))]"}`}
-              />
-            </div>
-            <h1 className="text-2xl font-bold text-[hsl(var(--foreground))]">
-              {!hasStatusFilter && filter.sla_breached
-                ? t("incidents.slaBreached")
-                : statusFilterLabel
-                  ? `${statusFilterLabel} ${t("incidents.title")}`
-                  : t("incidents.title")}
-            </h1>
-          </div>
-          <p className="text-[hsl(var(--muted-foreground))] mt-1 ml-12">
-            {!hasStatusFilter && filter.sla_breached
-              ? t("incidents.showingSlaBreach")
-              : statusFilterLabel
-                ? `${t("incidents.showingStatus")}: ${statusFilterLabel}`
-                : t("incidents.subtitle")}
-          </p>
-        </div>
-        <div className="flex items-center gap-3">
-          <Button
-            variant={showMap ? "secondary" : "outline"}
-            size="lg"
-            onClick={() => setShowMap(!showMap)}
-            icon={<Map className="w-4 h-4" />}
-          >
-            {showMap
-              ? t("common.hideMap", "Hide Map")
-              : t("common.showMap", "Show Map")}
-            {showMap ? (
-              <ChevronUp className="w-4 h-4" />
-            ) : (
-              <ChevronDown className="w-4 h-4" />
-            )}
-          </Button>
-          <Button
-            variant="outline"
-            size="lg"
-            onClick={() => refetch()}
-            loading={isFetching}
-            icon={!isFetching ? <RefreshCw className="w-4 h-4" /> : undefined}
-          >
-            {t("common.refresh")}
-          </Button>
-          {canCreateIncident && (
+      <PageHeader
+        title={
+          !hasStatusFilter && filter.sla_breached
+            ? t("incidents.slaBreached")
+            : statusFilterLabel
+              ? `${statusFilterLabel} ${t("incidents.title")}`
+              : t("incidents.title")
+        }
+        subtitle={
+          !hasStatusFilter && filter.sla_breached
+            ? t("incidents.showingSlaBreach")
+            : statusFilterLabel
+              ? `${t("incidents.showingStatus")}: ${statusFilterLabel}`
+              : t("incidents.subtitle")
+        }
+        actions={
+          <>
             <Button
+              variant={showMap ? "secondary" : "outline"}
               size="xl"
-              icon={<Plus className="w-4 h-4" />}
-              onClick={() => navigate("/incidents/new")}
+              onClick={() => setShowMap(!showMap)}
+              icon={<Map className="w-4 h-4" />}
             >
-              {t("incidents.createIncident")}
+              {showMap
+                ? t("common.hideMap", "Hide Map")
+                : t("common.showMap", "Show Map")}
+              {showMap ? (
+                <ChevronUp className="w-4 h-4" />
+              ) : (
+                <ChevronDown className="w-4 h-4" />
+              )}
             </Button>
-          )}
-        </div>
-      </div>
+            <Button
+              variant="outline"
+              size="xl"
+              onClick={() => refetch()}
+              loading={isFetching}
+              icon={!isFetching ? <RefreshCw className="w-4 h-4" /> : undefined}
+            >
+              {t("common.refresh")}
+            </Button>
+            {canCreateIncident && (
+              <Button
+                size="xl"
+                icon={<Plus className="w-4 h-4" />}
+                onClick={() => navigate("/incidents/new")}
+              >
+                {t("incidents.createIncident")}
+              </Button>
+            )}
+          </>
+        }
+      />
 
       {/* Stats Cards */}
       {stats && !statusFilter && (

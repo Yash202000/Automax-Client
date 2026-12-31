@@ -4,7 +4,6 @@ import { useParams, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import {
-  FileBarChart,
   ChevronDown,
   ChevronRight,
   Play,
@@ -14,6 +13,7 @@ import {
   FolderOpen,
 } from "lucide-react";
 import { Button } from "@/ui/button";
+import { PageHeader } from "@/components/common/PageHeader";
 import {
   DataSourceSelector,
   ColumnSelector,
@@ -699,71 +699,62 @@ export const ReportBuilderPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-3 mb-1">
-            <div className="p-2 rounded-lg bg-linear-to-br from-primary to-accent">
-              <FileBarChart className="w-5 h-5 text-white" />
-            </div>
-            <h1 className="text-2xl font-bold text-[hsl(var(--foreground))]">
-              {t("reports.reportBuilder")}
-            </h1>
-          </div>
-          <p className="text-[hsl(var(--muted-foreground))] mt-1 ltr:ml-12 rtl:mr-12">
-            {loadedTemplate
-              ? `${t("reports.editing")}: ${i18n.language === "ar" && loadedTemplate.name_ar ? loadedTemplate.name_ar : loadedTemplate.name}`
-              : t("reports.reportBuilderSubtitle")}
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2">
-          {/* Load template dropdown */}
-          {templates.length > 0 && (
-            <div className="relative group">
-              <Button
-                size="xl"
-                variant="outline"
-                icon={<FolderOpen className="w-4 h-4" />}
-              >
-                {t("reports.loadTemplate")}
-                <ChevronDown className="w-4 h-4 ltr:ml-1 rtl:mr-1" />
-              </Button>
-              <div className="absolute right-0 mt-1 w-64 bg-[hsl(var(--card))] border border-[hsl(var(--border))] rounded-lg shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-10">
-                <div className="py-1 max-h-64 overflow-y-auto">
-                  {templates.map((template) => (
-                    <button
-                      key={template.id}
-                      onClick={() => loadTemplate(template)}
-                      className="w-full px-4 py-2 text-left hover:bg-[hsl(var(--muted))] transition-colors"
-                    >
-                      <p className="text-sm font-medium text-[hsl(var(--foreground))]">
-                        {template.name}
-                      </p>
-                      <p className="text-xs text-[hsl(var(--muted-foreground))]">
-                        {
-                          DATA_SOURCES.find(
-                            (ds) => ds.key === template.data_source,
-                          )?.label
-                        }
-                      </p>
-                    </button>
-                  ))}
+      <PageHeader
+        title={t("reports.reportBuilder")}
+        subtitle={
+          loadedTemplate
+            ? `${t("reports.editing")}: ${i18n.language === "ar" && loadedTemplate.name_ar ? loadedTemplate.name_ar : loadedTemplate.name}`
+            : t("reports.reportBuilderSubtitle")
+        }
+        actions={
+          <>
+            {/* Load template dropdown */}
+            {templates.length > 0 && (
+              <div className="relative group">
+                <Button
+                  size="xl"
+                  variant="outline"
+                  icon={<FolderOpen className="w-4 h-4" />}
+                >
+                  {t("reports.loadTemplate")}
+                  <ChevronDown className="w-4 h-4 ltr:ml-1 rtl:mr-1" />
+                </Button>
+                <div className="absolute right-0 mt-1 w-64 bg-[hsl(var(--card))] border border-[hsl(var(--border))] rounded-lg shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-10">
+                  <div className="py-1 max-h-64 overflow-y-auto">
+                    {templates.map((template) => (
+                      <button
+                        key={template.id}
+                        onClick={() => loadTemplate(template)}
+                        className="w-full px-4 py-2 text-left hover:bg-[hsl(var(--muted))] transition-colors"
+                      >
+                        <p className="text-sm font-medium text-[hsl(var(--foreground))]">
+                          {template.name}
+                        </p>
+                        <p className="text-xs text-[hsl(var(--muted-foreground))]">
+                          {
+                            DATA_SOURCES.find(
+                              (ds) => ds.key === template.data_source,
+                            )?.label
+                          }
+                        </p>
+                      </button>
+                    ))}
+                  </div>
                 </div>
               </div>
-            </div>
-          )}
+            )}
 
-          <Button
-            size="xl"
-            variant="outline"
-            onClick={resetForm}
-            icon={<RotateCcw className="w-4 h-4" />}
-          >
-            {t("reports.reset")}
-          </Button>
-        </div>
-      </div>
+            <Button
+              size="xl"
+              variant="outline"
+              onClick={resetForm}
+              icon={<RotateCcw className="w-4 h-4" />}
+            >
+              {t("reports.reset")}
+            </Button>
+          </>
+        }
+      />
 
       {/* Builder sections */}
       <div className="space-y-4">
