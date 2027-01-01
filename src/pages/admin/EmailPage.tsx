@@ -20,6 +20,7 @@ import {
   Download,
   FileText,
   Save,
+  MailCheck,
 } from "lucide-react";
 import { RichTextEditor } from "../../components/RichTextEditor";
 import { useAuthStore } from "@/stores/authStore";
@@ -29,10 +30,19 @@ import { EmailChipInput } from "@/components/ui/EmailChipInput";
 import { ConfirmationModal } from "../../components/common/ConfirmationModal";
 import DOMPurify from "dompurify";
 import { EmptyState } from "@/components/common/EmptyState";
+import { OfficialMailbox } from "@/components/email-intake/OfficialMailbox";
+import { useMailboxList } from "@/hooks/useMailboxList";
+import { PERMISSIONS } from "@/constants/permissions";
+import { usePermissions } from "@/hooks/usePermissions";
 import { useDebounce } from "@/hooks/useDebounce";
+import { isNazahaClient } from "@/utils/nazaha";
 import { SEARCH_DEBOUNCE_MS, searchTermFor } from "@/constants/search";
 
-type Folder = "inbox" | "sent" | "drafts" | "trash";
+type Folder = "inbox" | "sent" | "drafts" | "trash" | "official";
+
+const isCintrixClient =
+  (window.APP_CONFIG?.CTI_PROVIDER ?? import.meta.env.VITE_CTI_PROVIDER) ===
+  "cintrix";
 
 export const EmailPage: React.FC = () => {
   const { t, i18n } = useTranslation();
@@ -44,6 +54,12 @@ export const EmailPage: React.FC = () => {
   const [isNewEmail, setIsNewEmail] = useState(true);
   const [page] = useState(1);
   const { user } = useAuthStore();
+  const { hasPermission } = usePermissions();
+  const showOfficialMailbox =
+    isNazahaClient &&
+    isCintrixClient &&
+    hasPermission(PERMISSIONS.EMAIL_INTAKE_HANDLE);
+  const { data: myMailbox } = useMailboxList("mine", showOfficialMailbox);
 
   // Compose State
   const [composeTo, setComposeTo] = useState<string[]>([]);
@@ -89,6 +105,7 @@ export const EmailPage: React.FC = () => {
 
       return emailApi.list(filter);
     },
+    enabled: currentFolder !== "official",
   });
 
   const { data: emailCount } = useQuery({
@@ -511,6 +528,16 @@ export const EmailPage: React.FC = () => {
       icon: <Trash className="w-4 h-4" />,
       count: emailCount?.trash,
     },
+    ...(showOfficialMailbox
+      ? [
+          {
+            key: "official" as const,
+            label: t("mailbox.title"),
+            icon: <MailCheck className="w-4 h-4" />,
+            count: myMailbox?.items.length,
+          },
+        ]
+      : []),
   ];
 
   const getFolderLabel = (folder?: string) => {
@@ -527,6 +554,27 @@ export const EmailPage: React.FC = () => {
         return folder || "";
     }
   };
+
+  const folderSelect = (
+    <Select
+      value={currentFolder}
+      onChange={(v) => {
+        setCurrentFolder(v as Folder);
+        setSelectedEmail(null);
+      }}
+      size="default"
+      className="w-32 shrink-0"
+      options={[
+        { value: "inbox", label: t("email.inbox") },
+        { value: "sent", label: t("email.sent") },
+        { value: "drafts", label: t("email.drafts") },
+        { value: "trash", label: t("email.trash") },
+        ...(showOfficialMailbox
+          ? [{ value: "official", label: t("mailbox.title") }]
+          : []),
+      ]}
+    />
+  );
 
   return (
     <div className="h-[calc(100vh-100px)] flex bg-card rounded-xl border border-border overflow-hidden shadow-sm">
@@ -573,9 +621,13 @@ export const EmailPage: React.FC = () => {
         </div>
       </div>
 
+      {currentFolder === "official" && (
+        <OfficialMailbox folderSelect={folderSelect} />
+      )}
+
       {/* Email List */}
       <div
-        className={`${selectedEmail ? "hidden lg:flex" : "flex"} flex-col w-full lg:w-96 border-r border-border bg-card`}
+        className={`${currentFolder === "official" ? "hidden" : selectedEmail ? "hidden lg:flex" : "flex"} flex-col w-full lg:w-96 border-r border-border bg-card`}
       >
         <div className="p-4 border-b border-border">
           <div className="md:hidden mb-4 flex gap-2">
@@ -588,21 +640,7 @@ export const EmailPage: React.FC = () => {
             >
               {t("email.compose")}
             </button>
-            <Select
-              value={currentFolder}
-              onChange={(v) => {
-                setCurrentFolder(v as Folder);
-                setSelectedEmail(null);
-              }}
-              size="default"
-              className="w-32 shrink-0"
-              options={[
-                { value: "inbox", label: t("email.inbox") },
-                { value: "sent", label: t("email.sent") },
-                { value: "drafts", label: t("email.drafts") },
-                { value: "trash", label: t("email.trash") },
-              ]}
-            />
+            {folderSelect}
           </div>
 
           <div className="relative">
@@ -717,7 +755,7 @@ export const EmailPage: React.FC = () => {
 
       {/* Email Detail / Reading Pane */}
       <div
-        className={`${!selectedEmail ? "hidden lg:flex" : "flex"} flex-1 flex-col bg-card overflow-hidden`}
+        className={`${currentFolder === "official" ? "hidden" : !selectedEmail ? "hidden lg:flex" : "flex"} flex-1 flex-col bg-card overflow-hidden`}
       >
         {selectedEmail ? (
           <>

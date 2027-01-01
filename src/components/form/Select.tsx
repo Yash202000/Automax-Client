@@ -151,7 +151,10 @@ export function Select({
     return (
       <BaseSelect
         value={current === "" && !hasEmptyOption ? "" : toInner(current)}
-        onValueChange={(v) => change(toOuter(v))}
+        onValueChange={(v) => {
+          // Radix sends "" if the options haven't loaded yet. Ignore it to keep the value.
+          if (v !== "") change(toOuter(v));
+        }}
         disabled={disabled}
         name={name}
         required={required}

@@ -18,6 +18,7 @@ import {
   type IncidentDraft,
   type IncidentDraftAttachment,
   type IncidentDraftCompletion,
+  type IncidentDraftSaveRequest,
 } from "@/api/incidentDrafts";
 import { errorLogApi } from "@/api/errorLogs";
 import type { IncidentCreateRequest } from "@/types";
@@ -94,6 +95,9 @@ interface Options {
   autoFilled?: (keyof IncidentCreateRequest)[];
   /** True while the incident is being created; auto-save waits. */
   paused?: boolean;
+  createDraft?: (_body: IncidentDraftSaveRequest) => Promise<IncidentDraft>;
+  /** Called instead of navigating away. */
+  onLeave?: () => void;
 }
 
 /** Draft load, save, auto-save, attachments, delete and leave prompt for the Create forms. */
@@ -108,6 +112,8 @@ export function useIncidentDraft({
   formRef,
   autoFilled = ["title", "workflow_id"],
   paused = false,
+  createDraft = incidentDraftApi.create,
+  onLeave,
 }: Options) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -255,7 +261,7 @@ export function useIncidentDraft({
               ...body,
               version: draft.version,
             })
-          : await incidentDraftApi.create({
+          : await createDraft({
               ...body,
               client_request_id: clientRequestId.current,
             });
@@ -315,6 +321,7 @@ export function useIncidentDraft({
       invalidateLists,
       onSaveError,
       onFormatErrors,
+      createDraft,
       t,
     ],
   );
@@ -405,9 +412,10 @@ export function useIncidentDraft({
   const leaveTo = useCallback(
     (path: string) => {
       if (isDirty) setPendingPath(path);
+      else if (onLeave) onLeave();
       else navigate(path);
     },
-    [isDirty, navigate],
+    [isDirty, navigate, onLeave],
   );
   const leaveDialog = useMemo(
     () => ({
@@ -421,7 +429,8 @@ export function useIncidentDraft({
           const path = pendingPath;
           setPendingPath(null);
           markClean();
-          navigate(path);
+          if (onLeave) onLeave();
+          else navigate(path);
         } else {
           prompt.leave();
         }
@@ -438,7 +447,7 @@ export function useIncidentDraft({
         }
       },
     }),
-    [prompt, pendingPath, markClean, navigate],
+    [prompt, pendingPath, markClean, navigate, onLeave],
   );
 
   return {
