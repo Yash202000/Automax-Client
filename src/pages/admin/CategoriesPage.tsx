@@ -10,7 +10,6 @@ import {
   ChevronDown,
   AlertTriangle,
   Info,
-  Layers,
   Tag,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -33,6 +32,7 @@ import { Select } from "@/components/form";
 import { usePermissions } from "../../hooks/usePermissions";
 import { PERMISSIONS } from "../../constants/permissions";
 import { EmptyState } from "@/components/common/EmptyState";
+import { PageHeader } from "@/components/common/PageHeader";
 
 interface CategoryFormData {
   name: string;
@@ -390,22 +390,21 @@ export const CategoriesPage: React.FC = () => {
 
   return (
     <div className="space-y-6 animate-fade-in">
-      {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-3 mb-1">
-            <div className="p-2 rounded-lg bg-[hsl(var(--primary)/0.1)]">
-              <FolderTree className="w-5 h-5 text-[hsl(var(--primary))]" />
-            </div>
-            <h2 className="text-2xl font-bold text-[hsl(var(--foreground))]">
-              {t("admin.categories", "Categories")}
-            </h2>
-          </div>
-          <p className="text-[hsl(var(--muted-foreground))] mt-1 ml-12">
-            {t("categories.subtitle", "Manage goal category hierarchy")}
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        title={t("admin.categories", "Categories")}
+        subtitle={t("categories.subtitle", "Manage goal category hierarchy")}
+        actions={
+          canCreate && (
+            <Button
+              size="xl"
+              icon={<Plus className="w-4 h-4" />}
+              onClick={() => openCreateModal()}
+            >
+              {t("categories.newCategory", "New Category")}
+            </Button>
+          )
+        }
+      />
 
       {/* Info Card */}
       <div className="bg-gradient-to-r from-[hsl(var(--primary)/0.05)] to-[hsl(var(--accent)/0.05)] border border-[hsl(var(--primary)/0.2)] rounded-xl p-5">
@@ -432,9 +431,6 @@ export const CategoriesPage: React.FC = () => {
         {/* Header with Add Root Button */}
         <div className="px-6 py-4 bg-[hsl(var(--muted)/0.5)] border-b border-[hsl(var(--border))] flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-gradient-to-br from-[hsl(var(--primary))] to-[hsl(var(--accent))] rounded-xl flex items-center justify-center shadow-lg shadow-[hsl(var(--primary)/0.2)]">
-              <Layers className="w-5 h-5 text-white" />
-            </div>
             <div>
               <h3 className="text-lg font-semibold text-[hsl(var(--foreground))]">
                 {t("categories.hierarchy", "Category Hierarchy")}
@@ -454,15 +450,6 @@ export const CategoriesPage: React.FC = () => {
               />
               {t("categories.showInactive", "Show inactive")}
             </label>
-            {canCreate && (
-              <button
-                onClick={() => openCreateModal()}
-                className="flex items-center gap-2 px-4 py-2 bg-linear-to-r from-primary to-accent text-[hsl(var(--primary-foreground))] rounded-lg hover:bg-[hsl(var(--primary)/0.9)] transition-colors text-sm font-medium shadow-md shadow-[hsl(var(--primary)/0.25)]"
-              >
-                <Plus className="w-4 h-4" />
-                {t("categories.newCategory", "New Category")}
-              </button>
-            )}
           </div>
         </div>
 

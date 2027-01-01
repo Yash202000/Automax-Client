@@ -146,6 +146,7 @@ import { generateRecordTitle } from "@/utils/generateLocalizedTitle";
 import { resolveSourceLabel } from "@/utils/sourceLabel";
 import { localizeDurationLabel } from "@/utils/localizedDurationOptions";
 import { EmptyState } from "@/components/common/EmptyState";
+import { PageHeader } from "@/components/common/PageHeader";
 
 const ImageEditor = lazy(() => import("@/components/common/ImageEditor"));
 
@@ -2096,290 +2097,290 @@ export const IncidentDetailPage: React.FC = () => {
       )}
 
       {/* Header */}
-      <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
-        <div>
-          <button
-            onClick={() => {
+      <div>
+        <PageHeader
+          title={generatedTitle}
+          back={{
+            onClick: () => {
               if (window.history.length > 1) {
                 navigate(-1);
               } else {
                 navigate("/incidents");
               }
-            }}
-            className="flex items-center gap-1 text-sm text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] mb-3 transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            {t("incidents.backToIncidents")}
-          </button>
-          <div className="flex items-center gap-3 mb-2">
-            <span className="text-sm font-medium text-[hsl(var(--primary))]">
-              {incident.incident_number}
-            </span>
-            {incident.current_state && (
-              <span
-                className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium"
-                style={{
-                  backgroundColor: incident.current_state.color
-                    ? `${incident.current_state.color}20`
-                    : "hsl(var(--muted))",
-                  color:
-                    incident.current_state.color || "hsl(var(--foreground))",
-                }}
-              >
-                {getLocalizedName(incident.current_state)}
+            },
+            label: t("incidents.backToIncidents"),
+            showLabel: true,
+          }}
+          titleExtra={
+            <>
+              <span className="text-sm font-medium text-[hsl(var(--primary))]">
+                {incident.incident_number}
               </span>
-            )}
-            {incident.sla_breached && (
-              <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium bg-red-500/10 text-red-600">
-                <AlertTriangle className="w-3 h-3" />
-                {t("incidents.slaBreached")}
-              </span>
-            )}
-            {incident.ready_to_close_expires_at &&
-              incident.current_state?.is_ready_to_close &&
-              (() => {
-                const hoursLeft =
-                  (new Date(incident.ready_to_close_expires_at).getTime() -
-                    Date.now()) /
-                  (1000 * 60 * 60);
-                const urgent = hoursLeft > 0 && hoursLeft <= 24;
-                return (
-                  <span
-                    className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium ${urgent ? "bg-amber-500/20 text-amber-700 animate-pulse" : "bg-amber-500/10 text-amber-600"}`}
-                  >
-                    <Clock className="w-3 h-3" />
-                    {urgent
-                      ? `RTC expires in ${Math.floor(hoursLeft)}h ${Math.round((hoursLeft % 1) * 60)}m`
-                      : `${t("incidents.expiresAt") || "Expires"}: ${new Date(incident.ready_to_close_expires_at).toLocaleDateString()}`}
-                  </span>
-                );
-              })()}
-            {incident.partial_close_expires_at &&
-              incident.current_state?.is_partial_close &&
-              (() => {
-                const hoursLeft =
-                  (new Date(incident.partial_close_expires_at).getTime() -
-                    Date.now()) /
-                  (1000 * 60 * 60);
-                const urgent = hoursLeft > 0 && hoursLeft <= 24;
-                return (
-                  <span
-                    className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium ${urgent ? "bg-orange-500/20 text-orange-700 animate-pulse" : "bg-orange-500/10 text-orange-600"}`}
-                  >
-                    <Clock className="w-3 h-3" />
-                    {urgent
-                      ? `${t("incidents.partialCloseExpiringIn", "Partial Close — Expiring in")}${Math.floor(hoursLeft)}h ${Math.round((hoursLeft % 1) * 60)}m`
-                      : `${t("incidents.expiresAt") || "Expires"}: ${new Date(incident.partial_close_expires_at).toLocaleDateString()}`}
-                  </span>
-                );
-              })()}
-          </div>
-          <h1 className="text-2xl font-bold text-[hsl(var(--foreground))]">
-            {generatedTitle}
-          </h1>
-
-          {/* Converted Request Link */}
-          {incident.converted_request_id && (
-            <div className="mt-2 flex items-center gap-2">
-              <span className="text-sm text-[hsl(var(--muted-foreground))]">
-                {t("incidents.convertedTo", "Converted to")}:
-              </span>
-              <Link
-                to={`/requests/${incident.converted_request_id}`}
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-emerald-600 hover:text-emerald-700 hover:underline"
-              >
-                <ExternalLink className="w-3.5 h-3.5" />
-                {incident.converted_request?.incident_number ||
-                  t("incidents.viewRequest", "View Request")}
-              </Link>
-            </div>
-          )}
-
-          {/* Linked Complaint */}
-          {incident.complaint?.id && (
-            <div className="mt-2 flex items-center gap-2 flex-wrap">
-              <span className="text-sm text-[hsl(var(--muted-foreground))]">
-                {t("incidents.linkedComplaint", "Linked Complaint")}:
-              </span>
-              <Link
-                to={`/complaints/${incident.complaint.id}`}
-                title={incident.complaint.title}
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-emerald-600 hover:text-emerald-700 hover:underline"
-              >
-                <ExternalLink className="w-3.5 h-3.5" />
-                {incident.complaint.incident_number ||
-                  t("incidents.viewComplaint", "View Complaint")}
-              </Link>
-              {(incident.complaint.state_name ||
-                incident.complaint.state_name_ar) && (
-                <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))]">
-                  {i18n.language === "ar" && incident.complaint.state_name_ar
-                    ? incident.complaint.state_name_ar
-                    : incident.complaint.state_name}
+              {incident.current_state && (
+                <span
+                  className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium"
+                  style={{
+                    backgroundColor: incident.current_state.color
+                      ? `${incident.current_state.color}20`
+                      : "hsl(var(--muted))",
+                    color:
+                      incident.current_state.color || "hsl(var(--foreground))",
+                  }}
+                >
+                  {getLocalizedName(incident.current_state)}
                 </span>
               )}
-            </div>
-          )}
-        </div>
-
-        <div className="flex items-center gap-2 flex-wrap">
-          {(canViewAllIncidents() ||
-            incident?.assignees?.some((assignee) => assignee.id === user?.id) ||
-            incident?.assignee?.id === user?.id) && (
-            <>
-              {(!incident?.is_merged ||
-                (incident?.is_merged &&
-                  incident?.master_incident_id === incident?.id)) &&
-                availableTransitions
-                  .filter((t) => t.can_execute)
-                  .map((transition: any) => (
-                    <Button
-                      key={transition.transition.id}
-                      variant="outline"
-                      size="lg"
-                      onClick={() => handleTransitionClick(transition)}
-                      icon={<Play className="w-4 h-4" />}
-                      disabled={
-                        transition.transition.name?.toLowerCase() ===
-                          "approve" && disableApproveTransition
-                      }
+              {incident.sla_breached && (
+                <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium bg-red-500/10 text-red-600">
+                  <AlertTriangle className="w-3 h-3" />
+                  {t("incidents.slaBreached")}
+                </span>
+              )}
+              {incident.ready_to_close_expires_at &&
+                incident.current_state?.is_ready_to_close &&
+                (() => {
+                  const hoursLeft =
+                    (new Date(incident.ready_to_close_expires_at).getTime() -
+                      Date.now()) /
+                    (1000 * 60 * 60);
+                  const urgent = hoursLeft > 0 && hoursLeft <= 24;
+                  return (
+                    <span
+                      className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium ${urgent ? "bg-amber-500/20 text-amber-700 animate-pulse" : "bg-amber-500/10 text-amber-600"}`}
                     >
-                      {getLocalizedName(transition.transition)}
-                    </Button>
-                  ))}
-              {(!incident.record_type || incident.record_type === "incident") &&
-                canConvertToRequest &&
-                incident?.location?.name != "Default" && (
-                  <Button
-                    variant="outline"
-                    size="lg"
-                    onClick={() => setConvertModalOpen(true)}
-                    icon={<ArrowRightLeft className="w-4 h-4" />}
-                  >
-                    {t("incidents.convertToRequest", "Convert to Request")}
-                  </Button>
-                )}
+                      <Clock className="w-3 h-3" />
+                      {urgent
+                        ? `RTC expires in ${Math.floor(hoursLeft)}h ${Math.round((hoursLeft % 1) * 60)}m`
+                        : `${t("incidents.expiresAt") || "Expires"}: ${new Date(incident.ready_to_close_expires_at).toLocaleDateString()}`}
+                    </span>
+                  );
+                })()}
+              {incident.partial_close_expires_at &&
+                incident.current_state?.is_partial_close &&
+                (() => {
+                  const hoursLeft =
+                    (new Date(incident.partial_close_expires_at).getTime() -
+                      Date.now()) /
+                    (1000 * 60 * 60);
+                  const urgent = hoursLeft > 0 && hoursLeft <= 24;
+                  return (
+                    <span
+                      className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium ${urgent ? "bg-orange-500/20 text-orange-700 animate-pulse" : "bg-orange-500/10 text-orange-600"}`}
+                    >
+                      <Clock className="w-3 h-3" />
+                      {urgent
+                        ? `${t("incidents.partialCloseExpiringIn", "Partial Close — Expiring in")}${Math.floor(hoursLeft)}h ${Math.round((hoursLeft % 1) * 60)}m`
+                        : `${t("incidents.expiresAt") || "Expires"}: ${new Date(incident.partial_close_expires_at).toLocaleDateString()}`}
+                    </span>
+                  );
+                })()}
             </>
-          )}
-          {(isSuperAdmin ||
-            hasPermission(PERMISSIONS.INCIDENTS_REQUEST_INFO)) && (
-            <Button
-              variant="outline"
-              size="lg"
-              onClick={() => requestInfoMutation.mutate()}
-              loading={requestInfoMutation.isPending}
-              icon={<Send className="w-4 h-4" />}
-            >
-              {t("incidents.requestInfo", "Request Information")}
-            </Button>
-          )}
-          {canViewReports && (
-            <Button
-              variant="outline"
-              size="lg"
-              onClick={() =>
-                isEPM940 ? setReportModalOpen(true) : handleDownloadReport()
-              }
-              disabled={!isEPM940 && generatingReport}
-              icon={
-                !isEPM940 && generatingReport ? (
-                  <RefreshCw className="w-4 h-4 animate-spin" />
-                ) : (
-                  <Download className="w-4 h-4" />
-                )
-              }
-            >
-              {!isEPM940 && generatingReport
-                ? t("incidents.generating", "Generating...")
-                : t("incidents.downloadReport", "Download Report")}
-            </Button>
-          )}
-          {canShareIncident && (
-            <Button
-              variant="outline"
-              size="lg"
-              onClick={() => setShareModalOpen(true)}
-              icon={<Share2 className="w-4 h-4" />}
-            >
-              {t("incidents.sharePdf")}
-            </Button>
-          )}
-          <Button
-            className="text-muted-foreground"
-            variant="ghost"
-            size="lg"
-            onClick={() => refetch()}
-            loading={isRefetching}
-            icon={<RefreshCw className="w-4 h-4" />}
-          >
-            {t("incidents.refresh")}
-          </Button>
-          {canEditIncident && canEdit && (
-            <Button
-              className="text-muted-foreground"
-              variant="ghost"
-              size="lg"
-              icon={<Edit2 className="w-4 h-4" />}
-              onClick={() => navigate(`/incidents/${incident.id}/edit`)}
-            >
-              {t("incidents.edit")}
-            </Button>
-          )}
-          {/* Show unmerge button if this incident is a child (merged into another) */}
-          {canCloneIncident && (
-            <Button
-              className="text-muted-foreground"
-              variant="ghost"
-              size="lg"
-              icon={<Copy className="w-4 h-4" />}
-              onClick={() => navigate(`/incidents/${incident.id}/clone`)}
-            >
-              {t("incidents.clone")}
-            </Button>
-          )}
-          {canMergeIncidents && incident?.is_merged && (
-            <Button
-              variant="outline"
-              size="lg"
-              onClick={() => {
-                setUnmergeModalOpen(true);
-              }}
-              icon={<ArrowRightLeft className="w-4 h-4" />}
-            >
-              {t("incidents.merge.unmerge")}
-            </Button>
-          )}
-          {/* Show bulk unmerge button if this incident is a master (has merged children) */}
-          {canMergeIncidents && mergedIncidents.length > 0 && (
+          }
+          actions={
             <>
-              <Button
-                variant="outline"
-                size="lg"
-                onClick={() => setShowMergedIncidents(!showMergedIncidents)}
-                icon={<Users className="w-4 h-4" />}
-              >
-                {t("incidents.merge.mergedIncidents")} ({mergedIncidents.length}
-                )
-              </Button>
-              {showMergedIncidents && (
+              {(canViewAllIncidents() ||
+                incident?.assignees?.some(
+                  (assignee) => assignee.id === user?.id,
+                ) ||
+                incident?.assignee?.id === user?.id) && (
+                <>
+                  {(!incident?.is_merged ||
+                    (incident?.is_merged &&
+                      incident?.master_incident_id === incident?.id)) &&
+                    availableTransitions
+                      .filter((t) => t.can_execute)
+                      .map((transition: any) => (
+                        <Button
+                          key={transition.transition.id}
+                          variant="outline"
+                          size="xl"
+                          onClick={() => handleTransitionClick(transition)}
+                          icon={<Play className="w-4 h-4" />}
+                          disabled={
+                            transition.transition.name?.toLowerCase() ===
+                              "approve" && disableApproveTransition
+                          }
+                        >
+                          {getLocalizedName(transition.transition)}
+                        </Button>
+                      ))}
+                  {(!incident.record_type ||
+                    incident.record_type === "incident") &&
+                    canConvertToRequest &&
+                    incident?.location?.name != "Default" && (
+                      <Button
+                        variant="outline"
+                        size="xl"
+                        onClick={() => setConvertModalOpen(true)}
+                        icon={<ArrowRightLeft className="w-4 h-4" />}
+                      >
+                        {t("incidents.convertToRequest", "Convert to Request")}
+                      </Button>
+                    )}
+                </>
+              )}
+              {(isSuperAdmin ||
+                hasPermission(PERMISSIONS.INCIDENTS_REQUEST_INFO)) && (
                 <Button
                   variant="outline"
-                  size="lg"
+                  size="xl"
+                  onClick={() => requestInfoMutation.mutate()}
+                  loading={requestInfoMutation.isPending}
+                  icon={<Send className="w-4 h-4" />}
+                >
+                  {t("incidents.requestInfo", "Request Information")}
+                </Button>
+              )}
+              {canViewReports && (
+                <Button
+                  variant="outline"
+                  size="xl"
+                  onClick={() =>
+                    isEPM940 ? setReportModalOpen(true) : handleDownloadReport()
+                  }
+                  disabled={!isEPM940 && generatingReport}
+                  icon={
+                    !isEPM940 && generatingReport ? (
+                      <RefreshCw className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <Download className="w-4 h-4" />
+                    )
+                  }
+                >
+                  {!isEPM940 && generatingReport
+                    ? t("incidents.generating", "Generating...")
+                    : t("incidents.downloadReport", "Download Report")}
+                </Button>
+              )}
+              {canShareIncident && (
+                <Button
+                  variant="outline"
+                  size="xl"
+                  onClick={() => setShareModalOpen(true)}
+                  icon={<Share2 className="w-4 h-4" />}
+                >
+                  {t("incidents.sharePdf")}
+                </Button>
+              )}
+              <Button
+                variant="outline"
+                size="xl"
+                onClick={() => refetch()}
+                loading={isRefetching}
+                icon={<RefreshCw className="w-4 h-4" />}
+              >
+                {t("incidents.refresh")}
+              </Button>
+              {canEditIncident && canEdit && (
+                <Button
+                  variant="outline"
+                  size="xl"
+                  icon={<Edit2 className="w-4 h-4" />}
+                  onClick={() => navigate(`/incidents/${incident.id}/edit`)}
+                >
+                  {t("incidents.edit")}
+                </Button>
+              )}
+              {/* Show unmerge button if this incident is a child (merged into another) */}
+              {canCloneIncident && (
+                <Button
+                  variant="outline"
+                  size="xl"
+                  icon={<Copy className="w-4 h-4" />}
+                  onClick={() => navigate(`/incidents/${incident.id}/clone`)}
+                >
+                  {t("incidents.clone")}
+                </Button>
+              )}
+              {canMergeIncidents && incident?.is_merged && (
+                <Button
+                  variant="outline"
+                  size="xl"
                   onClick={() => {
-                    setBulkUnmergeModalOpen(true);
-                    setSelectedForUnmerge(
-                      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                      new Set(mergedIncidents.map((m: any) => m.id)),
-                    );
+                    setUnmergeModalOpen(true);
                   }}
                   icon={<ArrowRightLeft className="w-4 h-4" />}
                 >
-                  {t("incidents.merge.bulkUnmerge")} ({mergedIncidents.length})
+                  {t("incidents.merge.unmerge")}
                 </Button>
               )}
+              {/* Show bulk unmerge button if this incident is a master (has merged children) */}
+              {canMergeIncidents && mergedIncidents.length > 0 && (
+                <>
+                  <Button
+                    variant="outline"
+                    size="xl"
+                    onClick={() => setShowMergedIncidents(!showMergedIncidents)}
+                    icon={<Users className="w-4 h-4" />}
+                  >
+                    {t("incidents.merge.mergedIncidents")} (
+                    {mergedIncidents.length})
+                  </Button>
+                  {showMergedIncidents && (
+                    <Button
+                      variant="outline"
+                      size="xl"
+                      onClick={() => {
+                        setBulkUnmergeModalOpen(true);
+                        setSelectedForUnmerge(
+                          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                          new Set(mergedIncidents.map((m: any) => m.id)),
+                        );
+                      }}
+                      icon={<ArrowRightLeft className="w-4 h-4" />}
+                    >
+                      {t("incidents.merge.bulkUnmerge")} (
+                      {mergedIncidents.length})
+                    </Button>
+                  )}
+                </>
+              )}
             </>
-          )}
-        </div>
+          }
+        />
+
+        {/* Converted Request Link */}
+        {incident.converted_request_id && (
+          <div className="mt-2 flex items-center gap-2">
+            <span className="text-sm text-[hsl(var(--muted-foreground))]">
+              {t("incidents.convertedTo", "Converted to")}:
+            </span>
+            <Link
+              to={`/requests/${incident.converted_request_id}`}
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-emerald-600 hover:text-emerald-700 hover:underline"
+            >
+              <ExternalLink className="w-3.5 h-3.5" />
+              {incident.converted_request?.incident_number ||
+                t("incidents.viewRequest", "View Request")}
+            </Link>
+          </div>
+        )}
+
+        {/* Linked Complaint */}
+        {incident.complaint?.id && (
+          <div className="mt-2 flex items-center gap-2 flex-wrap">
+            <span className="text-sm text-[hsl(var(--muted-foreground))]">
+              {t("incidents.linkedComplaint", "Linked Complaint")}:
+            </span>
+            <Link
+              to={`/complaints/${incident.complaint.id}`}
+              title={incident.complaint.title}
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-emerald-600 hover:text-emerald-700 hover:underline"
+            >
+              <ExternalLink className="w-3.5 h-3.5" />
+              {incident.complaint.incident_number ||
+                t("incidents.viewComplaint", "View Complaint")}
+            </Link>
+            {(incident.complaint.state_name ||
+              incident.complaint.state_name_ar) && (
+              <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))]">
+                {i18n.language === "ar" && incident.complaint.state_name_ar
+                  ? incident.complaint.state_name_ar
+                  : incident.complaint.state_name}
+              </span>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Ready-to-Close pre-expiry warning banner */}

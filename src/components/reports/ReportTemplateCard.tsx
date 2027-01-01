@@ -16,6 +16,8 @@ import {
   ArrowUpDown,
   ChevronDown,
   AlertCircle,
+  ArrowRight,
+  Filter,
   FileText,
   Users,
   Building2,
@@ -25,6 +27,7 @@ import {
 import { cn } from "@/lib/utils";
 import { Modal, ModalBody, ModalHeader } from "@/components/ui";
 import { Button } from "@/ui/button";
+import { Input } from "@/components/form";
 import type {
   ReportTemplate,
   ReportDataSource,
@@ -449,301 +452,285 @@ export const ReportTemplateCard: React.FC<ReportTemplateCardProps> = ({
     },
   });
 
+  const visibleFilterCount = filters.filter((f) => {
+    const fieldDef = getFields(template.data_source).find(
+      (fd) => fd.field === f.field,
+    );
+    return !fieldDef?.hidden && !f.hidden;
+  }).length;
+
+  const menuItem =
+    "w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm text-foreground hover:bg-muted transition-colors";
+
   return (
-    <div className="group bg-[hsl(var(--card))] border border-[hsl(var(--border))] rounded-xl overflow-hidden hover:shadow-xl transition-all duration-300 flex flex-col h-full hover:border-[hsl(var(--primary)/0.3)]">
-      {/* Card header */}
-      <div className="p-5 border-b border-[hsl(var(--border))] bg-gradient-to-br from-transparent to-[hsl(var(--muted)/0.2)]">
-        <div className="flex items-start justify-between">
-          <div className="flex items-center gap-4">
-            <div
-              className={cn(
-                "p-2.5 rounded-xl shadow-sm transition-transform group-hover:scale-110 duration-300",
-                sourceInfo.color,
-              )}
-            >
-              <Icon className="w-5 h-5" />
-            </div>
-            <div className="min-w-0">
-              <h3 className="font-bold text-[hsl(var(--foreground))] line-clamp-1 group-hover:text-[hsl(var(--primary))] transition-colors">
-                {i18n.language === "ar" && template.name_ar
-                  ? template.name_ar
-                  : template.name}
-              </h3>
-              <div className="flex items-center gap-2 mt-1">
-                <span className="text-[10px] px-1.5 py-0.5 rounded bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))] uppercase tracking-wider font-semibold">
-                  {t(sourceInfo.labelKey)}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          <div className="relative">
-            <button
-              onClick={() => setActiveMenu(!activeMenu)}
-              className="p-2 text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))] rounded-lg transition-colors"
-            >
-              <MoreHorizontal className="w-5 h-5" />
-            </button>
-
-            {activeMenu && (
-              <>
-                <div
-                  className="fixed inset-0 z-10"
-                  onClick={() => setActiveMenu(false)}
-                />
-                <div className="absolute ltr:right-0 rtl:left-0 mt-2 w-48 bg-[hsl(var(--card))] border border-[hsl(var(--border))] rounded-xl shadow-xl z-20 py-1.5 animate-in fade-in zoom-in-95 duration-200">
-                  <button
-                    onClick={() => {
-                      onEdit(template);
-                      setActiveMenu(false);
-                    }}
-                    className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))] transition-colors"
-                  >
-                    <Edit2 className="w-4 h-4 text-blue-500" />
-                    {t("reports.edit")}
-                  </button>
-                  <button
-                    onClick={() => {
-                      onDuplicate(template);
-                      setActiveMenu(false);
-                    }}
-                    className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))] transition-colors"
-                  >
-                    <Copy className="w-4 h-4 text-indigo-500" />
-                    {t("reports.duplicate")}
-                  </button>
-                  {onExport && (
-                    <button
-                      onClick={() => {
-                        onExport(template);
-                        setActiveMenu(false);
-                      }}
-                      className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))] transition-colors"
-                    >
-                      <Download className="w-4 h-4 text-green-500" />
-                      {t("reports.exportWithTemplate")}
-                    </button>
-                  )}
-                  <hr className="my-1.5 border-[hsl(var(--border))]" />
-                  <button
-                    onClick={() => {
-                      onDelete(template);
-                      setActiveMenu(false);
-                    }}
-                    className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                    {t("reports.delete")}
-                  </button>
-                </div>
-              </>
-            )}
-          </div>
+    <div className="flex h-full flex-col gap-4 rounded-2xl border border-border bg-card p-5 transition-shadow duration-200 hover:shadow-lg hover:shadow-foreground/5">
+      {/* Header */}
+      <div className="flex items-center gap-3">
+        <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+          <Icon className="size-5" />
         </div>
-
-        {template.description && (
-          <p className="text-xs text-[hsl(var(--muted-foreground))] mt-3 line-clamp-2 leading-relaxed">
-            {template.description}
-          </p>
-        )}
-      </div>
-
-      {/* Generation Form */}
-      <div className="p-5 space-y-5 flex-1 bg-gradient-to-b from-transparent to-[hsl(var(--muted)/0.1)]">
-        <div className="grid grid-cols-2 gap-4">
-          <div className="space-y-1.5">
-            <label
-              htmlFor={`from-${template.id}`}
-              className="text-[11px] font-bold text-[hsl(var(--muted-foreground))] uppercase tracking-wider ml-1"
-            >
-              {t("reports.filterBuilder.from")}
-            </label>
-            <div className="relative group/input">
-              <input
-                id={`from-${template.id}`}
-                type="datetime-local"
-                value={fromDate}
-                onChange={(e) => setFromDate(e.target.value)}
-                className="w-full border border-[hsl(var(--border))] rounded-xl px-4 py-2.5 text-sm bg-[hsl(var(--background))] text-[hsl(var(--foreground))] focus:ring-2 focus:ring-[hsl(var(--primary)/0.15)] focus:border-[hsl(var(--primary))] outline-none transition-all shadow-sm group-hover/input:border-[hsl(var(--muted-foreground)/0.5)]"
-              />
-            </div>
-          </div>
-          <div className="space-y-1.5">
-            <label
-              htmlFor={`to-${template.id}`}
-              className="text-[11px] font-bold text-[hsl(var(--muted-foreground))] uppercase tracking-wider ml-1"
-            >
-              {t("reports.filterBuilder.to")}
-            </label>
-            <div className="relative group/input">
-              <input
-                id={`to-${template.id}`}
-                type="datetime-local"
-                value={toDate}
-                onChange={(e) => setToDate(e.target.value)}
-                className="w-full border border-[hsl(var(--border))] rounded-xl px-4 py-2.5 text-sm bg-[hsl(var(--background))] text-[hsl(var(--foreground))] focus:ring-2 focus:ring-[hsl(var(--primary)/0.15)] focus:border-[hsl(var(--primary))] outline-none transition-all shadow-sm group-hover/input:border-[hsl(var(--muted-foreground)/0.5)]"
-              />
-            </div>
-          </div>
-        </div>
-
-        {dateError && (
-          <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-red-50 dark:bg-red-900/20 text-red-500 text-[11px] font-medium animate-in fade-in slide-in-from-top-1 duration-200">
-            <AlertCircle className="w-3.5 h-3.5" />
-            {dateError}
-          </div>
-        )}
-
-        <div className="space-y-3">
-          <button
-            onClick={() => setShowFilters(!showFilters)}
-            className="flex items-center justify-between w-full px-4 py-2.5 rounded-xl bg-[hsl(var(--muted)/0.5)] hover:bg-[hsl(var(--muted))] transition-colors border border-[hsl(var(--border))] group/trigger"
-          >
-            <div className="flex items-center gap-2 text-xs font-bold text-[hsl(var(--foreground))] uppercase tracking-wider">
-              <ChevronDown
-                className={cn(
-                  "w-4 h-4 transition-transform duration-300 text-[hsl(var(--primary))]",
-                  showFilters && "rotate-180",
-                )}
-              />
-              {t("reports.filters")}
-              {filters.filter((f) => {
-                const fieldDef = getFields(template.data_source).find(
-                  (fd) => fd.field === f.field,
-                );
-                return !fieldDef?.hidden && !f.hidden;
-              }).length > 0 && (
-                <span className="bg-[hsl(var(--primary))] text-white px-2 py-0.5 rounded-full text-[10px] ml-1">
-                  {
-                    filters.filter((f) => {
-                      const fieldDef = getFields(template.data_source).find(
-                        (fd) => fd.field === f.field,
-                      );
-                      return !fieldDef?.hidden && !f.hidden;
-                    }).length
-                  }
-                </span>
-              )}
-            </div>
-            <span className="text-[10px] text-[hsl(var(--muted-foreground))] font-medium italic group-hover/trigger:text-[hsl(var(--primary))] transition-colors">
-              {showFilters ? t("common.hide") : t("common.view")}
-            </span>
-          </button>
-
-          {showFilters && (
-            <div className="p-4 rounded-xl border border-[hsl(var(--border))] border-dashed bg-[hsl(var(--card))] animate-in slide-in-from-top-2 duration-300">
-              <FilterBuilder
-                fields={getFields(template.data_source)}
-                filters={filters}
-                onChange={setFilters}
-                enableAddFilter={false}
-                onTimestampKeyChange={() => {}}
-                showTimestampKey={false}
-              />
-            </div>
-          )}
-
-          <button
-            onClick={() => setShowSorting(!showSorting)}
-            className="flex items-center justify-between w-full px-4 py-2.5 rounded-xl bg-[hsl(var(--muted)/0.5)] hover:bg-[hsl(var(--muted))] transition-colors border border-[hsl(var(--border))] group/trigger"
-          >
-            <div className="flex items-center gap-2 text-xs font-bold text-[hsl(var(--foreground))] uppercase tracking-wider">
-              <ChevronDown
-                className={cn(
-                  "w-4 h-4 transition-transform duration-300 text-[hsl(var(--primary))]",
-                  showSorting && "rotate-180",
-                )}
-              />
-              <ArrowUpDown className="w-3.5 h-3.5 text-[hsl(var(--primary))]" />
-              {t("reports.sorting")}
-              {sorting.length > 0 && (
-                <span className="bg-[hsl(var(--primary))] text-white px-2 py-0.5 rounded-full text-[10px] ml-1">
-                  {sorting.length}
-                </span>
-              )}
-            </div>
-            <span className="text-[10px] text-[hsl(var(--muted-foreground))] font-medium italic group-hover/trigger:text-[hsl(var(--primary))] transition-colors">
-              {showSorting ? t("common.hide") : t("common.view")}
-            </span>
-          </button>
-
-          {showSorting && (
-            <div className="p-4 rounded-xl border border-[hsl(var(--border))] border-dashed bg-[hsl(var(--card))] animate-in slide-in-from-top-2 duration-300">
-              <SortingConfig
-                fields={getFields(template.data_source)}
-                sorting={sorting}
-                onChange={(s) => {
-                  setSorting(s);
-                }}
-                canAddRemove={false}
-                canChangeField={false}
-              />
-            </div>
-          )}
-        </div>
-
-        <div className="flex gap-3 w-full pt-2">
-          <Button
-            onClick={generateReport}
-            disabled={!canGenerate || isGenerating}
-            loading={isGenerating}
-            className="flex-1 h-11 rounded-xl font-bold shadow-lg shadow-[hsl(var(--primary)/0.2)] hover:shadow-[hsl(var(--primary)/0.3)] transition-all active:scale-[0.98]"
-            size="lg"
-            icon={!isGenerating && <Play className="w-4 h-4 fill-current" />}
-          >
-            {t("reports.generateReport")}
-          </Button>
-
-          <Button
-            onClick={() => setShowExportDialog(true)}
-            disabled={isGenerating}
-            variant="outline"
-            loading={isGenerating}
-            className="flex-1 h-11 rounded-xl font-bold hover:bg-[hsl(var(--muted))] transition-all active:scale-[0.98]"
-            size="lg"
-            icon={!isGenerating && <Download className="w-4 h-4" />}
-          >
-            {t("reports.export")}
-          </Button>
-        </div>
-      </div>
-
-      {/* Card footer - Meta info */}
-      <div className="px-5 py-4 bg-[hsl(var(--muted)/0.1)] border-t border-[hsl(var(--border))] space-y-3">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-4 text-[11px] font-medium text-[hsl(var(--muted-foreground))]">
-            {template.is_public ? (
-              <span className="flex items-center gap-1.5 text-blue-600 dark:text-blue-400">
-                <Globe className="w-3.5 h-3.5" />
-                {t("reports.public")}
-              </span>
-            ) : (
-              <span className="flex items-center gap-1.5 text-amber-600 dark:text-amber-400">
-                <Lock className="w-3.5 h-3.5" />
-                {t("reports.private")}
-              </span>
-            )}
-            {template.created_by && (
-              <span className="flex items-center gap-1.5 border-l border-[hsl(var(--border))] ltr:pl-4 rtl:pr-4">
-                <User className="w-3.5 h-3.5" />
-                {template.created_by.username}
-              </span>
-            )}
-          </div>
-          <span className="text-[11px] text-[hsl(var(--muted-foreground))] flex items-center gap-1.5 font-mono">
-            <Calendar className="w-3.5 h-3.5 text-[hsl(var(--primary))]" />
-            {new Date(template.created_at).toLocaleDateString()}
+        <div className="min-w-0 flex-1">
+          <h3 className="line-clamp-1 text-base font-semibold text-foreground">
+            {i18n.language === "ar" && template.name_ar
+              ? template.name_ar
+              : template.name}
+          </h3>
+          <span className="mt-0.5 inline-block rounded-md bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
+            {t(sourceInfo.labelKey)}
           </span>
         </div>
 
+        <div className="relative">
+          <Button
+            variant="ghost"
+            size="icon-lg"
+            className="text-muted-foreground"
+            aria-label={t("common.moreActions", {
+              defaultValue: "More Actions",
+            })}
+            title={t("common.moreActions", { defaultValue: "More Actions" })}
+            onClick={() => setActiveMenu(!activeMenu)}
+          >
+            <MoreHorizontal />
+          </Button>
+
+          {activeMenu && (
+            <>
+              <div
+                className="fixed inset-0 z-10"
+                onClick={() => setActiveMenu(false)}
+              />
+              <div className="absolute ltr:right-0 rtl:left-0 mt-2 w-52 bg-card border border-border rounded-xl shadow-xl z-20 p-1.5 animate-in fade-in zoom-in-95 duration-200">
+                <button
+                  onClick={() => {
+                    onEdit(template);
+                    setActiveMenu(false);
+                  }}
+                  className={menuItem}
+                >
+                  <Edit2 className="size-4 text-muted-foreground" />
+                  {t("reports.edit")}
+                </button>
+                <button
+                  onClick={() => {
+                    onDuplicate(template);
+                    setActiveMenu(false);
+                  }}
+                  className={menuItem}
+                >
+                  <Copy className="size-4 text-muted-foreground" />
+                  {t("reports.duplicate")}
+                </button>
+                {onExport && (
+                  <button
+                    onClick={() => {
+                      onExport(template);
+                      setActiveMenu(false);
+                    }}
+                    className={menuItem}
+                  >
+                    <Download className="size-4 text-muted-foreground" />
+                    {t("reports.exportWithTemplate")}
+                  </button>
+                )}
+                <hr className="my-1 border-border" />
+                <button
+                  onClick={() => {
+                    onDelete(template);
+                    setActiveMenu(false);
+                  }}
+                  className={cn(
+                    menuItem,
+                    "text-destructive hover:bg-destructive/10",
+                  )}
+                >
+                  <Trash2 className="size-4" />
+                  {t("reports.delete")}
+                </button>
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+
+      {template.description && (
+        <p className="-mt-1 line-clamp-2 text-sm text-muted-foreground">
+          {template.description}
+        </p>
+      )}
+
+      {/* Date range */}
+      <div className="grid grid-cols-2 gap-3">
+        <Input
+          id={`from-${template.id}`}
+          type="datetime-local"
+          size="default"
+          className="h-10"
+          label={t("reports.filterBuilder.from")}
+          value={fromDate}
+          onChange={(e) => setFromDate(e.target.value)}
+        />
+        <Input
+          id={`to-${template.id}`}
+          type="datetime-local"
+          size="default"
+          className="h-10"
+          label={t("reports.filterBuilder.to")}
+          value={toDate}
+          onChange={(e) => setToDate(e.target.value)}
+        />
+      </div>
+
+      {dateError && (
+        <div className="-mt-1 flex items-center gap-2 rounded-lg bg-destructive/10 px-3 py-2 text-xs font-medium text-destructive animate-in fade-in slide-in-from-top-1 duration-200">
+          <AlertCircle className="size-3.5" />
+          {dateError}
+        </div>
+      )}
+
+      {/* Filters / Sorting */}
+      <div className="grid grid-cols-2 gap-3">
+        <button
+          onClick={() => setShowFilters(!showFilters)}
+          aria-expanded={showFilters}
+          className={cn(
+            "flex h-10 items-center justify-between gap-2 rounded-lg border border-border bg-background px-3 text-sm font-medium text-foreground transition-colors hover:bg-muted",
+            showFilters && "border-primary/40 bg-primary/5",
+          )}
+        >
+          <span className="flex min-w-0 items-center gap-2">
+            <Filter className="size-4 shrink-0 text-primary" />
+            <span className="truncate">{t("reports.filters")}</span>
+            {visibleFilterCount > 0 && (
+              <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-[11px] font-bold text-primary-foreground">
+                {visibleFilterCount}
+              </span>
+            )}
+          </span>
+          <span className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
+            {showFilters ? t("common.hide") : t("common.view")}
+            <ChevronDown
+              className={cn(
+                "size-3.5 transition-transform duration-200",
+                showFilters && "rotate-180",
+              )}
+            />
+          </span>
+        </button>
+
+        <button
+          onClick={() => setShowSorting(!showSorting)}
+          aria-expanded={showSorting}
+          className={cn(
+            "flex h-10 items-center justify-between gap-2 rounded-lg border border-border bg-background px-3 text-sm font-medium text-foreground transition-colors hover:bg-muted",
+            showSorting && "border-primary/40 bg-primary/5",
+          )}
+        >
+          <span className="flex min-w-0 items-center gap-2">
+            <ArrowUpDown className="size-4 shrink-0 text-primary" />
+            <span className="truncate">{t("reports.sorting")}</span>
+            {sorting.length > 0 && (
+              <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-[11px] font-bold text-primary-foreground">
+                {sorting.length}
+              </span>
+            )}
+          </span>
+          <span className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
+            {showSorting ? t("common.hide") : t("common.view")}
+            <ChevronDown
+              className={cn(
+                "size-3.5 transition-transform duration-200",
+                showSorting && "rotate-180",
+              )}
+            />
+          </span>
+        </button>
+      </div>
+
+      {showFilters && (
+        <div className="rounded-xl border border-dashed border-border bg-muted/30 p-4 animate-in slide-in-from-top-2 duration-300">
+          <FilterBuilder
+            fields={getFields(template.data_source)}
+            filters={filters}
+            onChange={setFilters}
+            enableAddFilter={false}
+            onTimestampKeyChange={() => {}}
+            showTimestampKey={false}
+          />
+        </div>
+      )}
+
+      {showSorting && (
+        <div className="rounded-xl border border-dashed border-border bg-muted/30 p-4 animate-in slide-in-from-top-2 duration-300">
+          <SortingConfig
+            fields={getFields(template.data_source)}
+            sorting={sorting}
+            onChange={(s) => {
+              setSorting(s);
+            }}
+            canAddRemove={false}
+            canChangeField={false}
+          />
+        </div>
+      )}
+
+      {/* Actions */}
+      <div className="mt-auto grid grid-cols-2 gap-3">
         <Button
-          variant="ghost"
-          size="lg"
-          className="text-muted-foreground w-full text-xs font-bold uppercase tracking-widest h-10 hover:bg-[hsl(var(--primary)/0.1)] hover:text-[hsl(var(--primary))] transition-all rounded-lg"
+          onClick={generateReport}
+          disabled={!canGenerate || isGenerating}
+          loading={isGenerating}
+          size="xl"
+          icon={!isGenerating && <Play className="size-3.5 fill-current" />}
+        >
+          {t("reports.generateReport")}
+        </Button>
+        <Button
+          onClick={() => setShowExportDialog(true)}
+          disabled={isGenerating}
+          variant="outline"
+          loading={isGenerating}
+          size="xl"
+          className="border"
+          icon={!isGenerating && <Download />}
+        >
+          {t("reports.export")}
+        </Button>
+      </div>
+
+      {/* Footer */}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
+        <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+          {template.is_public ? (
+            <span className="flex items-center gap-1.5 text-blue-600 dark:text-blue-400">
+              <Globe className="size-3.5" />
+              {t("reports.public")}
+            </span>
+          ) : (
+            <span className="flex items-center gap-1.5 text-amber-600 dark:text-amber-400">
+              <Lock className="size-3.5" />
+              {t("reports.private")}
+            </span>
+          )}
+          {template.created_by && (
+            <span className="flex items-center gap-1.5">
+              <User className="size-3.5" />
+              {template.created_by.username}
+            </span>
+          )}
+          <span className="flex items-center gap-1.5">
+            <Calendar className="size-3.5" />
+            {new Date(template.created_at).toLocaleDateString()}
+          </span>
+        </div>
+        <Button
+          variant="link"
+          size="sm"
+          className="h-auto px-0"
           onClick={() => onEdit(template)}
         >
           {t("reports.openReportBuilder")}
-          {<Edit2 className="w-3 h-3 ml-2" />}
+          <ArrowRight className="size-3.5 rtl:-rotate-180" />
         </Button>
       </div>
       <Modal

@@ -3,8 +3,14 @@ import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { AlertOctagon, Filter, Inbox, RefreshCw, Search } from "lucide-react";
+import { Inbox } from "lucide-react";
 import { Button } from "@/ui/button";
+import { PageHeader } from "@/components/common/PageHeader";
+import {
+  PageToolbar,
+  FilterToggle,
+  RefreshButton,
+} from "@/components/common/PageToolbar";
 import { Select } from "@/components/form";
 import { DataTable, type DataTableColumn } from "../../components/ui/DataTable";
 import { errorLogApi } from "../../api/errorLogs";
@@ -56,6 +62,14 @@ export const ErrorLogsPage: React.FC = () => {
     filter.start_date ||
     filter.end_date,
   );
+  const activeFilterCount = [
+    filter.module,
+    filter.severity,
+    filter.status,
+    filter.user_id,
+    filter.start_date,
+    filter.end_date,
+  ].filter(Boolean).length;
 
   const ClearFilters = () => setFilter({ page: 1, limit: PAGE_LIMIT });
 
@@ -184,27 +198,16 @@ export const ErrorLogsPage: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-3 mb-1">
-            <div className="p-2 rounded-lg bg-[hsl(var(--primary)/0.1)]">
-              <AlertOctagon className="w-5 h-5 text-[hsl(var(--primary))]" />
-            </div>
-            <h1 className="text-2xl font-bold text-[hsl(var(--foreground))]">
-              {t("errorLogs.title", "Error Log")}
-            </h1>
-          </div>
-          <p className="text-[hsl(var(--muted-foreground))] mt-1 ms-12">
-            {t(
-              "errorLogs.subtitle",
-              "System errors recorded automatically. Review, resolve and export them.",
-            )}
-          </p>
-        </div>
-        <div className="flex items-center gap-3">
+      <PageHeader
+        title={t("errorLogs.title", "Error Log")}
+        subtitle={t(
+          "errorLogs.subtitle",
+          "System errors recorded automatically. Review, resolve and export them.",
+        )}
+        actions={
           <Button
             variant="outline"
-            size="lg"
+            size="xl"
             icon={<Inbox className="w-4 h-4" />}
             onClick={() =>
               navigate("/call-centre/communications?status=failed")
@@ -212,138 +215,117 @@ export const ErrorLogsPage: React.FC = () => {
           >
             {t("errorLogs.deliveryFailures", "SMS / Email Delivery Failures")}
           </Button>
-        </div>
-      </div>
+        }
+      />
 
       {/* Search + filters */}
-      <div className="bg-[hsl(var(--card))] rounded-xl border border-[hsl(var(--border))] p-4 shadow-sm">
-        <div className="flex flex-col gap-4">
-          <div className="flex flex-col sm:flex-row gap-4">
-            <div className="relative flex-1">
-              <Search className="absolute start-4 top-1/2 -translate-y-1/2 text-[hsl(var(--muted-foreground))] w-5 h-5" />
-              <input
-                type="text"
-                placeholder={t(
-                  "errorLogs.searchPlaceholder",
-                  "Search by Error ID, message, user or related record",
+      <PageToolbar
+        search={filter.search || ""}
+        onSearchChange={(value) =>
+          setFilter({ ...filter, search: value, page: 1 })
+        }
+        searchPlaceholder={t(
+          "errorLogs.searchPlaceholder",
+          "Search by Error ID, message, user or related record",
+        )}
+        panel={
+          showFilters && (
+            <div className="space-y-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+                {SelectFilter(
+                  t("errorLogs.module", "Module"),
+                  "module",
+                  MODULES,
+                  "modules",
                 )}
-                value={filter.search || ""}
-                onChange={(e) =>
-                  setFilter({ ...filter, search: e.target.value, page: 1 })
-                }
-                className="w-full ps-12 pe-4 py-3 bg-[hsl(var(--muted)/0.5)] border border-[hsl(var(--border))] rounded-lg focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))] text-sm text-[hsl(var(--foreground))] placeholder:text-[hsl(var(--muted-foreground))]"
-              />
-            </div>
-            <div className="flex items-center gap-2">
-              <Button
-                variant={showFilters ? "default" : "outline"}
-                size="lg"
-                icon={<Filter className="w-4 h-4" />}
-                onClick={() => setShowFilters(!showFilters)}
-              >
-                {t("common.filters", "Filters")}
-              </Button>
-              {hasActiveFilters && (
-                <Button
-                  className="text-muted-foreground"
-                  variant="ghost"
-                  size="lg"
-                  onClick={ClearFilters}
-                >
-                  {t("errorLogs.clearFilters", "Clear all filters")}
-                </Button>
-              )}
-              <Button
-                className="text-muted-foreground"
-                variant="ghost"
-                size="lg"
-                onClick={() => refetch()}
-                loading={isFetching}
-                icon={
-                  !isFetching ? <RefreshCw className="w-4 h-4" /> : undefined
-                }
-              >
-                {t("common.refresh", "Refresh")}
-              </Button>
-            </div>
-          </div>
-
-          {showFilters && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 pt-4 border-t border-[hsl(var(--border))]">
-              {SelectFilter(
-                t("errorLogs.module", "Module"),
-                "module",
-                MODULES,
-                "modules",
-              )}
-              {SelectFilter(
-                t("errorLogs.severity", "Severity"),
-                "severity",
-                SEVERITIES,
-                "severities",
-              )}
-              {SelectFilter(
-                t("errorLogs.status", "Status"),
-                "status",
-                STATUSES,
-                "statuses",
-              )}
-              <div>
-                <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
-                  {t("errorLogs.user", "User")}
-                </label>
-                <div className="relative">
-                  <Select
-                    value={filter.user_id || ""}
-                    onChange={(v) =>
-                      setFilter({ ...filter, user_id: v, page: 1 })
+                {SelectFilter(
+                  t("errorLogs.severity", "Severity"),
+                  "severity",
+                  SEVERITIES,
+                  "severities",
+                )}
+                {SelectFilter(
+                  t("errorLogs.status", "Status"),
+                  "status",
+                  STATUSES,
+                  "statuses",
+                )}
+                <div>
+                  <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
+                    {t("errorLogs.user", "User")}
+                  </label>
+                  <div className="relative">
+                    <Select
+                      value={filter.user_id || ""}
+                      onChange={(v) =>
+                        setFilter({ ...filter, user_id: v, page: 1 })
+                      }
+                      size="default"
+                      className="w-full"
+                      options={[
+                        { value: "", label: t("errorLogs.all", "All") },
+                        ...(usersData?.data?.map((u) => ({
+                          value: String(u.id),
+                          label: u.name,
+                        })) ?? []),
+                      ]}
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
+                    {t("errorLogs.fromDate", "From date")}
+                  </label>
+                  <input
+                    type="date"
+                    value={filter.start_date || ""}
+                    onChange={(e) =>
+                      setFilter({
+                        ...filter,
+                        start_date: e.target.value,
+                        page: 1,
+                      })
                     }
-                    size="default"
-                    className="w-full"
-                    options={[
-                      { value: "", label: t("errorLogs.all", "All") },
-                      ...(usersData?.data?.map((u) => ({
-                        value: String(u.id),
-                        label: u.name,
-                      })) ?? []),
-                    ]}
+                    className={inputClass}
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
+                    {t("errorLogs.toDate", "To date")}
+                  </label>
+                  <input
+                    type="date"
+                    value={filter.end_date || ""}
+                    onChange={(e) =>
+                      setFilter({
+                        ...filter,
+                        end_date: e.target.value,
+                        page: 1,
+                      })
+                    }
+                    className={inputClass}
                   />
                 </div>
               </div>
-              <div>
-                <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
-                  {t("errorLogs.fromDate", "From date")}
-                </label>
-                <input
-                  type="date"
-                  value={filter.start_date || ""}
-                  onChange={(e) =>
-                    setFilter({
-                      ...filter,
-                      start_date: e.target.value,
-                      page: 1,
-                    })
-                  }
-                  className={inputClass}
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
-                  {t("errorLogs.toDate", "To date")}
-                </label>
-                <input
-                  type="date"
-                  value={filter.end_date || ""}
-                  onChange={(e) =>
-                    setFilter({ ...filter, end_date: e.target.value, page: 1 })
-                  }
-                  className={inputClass}
-                />
-              </div>
             </div>
-          )}
-        </div>
-      </div>
+          )
+        }
+      >
+        <FilterToggle
+          open={showFilters}
+          activeCount={activeFilterCount}
+          onToggle={() => setShowFilters(!showFilters)}
+          onClear={ClearFilters}
+          clearVisible={activeFilterCount > 0 || !!filter.search}
+          label={t("common.filters", "Filters")}
+          clearLabel={t("errorLogs.clearFilters", "Clear all filters")}
+        />
+        <RefreshButton
+          onClick={() => refetch()}
+          loading={isFetching}
+          label={t("common.refresh")}
+        />
+      </PageToolbar>
 
       {/* Table */}
       <DataTable<ErrorLog, ErrorLogFilter>

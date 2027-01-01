@@ -56,6 +56,7 @@ import {
 import LocationMap from "@/components/maps/LocationMap";
 import { Checkbox } from "@/components/form";
 import { EmptyState } from "@/components/common/EmptyState";
+import { PageHeader } from "@/components/common/PageHeader";
 
 interface MyIncidentsPageProps {
   type: "assigned" | "created";
@@ -401,55 +402,45 @@ export const MyIncidentsPage: React.FC<MyIncidentsPageProps> = ({ type }) => {
 
   return (
     <div className="space-y-6">
-      {/* Page Header */}
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-3 mb-1">
-            <div className="p-2 rounded-lg bg-[hsl(var(--primary)/0.1)]">
-              <PageIcon className="w-5 h-5 text-[hsl(var(--primary))]" />
-            </div>
-            <h1 className="text-2xl font-bold text-[hsl(var(--foreground))]">
-              {pageTitle}
-            </h1>
-          </div>
-          <p className="text-[hsl(var(--muted-foreground))] mt-1 ml-12">
-            {pageDescription}
-          </p>
-        </div>
-        <div className="flex items-center gap-3">
-          <Button
-            variant={showMap ? "secondary" : "outline"}
-            size="lg"
-            onClick={() => setShowMap(!showMap)}
-            icon={<Map className="w-4 h-4" />}
-          >
-            {showMap ? t("common.hideMap") : t("common.showMap")}
-            {showMap ? (
-              <ChevronUp className="w-4 h-4" />
-            ) : (
-              <ChevronDown className="w-4 h-4" />
-            )}
-          </Button>
-          <Button
-            variant="outline"
-            size="lg"
-            onClick={() => refetch()}
-            loading={isFetching}
-            icon={!isFetching ? <RefreshCw className="w-4 h-4" /> : undefined}
-          >
-            {t("common.refresh")}
-          </Button>
-          {canCreateIncident && (
+      <PageHeader
+        title={pageTitle}
+        subtitle={pageDescription}
+        actions={
+          <>
             <Button
+              variant={showMap ? "secondary" : "outline"}
               size="xl"
-              icon={<Plus className="w-4 h-4" />}
-              onClick={() => navigate("/incidents/new")}
+              onClick={() => setShowMap(!showMap)}
+              icon={<Map className="w-4 h-4" />}
             >
-              {t("incidents.createIncident")}
+              {showMap ? t("common.hideMap") : t("common.showMap")}
+              {showMap ? (
+                <ChevronUp className="w-4 h-4" />
+              ) : (
+                <ChevronDown className="w-4 h-4" />
+              )}
             </Button>
-          )}
-        </div>
-      </div>
+            <Button
+              variant="outline"
+              size="xl"
+              onClick={() => refetch()}
+              loading={isFetching}
+              icon={!isFetching ? <RefreshCw className="w-4 h-4" /> : undefined}
+            >
+              {t("common.refresh")}
+            </Button>
+            {canCreateIncident && (
+              <Button
+                size="xl"
+                icon={<Plus className="w-4 h-4" />}
+                onClick={() => navigate("/incidents/new")}
+              >
+                {t("incidents.createIncident")}
+              </Button>
+            )}
+          </>
+        }
+      />
 
       {/* Stats Summary */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">

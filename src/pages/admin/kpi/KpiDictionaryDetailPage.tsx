@@ -4,7 +4,6 @@ import { useParams, Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import {
-  ArrowLeft,
   AlertTriangle,
   FileText,
   CheckCircle,
@@ -71,6 +70,7 @@ import { usePermissions } from "../../../hooks/usePermissions";
 import { useAuthStore } from "../../../stores/authStore";
 import { BAND_BAR_CLASS, type BandColor } from "../../../utils/kpiBand";
 import { Button } from "@/ui/button";
+import { PageHeader } from "@/components/common/PageHeader";
 import {
   Modal,
   ModalHeader,
@@ -1200,113 +1200,116 @@ export const KpiDictionaryDetailPage: React.FC = () => {
 
   return (
     <div className="space-y-6 animate-fade-in">
-      {/* ── Back Link ─────────────────────────────── */}
-      <Link
-        to="/goals/kpi/dictionary"
-        className="inline-flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300 transition-colors"
-      >
-        <ArrowLeft className="w-4 h-4 rtl:-rotate-180" />
-        {t("kpi.dictionary.backToDictionary")}
-      </Link>
-
-      {/* ── Header ────────────────────────────────── */}
-      <div className="rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 p-6">
-        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
-          <div className="flex items-start gap-3 min-w-0">
-            <div className="p-2 rounded-lg bg-blue-500/10 shrink-0">
-              <FileText className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-            </div>
-            <div className="min-w-0">
-              <div className="flex items-center flex-wrap gap-2 mb-1">
-                <h1 className="text-xl font-bold text-slate-900 dark:text-white truncate">
-                  {kpi.name_en}
-                </h1>
-                <span
-                  className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium ${typeColorMap[type ?? ""] ?? ""}`}
-                >
-                  {t(`kpi.dictionary.${type}`)}
-                </span>
-                <span
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium ${statusColorMap[status] || ""}`}
-                >
-                  {status === "active" ? (
-                    <CheckCircle className="w-3.5 h-3.5" />
-                  ) : status === "inactive" ? (
-                    <XCircle className="w-3.5 h-3.5" />
-                  ) : (
-                    <Clock className="w-3.5 h-3.5" />
-                  )}
-                  {status}
-                </span>
-              </div>
-              <p className="text-xs font-mono text-slate-400 dark:text-slate-500 mb-1">
-                {kpi.code}
-              </p>
-              <p className="text-sm text-slate-500 dark:text-slate-400">
-                {t("kpi.dictionary.detailSubtitle")}
-              </p>
-            </div>
-          </div>
-
-          {/* Status transitions + quick links */}
-          <div className="flex items-center gap-2 flex-shrink-0">
-            <Link
-              to={`/goals/kpi/targets?kpi_code=${encodeURIComponent(kpi.code)}`}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
+      <PageHeader
+        back={{
+          to: "/goals/kpi/dictionary",
+          label: t("kpi.dictionary.backToDictionary"),
+          showLabel: true,
+        }}
+        title={kpi.name_en}
+        titleExtra={
+          <>
+            <span
+              className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium ${typeColorMap[type ?? ""] ?? ""}`}
             >
-              <Target className="w-4 h-4" />
-              Targets
-            </Link>
-            <button
-              onClick={() => setShowAllEntries(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
+              {t(`kpi.dictionary.${type}`)}
+            </span>
+            <span
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium ${statusColorMap[status] || ""}`}
             >
-              <List className="w-4 h-4" />
-              Entries
-            </button>
-            <Link
-              to={`/goals/kpi/dictionary/${type}/${id}/card`}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
+              {status === "active" ? (
+                <CheckCircle className="w-3.5 h-3.5" />
+              ) : status === "inactive" ? (
+                <XCircle className="w-3.5 h-3.5" />
+              ) : (
+                <Clock className="w-3.5 h-3.5" />
+              )}
+              {status}
+            </span>
+          </>
+        }
+        subtitle={
+          <>
+            <span className="block text-xs font-mono text-slate-400 dark:text-slate-500 mb-1">
+              {kpi.code}
+            </span>
+            {t("kpi.dictionary.detailSubtitle")}
+          </>
+        }
+        actions={
+          <>
+            <Button
+              asChild
+              variant="outline"
+              size="xl"
+              icon={<Target className="w-4 h-4" />}
             >
-              <FileText className="w-4 h-4" />
-              Card
-            </Link>
-            <Link
-              to={`/goals/kpi/dictionary/${type}/${id}/dashboard`}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
-            >
-              <BarChart3 className="w-4 h-4" />
-              Dashboard
-            </Link>
-            {canUpdateKpi() && (
               <Link
-                to={
-                  type === "strategic"
-                    ? `/goals/kpi/dictionary/${id}/edit`
-                    : `/goals/kpi/dictionary/${type}/${id}/edit`
-                }
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
+                to={`/goals/kpi/targets?kpi_code=${encodeURIComponent(kpi.code)}`}
               >
-                <Pencil className="w-4 h-4" />
-                Edit
+                Targets
               </Link>
+            </Button>
+            <Button
+              variant="outline"
+              size="xl"
+              onClick={() => setShowAllEntries(true)}
+              icon={<List className="w-4 h-4" />}
+            >
+              Entries
+            </Button>
+            <Button
+              asChild
+              variant="outline"
+              size="xl"
+              icon={<FileText className="w-4 h-4" />}
+            >
+              <Link to={`/goals/kpi/dictionary/${type}/${id}/card`}>Card</Link>
+            </Button>
+            <Button
+              asChild
+              variant="outline"
+              size="xl"
+              icon={<BarChart3 className="w-4 h-4" />}
+            >
+              <Link to={`/goals/kpi/dictionary/${type}/${id}/dashboard`}>
+                Dashboard
+              </Link>
+            </Button>
+            {canUpdateKpi() && (
+              <Button
+                asChild
+                variant="outline"
+                size="xl"
+                icon={<Pencil className="w-4 h-4" />}
+              >
+                <Link
+                  to={
+                    type === "strategic"
+                      ? `/goals/kpi/dictionary/${id}/edit`
+                      : `/goals/kpi/dictionary/${type}/${id}/edit`
+                  }
+                >
+                  Edit
+                </Link>
+              </Button>
             )}
             {availableTransitions.map((tr) => (
-              <button
+              <Button
                 key={tr.id}
+                size="xl"
                 onClick={() =>
                   setTransitionModal({ open: true, transition: tr })
                 }
                 disabled={transition.isPending}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors disabled:opacity-50 bg-blue-600 hover:bg-blue-700 text-white"
+                icon={<Send className="w-4 h-4" />}
               >
-                <Send className="w-4 h-4" />
                 {tr.name}
-              </button>
+              </Button>
             ))}
-          </div>
-        </div>
-      </div>
+          </>
+        }
+      />
 
       {/* ── Tabs ──────────────────────────────────── */}
       <div className="border-b border-slate-200 dark:border-slate-700/60">

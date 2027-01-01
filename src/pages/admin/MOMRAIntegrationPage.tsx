@@ -14,7 +14,6 @@ import {
   Loader2,
   ChevronDown,
   ChevronUp,
-  ScrollText,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
@@ -37,6 +36,7 @@ import type { ApiResponse } from "../../types";
 import { useConfirm } from "@/components/common/ConfirmProvider";
 import { Select, Input, Checkbox } from "@/components/form";
 import { EmptyState } from "@/components/common/EmptyState";
+import { PageHeader } from "@/components/common/PageHeader";
 
 // Docs: docs/MOMRA_Outbound_Integration_Spec_v1.0.md
 // Admin page covering:
@@ -311,15 +311,21 @@ export const MOMRAIntegrationPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-xl font-semibold text-[hsl(var(--foreground))]">
-          {t("admin.momraIntegration", "MOMRA CRM Integration")}
-        </h1>
-        <p className="text-sm text-[hsl(var(--muted-foreground))] mt-1">
-          Outbound sync with MOMRA CRM — classification hierarchy, external
-          entities, and incident status updates.
-        </p>
-      </div>
+      <PageHeader
+        title={t("admin.momraIntegration", "MOMRA CRM Integration")}
+        subtitle="Outbound sync with MOMRA CRM — classification hierarchy, external entities, and incident status updates."
+        actions={
+          <Button
+            variant="outline"
+            size="xl"
+            onClick={() => syncAll.mutate()}
+            loading={syncAll.isPending}
+            icon={<RefreshCw className="w-4 h-4" />}
+          >
+            Run all three in order
+          </Button>
+        }
+      />
 
       {/* Sync triggers */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -354,15 +360,6 @@ export const MOMRAIntegrationPage: React.FC = () => {
           summary={summarize(eeClassificationSync.data?.data.data)}
         />
       </div>
-      <Button
-        variant="secondary"
-        size="lg"
-        onClick={() => syncAll.mutate()}
-        loading={syncAll.isPending}
-        icon={<RefreshCw className="w-3.5 h-3.5" />}
-      >
-        Run all three in order
-      </Button>
 
       {/* Status mapping */}
       <div className="bg-[hsl(var(--card))] border border-[hsl(var(--border))] rounded-xl overflow-hidden">
@@ -494,12 +491,9 @@ export const MOMRAIntegrationPage: React.FC = () => {
       {/* Recent status-sync attempts */}
       <div className="bg-[hsl(var(--card))] border border-[hsl(var(--border))] rounded-xl overflow-hidden">
         <div className="flex items-center justify-between px-4 py-3 border-b border-[hsl(var(--border))]">
-          <div className="flex items-center gap-2">
-            <ScrollText className="w-4 h-4 text-[hsl(var(--muted-foreground))]" />
-            <h2 className="text-sm font-semibold text-[hsl(var(--foreground))]">
-              Recent status-sync attempts
-            </h2>
-          </div>
+          <h2 className="text-sm font-semibold text-[hsl(var(--foreground))]">
+            Recent status-sync attempts
+          </h2>
           <button
             onClick={() => refetchLogs()}
             disabled={logsFetching}

@@ -539,7 +539,7 @@ export const ComplaintsLayout: React.FC = () => {
             <div className="hidden sm:flex items-center gap-2 text-sm">
               <span className="text-slate-400">{t("sidebar.complaints")}</span>
               <span className="text-slate-300">/</span>
-              <span className="font-semibold text-muted-foreground">
+              <span className="font-semibold text-slate-700 dark:text-muted-foreground">
                 {t("sidebar.management")}
               </span>
             </div>

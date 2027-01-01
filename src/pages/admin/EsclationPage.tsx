@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  Search,
   ChevronLeft,
   ChevronRight,
   RefreshCw,
@@ -16,7 +15,6 @@ import {
   ListChecks,
   AlertTriangle,
   Clock,
-  X,
 } from "lucide-react";
 import { Button } from "@/ui/button";
 import { cn } from "@/lib/utils";
@@ -30,6 +28,8 @@ import { PERMISSIONS } from "@/constants/permissions";
 import type { EscalationPolicy } from "@/types";
 import EscalationLogView from "@/components/escalation/EscalationLogView";
 import { EmptyState } from "@/components/common/EmptyState";
+import { PageHeader } from "@/components/common/PageHeader";
+import { PageToolbar, RefreshButton } from "@/components/common/PageToolbar";
 
 // ─── Sub-types ───────────────────────────────────────────────────────────────
 
@@ -231,44 +231,27 @@ const PoliciesTab: React.FC = () => {
       )}
 
       <div className="space-y-4">
-        {/* Toolbar */}
-        <div className="flex items-center gap-3 bg-white p-4 rounded-lg shadow-sm">
-          <div className="relative flex-1 w-full">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[hsl(var(--muted-foreground))]" />
-            <input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder={t("escalation.policy.searchPlaceholder")}
-              className="w-full pl-9 pr-3 h-9 text-sm rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--background))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--ring))]"
-            />
-            {search ? (
-              <X
-                className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-destructive cursor-pointer"
-                onClick={() => setSearch("")}
-              />
-            ) : null}
-          </div>
-          <div className="flex items-center gap-2">
+        <PageToolbar
+          search={search}
+          onSearchChange={setSearch}
+          clearable
+          searchPlaceholder={t("escalation.policy.searchPlaceholder")}
+        >
+          <RefreshButton
+            onClick={() => refetch()}
+            loading={isRefetching}
+            label={t("common.refresh")}
+          />
+          {canCreatePolicy && (
             <Button
-              variant="outline"
               size="lg"
-              onClick={() => refetch()}
-              loading={isRefetching}
-              icon={<RefreshCw className="w-4 h-4" />}
+              icon={<Plus className="w-4 h-4" />}
+              onClick={() => setShowModal(true)}
             >
-              {t("common.refresh")}
+              {t("escalation.policy.addNew")}
             </Button>
-            {canCreatePolicy && (
-              <Button
-                size="lg"
-                icon={<Plus className="w-4 h-4" />}
-                onClick={() => setShowModal(true)}
-              >
-                {t("escalation.policy.addNew")}
-              </Button>
-            )}
-          </div>
-        </div>
+          )}
+        </PageToolbar>
 
         {/* Table */}
         <div className="bg-[hsl(var(--card))] rounded-xl border border-[hsl(var(--border))] overflow-hidden shadow-sm">
@@ -485,45 +468,27 @@ const GroupsTab: React.FC = () => {
       )}
 
       <div className="space-y-4">
-        {/* Toolbar */}
-        <div className="flex items-center justify-between gap-3 bg-white p-4 rounded-lg shadow-sm">
-          <div className="relative flex-1 w-full">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[hsl(var(--muted-foreground))]" />
-            <input
-              type="text"
-              placeholder={t("escalation.searchPlaceholder")}
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-9 pr-3 h-9 text-sm rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--background))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--ring))]"
-            />
-            {searchTerm ? (
-              <X
-                className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-destructive cursor-pointer"
-                onClick={() => setSearchTerm("")}
-              />
-            ) : null}
-          </div>
-          <div className="flex items-center gap-2">
+        <PageToolbar
+          search={searchTerm}
+          onSearchChange={setSearchTerm}
+          clearable
+          searchPlaceholder={t("escalation.searchPlaceholder")}
+        >
+          <RefreshButton
+            onClick={() => refetch()}
+            loading={isRefetching}
+            label={t("common.refresh")}
+          />
+          {canCreate && (
             <Button
-              variant="outline"
               size="lg"
-              onClick={() => refetch()}
-              loading={isRefetching}
-              icon={<RefreshCw className="w-4 h-4" />}
+              icon={<Plus className="w-4 h-4" />}
+              onClick={() => setShowCreateModal(true)}
             >
-              {t("common.refresh")}
+              {t("escalation.addNew")}
             </Button>
-            {canCreate && (
-              <Button
-                size="lg"
-                icon={<Plus className="w-4 h-4" />}
-                onClick={() => setShowCreateModal(true)}
-              >
-                {t("escalation.addNew")}
-              </Button>
-            )}
-          </div>
-        </div>
+          )}
+        </PageToolbar>
 
         {/* Table */}
         <div className="bg-[hsl(var(--card))] rounded-xl border border-[hsl(var(--border))] overflow-hidden shadow-sm">
@@ -890,20 +855,11 @@ export const EscalationConfigPage: React.FC = () => {
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-6">
-      {/* Page header */}
-      <div className="flex shrink-0 items-center gap-3">
-        <div className="p-2 rounded-lg bg-[hsl(var(--primary)/0.1)]">
-          <ShieldAlert className="w-5 h-5 text-[hsl(var(--primary))]" />
-        </div>
-        <div>
-          <h1 className="text-2xl font-bold text-[hsl(var(--foreground))]">
-            {t("escalation.managementTitle")}
-          </h1>
-          <p className="text-sm text-[hsl(var(--muted-foreground))] mt-0.5">
-            {t("escalation.managementDescription")}
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        className="shrink-0"
+        title={t("escalation.managementTitle")}
+        subtitle={t("escalation.managementDescription")}
+      />
 
       {/* Tabs */}
       <div className="shrink-0 border-b border-[hsl(var(--border))]">

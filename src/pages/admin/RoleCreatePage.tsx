@@ -3,7 +3,7 @@ import { CODE_FIELD_ENABLED } from "@/utils/fieldConfig";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Save, Check } from "lucide-react";
+import { Save, Check } from "lucide-react";
 import { toast } from "sonner";
 import { permissionApi, roleApi } from "../../api/admin";
 import type { RoleCreateRequest } from "../../types";
@@ -14,6 +14,7 @@ import {
   validateRequired,
 } from "@/utils/validations";
 import { useSettings } from "@/contexts/SettingsContext";
+import { PageHeader } from "@/components/common/PageHeader";
 
 interface RoleFormData {
   name: string;
@@ -152,23 +153,11 @@ export const RoleCreatePage: React.FC = () => {
   return (
     <div className="space-y-6 animate-fade-in">
       {/* Header */}
-      <div className="flex items-center gap-4">
-        <Link
-          to="/admin/roles"
-          className="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
-          aria-label={t("roles.backToRoles")}
-        >
-          <ArrowLeft className="w-4 h-4 rtl:-rotate-180" />
-        </Link>
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-            {t("roles.createRole")}
-          </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
-            {t("roles.addNewRole")}
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        back={{ to: "/admin/roles", label: t("roles.backToRoles") }}
+        title={t("roles.createRole")}
+        subtitle={t("roles.addNewRole")}
+      />
 
       <form onSubmit={handleSubmit} className="space-y-6" noValidate>
         {/* Basic info */}

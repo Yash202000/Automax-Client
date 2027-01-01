@@ -1,15 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 
-import {
-  Plus,
-  RefreshCw,
-  ToggleLeft,
-  ToggleRight,
-  Search,
-  Filter,
-  Edit2,
-  Trash2,
-} from "lucide-react";
+import { Plus, ToggleLeft, ToggleRight, Edit2, Trash2 } from "lucide-react";
 
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -30,7 +21,13 @@ import type { NotificationTemplate } from "@/types";
 import { toast } from "sonner";
 import { useDebounce } from "@/hooks/useDebounce";
 import { SEARCH_DEBOUNCE_MS, searchTermFor } from "@/constants/search";
-import { Input, Select } from "@/components/form";
+import { Select } from "@/components/form";
+import { PageHeader } from "@/components/common/PageHeader";
+import {
+  FilterToggle,
+  PageToolbar,
+  RefreshButton,
+} from "@/components/common/PageToolbar";
 
 const getErrorMessage = (error: unknown, fallback: string) => {
   const apiError = error as {
@@ -389,14 +386,13 @@ export default function TemplatesPage() {
     setSearchParams(params, { replace: true });
   }, [debouncedSearchInput, searchParams, setSearchParams]);
 
-  const hasActiveFilters = useMemo(() => {
-    return (
-      !!filters.search ||
-      !!filters.channel ||
-      !!filters.module_type ||
-      !!filters.action_type ||
-      filters.is_active !== undefined
-    );
+  const activeFilterCount = useMemo(() => {
+    return [
+      !!filters.channel,
+      !!filters.module_type,
+      !!filters.action_type,
+      filters.is_active !== undefined,
+    ].filter(Boolean).length;
   }, [filters]);
 
   const clearFilters = () => {
@@ -405,28 +401,10 @@ export default function TemplatesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold">
-            {t("notificationTemplates.title")}
-          </h1>
-
-          <p className="text-sm text-muted-foreground">
-            {t("notificationTemplates.subtitle")}
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <Button
-            size="xl"
-            variant="outline"
-            onClick={() => refetch()}
-            loading={isFetching}
-            icon={!isFetching ? <RefreshCw className="w-4 h-4" /> : undefined}
-          >
-            {t("notificationTemplates.refresh")}
-          </Button>
-
+      <PageHeader
+        title={t("notificationTemplates.title")}
+        subtitle={t("notificationTemplates.subtitle")}
+        actions={
           <Button
             size="xl"
             icon={<Plus className="w-4 h-4" />}
@@ -434,142 +412,129 @@ export default function TemplatesPage() {
           >
             {t("notificationTemplates.createButton")}
           </Button>
-        </div>
-      </div>
+        }
+      />
 
-      <div className="bg-[hsl(var(--card))] rounded-xl border border-[hsl(var(--border))] p-4 shadow-sm">
-        <div className="flex flex-col sm:flex-row gap-4">
-          <div className="relative flex-1">
-            <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-[hsl(var(--muted-foreground))] w-4 h-4" />
-            <Input
-              placeholder={t("notificationTemplates.searchPlaceholder")}
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-              className="pl-10"
-            />
-          </div>
+      <PageToolbar
+        search={searchInput}
+        onSearchChange={setSearchInput}
+        searchPlaceholder={t("notificationTemplates.searchPlaceholder")}
+        panel={
+          showFilters && (
+            <div className="space-y-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+                {/* Channel */}
+                <div>
+                  <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
+                    {t("notificationTemplates.form.channel")}
+                  </label>
 
-          <div className="flex items-center gap-2">
-            <Button
-              variant={showFilters ? "secondary" : "outline"}
-              size="lg"
-              icon={<Filter className="w-4 h-4" />}
-              onClick={() => setShowFilters(!showFilters)}
-            >
-              {t("notificationTemplates.filters")}
-              {hasActiveFilters && (
-                <span className="ml-1 w-2 h-2 rounded-full bg-[hsl(var(--primary))]" />
-              )}
-            </Button>
+                  <Select
+                    value={filters.channel || ""}
+                    onChange={(v) => handleFilterChange("channel", v || "")}
+                    size="default"
+                    options={[
+                      {
+                        value: "",
+                        label: t("notificationTemplates.allChannels"),
+                      },
+                      ...channelOptions.map((item) => ({
+                        value: String(item.value),
+                        label: item.label,
+                      })),
+                    ]}
+                  />
+                </div>
 
-            {hasActiveFilters && (
-              <Button
-                className="text-muted-foreground"
-                variant="ghost"
-                size="lg"
-                onClick={clearFilters}
-              >
-                {t("notificationTemplates.clearFilters")}
-              </Button>
-            )}
-          </div>
-        </div>
-      </div>
+                {/* Module */}
+                <div>
+                  <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
+                    {t("notificationTemplates.form.module")}
+                  </label>
 
-      {showFilters && (
-        <div className="bg-[hsl(var(--card))] rounded-xl border border-[hsl(var(--border))] shadow-sm overflow-hidden mt-4">
-          <div className="p-4">
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-              {/* Channel */}
-              <div>
-                <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
-                  {t("notificationTemplates.form.channel")}
-                </label>
+                  <Select
+                    value={filters.module_type || ""}
+                    onChange={(v) => handleFilterChange("module_type", v || "")}
+                    size="default"
+                    options={[
+                      {
+                        value: "",
+                        label: t("notificationTemplates.allModules"),
+                      },
+                      ...moduleOptions.map((item) => ({
+                        value: String(item.value),
+                        label: item.label,
+                      })),
+                    ]}
+                  />
+                </div>
 
-                <Select
-                  value={filters.channel || ""}
-                  onChange={(v) => handleFilterChange("channel", v || "")}
-                  size="default"
-                  options={[
-                    {
-                      value: "",
-                      label: t("notificationTemplates.allChannels"),
-                    },
-                    ...channelOptions.map((item) => ({
-                      value: String(item.value),
-                      label: item.label,
-                    })),
-                  ]}
-                />
-              </div>
+                {/* Action */}
+                <div>
+                  <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
+                    {t("notificationTemplates.form.action")}
+                  </label>
 
-              {/* Module */}
-              <div>
-                <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
-                  {t("notificationTemplates.form.module")}
-                </label>
-
-                <Select
-                  value={filters.module_type || ""}
-                  onChange={(v) => handleFilterChange("module_type", v || "")}
-                  size="default"
-                  options={[
-                    { value: "", label: t("notificationTemplates.allModules") },
-                    ...moduleOptions.map((item) => ({
-                      value: String(item.value),
-                      label: item.label,
-                    })),
-                  ]}
-                />
-              </div>
-
-              {/* Action */}
-              <div>
-                <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
-                  {t("notificationTemplates.form.action")}
-                </label>
-
-                <Select
-                  value={filters.action_type || ""}
-                  onChange={(v) => handleFilterChange("action_type", v || "")}
-                  size="default"
-                  options={[
-                    { value: "", label: t("notificationTemplates.allActions") },
-                    ...actionOptions.map((item) => ({
-                      value: String(item.value),
-                      label: item.label,
-                    })),
-                  ]}
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
-                  {t("notificationTemplates.form.status")}
-                </label>
-                <Select
-                  value={
-                    filters.is_active === undefined
-                      ? ""
-                      : String(filters.is_active)
-                  }
-                  onChange={(v) => handleFilterChange("is_active", v || "")}
-                  size="default"
-                  options={[
-                    {
-                      value: "",
-                      label: t("notificationTemplates.allStatuses"),
-                    },
-                    ...statusOptions.map((item) => ({
-                      value: item.value,
-                      label: item.label,
-                    })),
-                  ]}
-                />
+                  <Select
+                    value={filters.action_type || ""}
+                    onChange={(v) => handleFilterChange("action_type", v || "")}
+                    size="default"
+                    options={[
+                      {
+                        value: "",
+                        label: t("notificationTemplates.allActions"),
+                      },
+                      ...actionOptions.map((item) => ({
+                        value: String(item.value),
+                        label: item.label,
+                      })),
+                    ]}
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
+                    {t("notificationTemplates.form.status")}
+                  </label>
+                  <Select
+                    value={
+                      filters.is_active === undefined
+                        ? ""
+                        : String(filters.is_active)
+                    }
+                    onChange={(v) => handleFilterChange("is_active", v || "")}
+                    size="default"
+                    options={[
+                      {
+                        value: "",
+                        label: t("notificationTemplates.allStatuses"),
+                      },
+                      ...statusOptions.map((item) => ({
+                        value: item.value,
+                        label: item.label,
+                      })),
+                    ]}
+                  />
+                </div>
               </div>
             </div>
-          </div>
-        </div>
-      )}
+          )
+        }
+      >
+        <FilterToggle
+          open={showFilters}
+          activeCount={activeFilterCount}
+          onToggle={() => setShowFilters(!showFilters)}
+          onClear={clearFilters}
+          clearVisible={activeFilterCount > 0 || !!filters.search}
+          label={t("notificationTemplates.filters")}
+          clearLabel={t("notificationTemplates.clearFilters")}
+        />
+        <RefreshButton
+          onClick={() => refetch()}
+          loading={isFetching}
+          label={t("notificationTemplates.refresh")}
+        />
+      </PageToolbar>
 
       <DataTable<NotificationTemplate, SavedTemplateFilters>
         data={templates}

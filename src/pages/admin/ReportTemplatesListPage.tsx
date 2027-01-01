@@ -4,7 +4,6 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import {
   Plus,
-  Search,
   MoreVertical,
   Edit,
   Trash2,
@@ -29,6 +28,8 @@ import type {
   GenerateReportRequest,
 } from "../../types/reportTemplate";
 import { Button } from "@/ui/button";
+import { PageHeader } from "@/components/common/PageHeader";
+import { PageToolbar } from "@/components/common/PageToolbar";
 import { BrandingImageUpload } from "@/components/settings/BrandingImageUpload";
 import { settingsApi } from "@/api/settings";
 import { resolveLogoUrl } from "@/utils/publicUrl";
@@ -265,23 +266,20 @@ const ReportTemplatesListPage: React.FC = () => {
         </div>
       )}
 
-      {/* Header */}
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h1 className="text-2xl font-bold">{t("reports.templates")}</h1>
-          <p className="text-gray-500 mt-1">
-            {t("reports.createAndManageCustomizableReportTemplates")}
-          </p>
-        </div>
-        <Button
-          size="xl"
-          onClick={() => navigate("/reports/templates/new/edit")}
-          className="flex items-center gap-2 px-4 py-2"
-        >
-          <Plus className="h-5 w-5" />
-          {t("goals.templates.newTemplate")}
-        </Button>
-      </div>
+      <PageHeader
+        className="mb-6"
+        title={t("reports.templates")}
+        subtitle={t("reports.createAndManageCustomizableReportTemplates")}
+        actions={
+          <Button
+            size="xl"
+            onClick={() => navigate("/reports/templates/new/edit")}
+            icon={<Plus className="w-4 h-4" />}
+          >
+            {t("goals.templates.newTemplate")}
+          </Button>
+        }
+      />
 
       {/* Report Logos */}
       <div className="bg-card rounded-lg shadow mb-6 p-4">
@@ -304,24 +302,17 @@ const ReportTemplatesListPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Search */}
-      <div className="bg-card rounded-lg shadow mb-6">
-        <div className="p-4 border-b">
-          <div className="relative max-w-md">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setPage(1);
-              }}
-              placeholder={t("goals.templates.searchPlaceholder")}
-              className="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-            />
-          </div>
-        </div>
+      <PageToolbar
+        className="mb-6"
+        search={search}
+        onSearchChange={(value) => {
+          setSearch(value);
+          setPage(1);
+        }}
+        searchPlaceholder={t("goals.templates.searchPlaceholder")}
+      />
 
+      <div className="bg-card rounded-lg shadow mb-6">
         {/* Template List */}
         {isLoading ? (
           <div className="flex items-center justify-center py-12">

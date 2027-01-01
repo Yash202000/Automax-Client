@@ -21,6 +21,7 @@ import { useKpiCard } from "../../../hooks/useKpi";
 import { BAND_BAR_CLASS, BAND_TEXT_CLASS } from "../../../utils/kpiBand";
 import { KpiNoAccess } from "../../../components/kpi/KpiNoAccess";
 import { isKpiAccessDenied } from "../../../utils/kpiAccess";
+import { Button } from "@/ui/button";
 
 // Same maps used across the KPI dictionary/detail pages — reused here so the
 // card reads consistently with the rest of the module.
@@ -183,13 +184,14 @@ export const KpiCardPage: React.FC = () => {
           <ArrowLeft className="w-4 h-4 rtl:-rotate-180" />
           Back to KPI Detail
         </Link>
-        <button
+        <Button
+          variant="outline"
+          size="xl"
           onClick={handlePrint}
-          className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg border border-slate-300 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
+          icon={<Printer className="w-4 h-4" />}
         >
-          <Printer className="w-4 h-4" />
           Print / Save PDF
-        </button>
+        </Button>
       </div>
 
       {/* ── Card body: single-column document, not a dashboard ─────── */}

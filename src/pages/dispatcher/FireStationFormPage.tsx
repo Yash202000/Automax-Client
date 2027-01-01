@@ -3,14 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { format, startOfToday } from "date-fns";
-import {
-  ArrowLeft,
-  Building2,
-  ImagePlus,
-  MapPin,
-  Shapes,
-  Trash2,
-} from "lucide-react";
+import { Building2, ImagePlus, MapPin, Shapes, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import {
   iconApi,
@@ -33,6 +26,7 @@ import { Section } from "./UnitFormPage";
 import { DispatchIcon } from "./DispatchIcon";
 import { parseApiError } from "./apiError";
 import { Input, Select } from "@/components/form";
+import { PageHeader } from "@/components/common/PageHeader";
 
 const MAX_ICON_BYTES = 2 * 1024 * 1024;
 const ICON_TYPES = ["image/png", "image/jpeg", "image/svg+xml"];
@@ -307,23 +301,20 @@ const FireStationFormInner: React.FC<{
 
   return (
     <div className="space-y-6 max-w-5xl mx-auto">
-      <div className="flex items-center gap-3">
-        <button
-          onClick={goBack}
-          title={t(
+      <PageHeader
+        back={{
+          onClick: goBack,
+          label: t(
             "unitManagement.backToFireStations",
             "Back to fire stations",
-          )}
-          className="p-2 rounded-lg text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))] transition-colors"
-        >
-          <ArrowLeft className="w-5 h-5 rtl:-scale-x-100" />
-        </button>
-        <h1 className="text-2xl font-bold text-[hsl(var(--foreground))]">
-          {isEdit
+          ),
+        }}
+        title={
+          isEdit
             ? t("unitManagement.editFireStation", "Edit Fire Station")
-            : t("unitManagement.addFireStation", "Add Fire Station")}
-        </h1>
-      </div>
+            : t("unitManagement.addFireStation", "Add Fire Station")
+        }
+      />
 
       <Section
         icon={Building2}

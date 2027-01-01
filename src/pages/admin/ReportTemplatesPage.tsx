@@ -28,6 +28,8 @@ import { useAuthStore } from "@/stores/authStore";
 import i18n from "@/i18n";
 import { useConfirm } from "@/components/common/ConfirmProvider";
 import { EmptyState } from "@/components/common/EmptyState";
+import { PageHeader } from "@/components/common/PageHeader";
+import { PageToolbar } from "@/components/common/PageToolbar";
 
 const dataSourceInfo: Record<
   ReportDataSource,
@@ -165,9 +167,16 @@ export const ReportTemplatesPage: React.FC = () => {
     queryFn: () => reportApi.listTemplates(filterSource || undefined),
   });
 
+  const [search, setSearch] = useState("");
+  const searchTerm = search.trim().toLowerCase();
   const templates =
     templatesData?.data?.filter(
-      (template) => template.created_by?.id === user?.id || template.is_public,
+      (template) =>
+        (template.created_by?.id === user?.id || template.is_public) &&
+        (!searchTerm ||
+          [template.name, template.name_ar, template.description].some((v) =>
+            v?.toLowerCase().includes(searchTerm),
+          )),
     ) || [];
 
   // Delete mutation
@@ -329,38 +338,32 @@ export const ReportTemplatesPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-3 mb-1">
-            <div className="p-2 rounded-lg bg-linear-to-br from-primary to-accent">
-              <FileBarChart className="w-5 h-5 text-white" />
-            </div>
-            <h1 className="text-2xl font-bold text-[hsl(var(--foreground))]">
-              {t("reports.templates")}
-            </h1>
-          </div>
-          <p className="text-[hsl(var(--muted-foreground))] mt-1 ltr:ml-12 rtl:mr-12">
-            {t("reports.templatesSubtitle")}
-          </p>
-        </div>
-
-        {canCreateReport && (
-          <Button
-            size="xl"
-            onClick={() => navigate("/reports/builder")}
-            icon={<Plus className="w-4 h-4" />}
-          >
-            {t("reports.newReport")}
-          </Button>
-        )}
-      </div>
+      <PageHeader
+        title={t("reports.templates")}
+        subtitle={t("reports.templatesSubtitle")}
+        actions={
+          canCreateReport && (
+            <Button
+              size="xl"
+              onClick={() => navigate("/reports/builder")}
+              icon={<Plus className="w-4 h-4" />}
+            >
+              {t("reports.newReport")}
+            </Button>
+          )
+        }
+      />
 
       {/* Filters */}
-      <div className="flex items-center gap-3">
+      <PageToolbar
+        search={search}
+        onSearchChange={setSearch}
+        searchPlaceholder={t("reports.searchTemplates")}
+        clearable
+      >
         <Select
-          size="default"
-          className="w-56"
+          size="lg"
+          className="w-64"
           value={filterSource}
           onChange={(v) => {
             const value = v as ReportDataSource | "";
@@ -378,13 +381,7 @@ export const ReportTemplatesPage: React.FC = () => {
             })),
           ]}
         />
-
-        <span className="text-sm text-[hsl(var(--muted-foreground))]">
-          {templates.length !== 1
-            ? t("reports.templates_count", { count: templates.length })
-            : t("reports.template", { count: templates.length })}
-        </span>
-      </div>
+      </PageToolbar>
 
       {/* Templates grid */}
       {isLoading ? (

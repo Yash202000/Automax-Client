@@ -1,9 +1,7 @@
 import React, { useState, useEffect } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
-  ArrowLeft,
-  ClipboardCheck,
   Star,
   Calendar,
   User,
@@ -23,6 +21,7 @@ import type {
   ReviewAssignmentStatus,
 } from "../../types/review";
 import { EmptyState } from "@/components/common/EmptyState";
+import { PageHeader } from "@/components/common/PageHeader";
 
 // ── Helpers ────────────────────────────────────────────
 
@@ -175,54 +174,42 @@ export const ReviewAssignmentPage: React.FC = () => {
 
   return (
     <div className="animate-fade-in">
-      {/* Back link */}
-      <Link
-        to={
-          assignment.cycle
-            ? `/goals/reviews/${assignment.cycle_id}`
-            : "/goals/reviews"
+      <PageHeader
+        className="mb-6"
+        title={
+          assignment.cycle?.title ?? t("goals.reviews.assignment.titleFallback")
         }
-        className="inline-flex items-center gap-1.5 text-sm text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 mb-4 transition-colors"
-      >
-        <ArrowLeft size={16} className="rtl:-rotate-180" />
-        {t("goals.reviews.assignment.back")}
-      </Link>
-
-      {/* Header Card */}
-      <div className="rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 p-6 mb-6">
-        <div className="flex items-start justify-between">
-          <div className="flex items-center gap-3">
-            <div className="p-2.5 bg-violet-100 dark:bg-violet-900/40 rounded-xl">
-              <ClipboardCheck
-                size={22}
-                className="text-violet-600 dark:text-violet-400"
-              />
-            </div>
-            <div>
-              <h1 className="text-xl font-bold text-slate-900 dark:text-white">
-                {assignment.cycle?.title ??
-                  t("goals.reviews.assignment.titleFallback")}
-              </h1>
-              {assignment.cycle && (
-                <div className="flex items-center gap-1 mt-1 text-sm text-slate-500 dark:text-slate-400">
-                  <Calendar size={13} />
-                  <span className="tabular-nums">
-                    {formatDate(assignment.cycle.period_start)} –{" "}
-                    {formatDate(assignment.cycle.period_end)}
-                  </span>
-                </div>
-              )}
-            </div>
-          </div>
+        subtitle={
+          assignment.cycle && (
+            <span className="flex items-center gap-1 text-sm">
+              <Calendar size={13} />
+              <span className="tabular-nums">
+                {formatDate(assignment.cycle.period_start)} –{" "}
+                {formatDate(assignment.cycle.period_end)}
+              </span>
+            </span>
+          )
+        }
+        back={{
+          to: assignment.cycle
+            ? `/goals/reviews/${assignment.cycle_id}`
+            : "/goals/reviews",
+          label: t("goals.reviews.assignment.back"),
+          showLabel: true,
+        }}
+        titleExtra={
           <span
             className={`inline-flex px-3 py-1 rounded-full text-xs font-medium ${statusColor[assignment.status]}`}
           >
             {assignmentStatusLabel(assignment.status)}
           </span>
-        </div>
+        }
+      />
 
+      {/* People Card */}
+      <div className="rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 p-6 mb-6">
         {/* People */}
-        <div className="grid grid-cols-2 gap-4 mt-4 pt-4 border-t border-slate-200 dark:border-slate-700/60">
+        <div className="grid grid-cols-2 gap-4">
           <div>
             <p className="text-xs text-slate-400 dark:text-slate-500 mb-1">
               {t("goals.reviews.assignment.employee")}

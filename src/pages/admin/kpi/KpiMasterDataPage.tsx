@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 
 import { toast } from "sonner";
+import { PageHeader } from "@/components/common/PageHeader";
 import { KpiObjectivesTree } from "../../../components/kpi/KpiObjectivesTree";
 import {
   usePillars,
@@ -558,21 +559,10 @@ export const KpiMasterDataPage: React.FC = () => {
 
   return (
     <div className="space-y-6 animate-fade-in">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="p-2 rounded-lg bg-blue-500/10">
-            <Database className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-          </div>
-          <div>
-            <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-              {t("kpi.masterData.title")}
-            </h1>
-            <p className="text-sm text-slate-500 dark:text-slate-400">
-              {t("kpi.masterData.subtitle")}
-            </p>
-          </div>
-        </div>
-      </div>
+      <PageHeader
+        title={t("kpi.masterData.title")}
+        subtitle={t("kpi.masterData.subtitle")}
+      />
 
       <div className="flex gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800 w-fit overflow-x-auto scrollbar-hide">
         {isStandalone ? (

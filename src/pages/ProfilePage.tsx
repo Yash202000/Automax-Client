@@ -34,6 +34,7 @@ import { useAuthStore } from "../stores/authStore";
 import { authApi } from "../api/auth";
 import { getOtpSendErrorMessage, otpApi } from "../api/otp";
 import { Input } from "@/components/form";
+import { PageHeader } from "@/components/common/PageHeader";
 
 const profileSchema = z.object({
   username: z.string().min(3, "auth.usernameTooShort").max(50),
@@ -265,17 +266,7 @@ export const ProfilePage: React.FC = () => {
   return (
     <div className="max-w-6xl mx-auto space-y-6">
       {/* Page Header */}
-      <div className="">
-        <div className="flex items-center gap-4">
-          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-lg shadow-blue-500/30">
-            <User className="w-7 h-7 text-white" />
-          </div>
-          <div>
-            <h1 className="text-3xl font-bold ">{t("profile.title")}</h1>
-            <p className="mt-1 text-slate-600">{t("profile.subtitle")}</p>
-          </div>
-        </div>
-      </div>
+      <PageHeader title={t("profile.title")} subtitle={t("profile.subtitle")} />
 
       {/* Alerts */}
       {error && (

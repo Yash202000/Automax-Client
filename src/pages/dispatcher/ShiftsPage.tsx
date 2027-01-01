@@ -137,7 +137,6 @@ export const ShiftsPage: React.FC = () => {
     <>
       <TableShell
         entity="UNITS"
-        icon={Clock}
         title={t("sidebar.shifts", "Shifts")}
         subtitle={t(
           "unitManagement.shiftsSubtitle",

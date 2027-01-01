@@ -4,9 +4,7 @@ import { createPortal } from "react-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import {
-  Search,
   RefreshCw,
-  Filter,
   Activity,
   CheckCircle2,
   XCircle,
@@ -31,6 +29,12 @@ import { usePermissions } from "../../hooks/usePermissions";
 import { PERMISSIONS } from "../../constants/permissions";
 import type { ActionLog, ActionLogFilter, Role } from "../../types";
 import { cn } from "@/lib/utils";
+import { PageHeader } from "@/components/common/PageHeader";
+import {
+  PageToolbar,
+  FilterToggle,
+  RefreshButton,
+} from "@/components/common/PageToolbar";
 
 const actionColors: Record<string, string> = {
   create: "bg-[hsl(var(--success)/0.1)] text-[hsl(var(--success))]",
@@ -169,6 +173,14 @@ export const ActionLogsPage: React.FC = () => {
     filter.end_date ||
     filter.sort,
   );
+  const activeFilterCount = [
+    filter.action,
+    filter.role_ids?.length,
+    filter.module,
+    filter.status,
+    filter.start_date,
+    filter.end_date,
+  ].filter(Boolean).length;
 
   // const handleExport = async (format: 'csv' | 'excel') => {
   //   try {
@@ -382,32 +394,20 @@ export const ActionLogsPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Page Header */}
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-3 mb-1">
-            <div className="p-2 rounded-lg bg-[hsl(var(--primary)/0.1)]">
-              <Activity className="w-5 h-5 text-[hsl(var(--primary))]" />
-            </div>
-            <h1 className="text-2xl font-bold text-[hsl(var(--foreground))]">
-              {t("reports.dataSources.actionLogs")}
-            </h1>
-          </div>
-          <p className="text-[hsl(var(--muted-foreground))] mt-1 ml-12">
-            {t("actionLogs.trackAndMonitorAllUserActionsIn")}
-          </p>
-        </div>
-        <div className="flex items-center gap-3">
+      <PageHeader
+        title={t("reports.dataSources.actionLogs")}
+        subtitle={t("actionLogs.trackAndMonitorAllUserActionsIn")}
+        actions={
           <Button
             variant="outline"
-            size="lg"
+            size="xl"
             icon={<BarChart3 className="w-4 h-4" />}
             onClick={() => setShowStats(!showStats)}
           >
             {showStats ? t("actionLogs.hideStats") : t("actionLogs.showStats")}
           </Button>
-        </div>
-      </div>
+        }
+      />
 
       {/* Stats Panel */}
       {showStats && statsData?.data && (
@@ -476,204 +476,183 @@ export const ActionLogsPage: React.FC = () => {
       )}
 
       {/* Filters Bar */}
-      <div className="bg-[hsl(var(--card))] rounded-xl border border-[hsl(var(--border))] p-4 shadow-sm">
-        <div className="flex flex-col gap-4">
-          <div className="flex flex-col sm:flex-row gap-4">
-            <div className="relative flex-1">
-              <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-[hsl(var(--muted-foreground))] w-5 h-5" />
-              <input
-                type="text"
-                placeholder={t("actionLogs.searchByDescriptionOrIpAddress")}
-                value={filter.search || ""}
-                onChange={(e) =>
-                  setFilter({ ...filter, search: e.target.value, page: 1 })
-                }
-                className="w-full pl-12 pr-4 py-3 bg-[hsl(var(--muted)/0.5)] border border-[hsl(var(--border))] rounded-lg focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))] focus:bg-[hsl(var(--background))] transition-all text-sm text-[hsl(var(--foreground))] placeholder:text-[hsl(var(--muted-foreground))]"
-              />
-            </div>
-            <div className="flex items-center gap-2">
-              <Button
-                variant={showFilters ? "default" : "outline"}
-                size="lg"
-                icon={<Filter className="w-4 h-4" />}
-                onClick={() => setShowFilters(!showFilters)}
-              >
-                {t("common.filters")}
-                {hasActiveFilters && (
-                  <span className="ml-1 px-1.5 py-0.5 text-xs bg-[hsl(var(--primary-foreground))] text-[hsl(var(--primary))] rounded-full">
-                    !
-                  </span>
-                )}
-              </Button>
-              {hasActiveFilters && (
-                <Button
-                  className="text-muted-foreground"
-                  variant="ghost"
-                  size="lg"
-                  onClick={clearFilters}
-                >
-                  {t("common.clear")}
-                </Button>
-              )}
-              <Button
-                className="text-muted-foreground"
-                variant="ghost"
-                size="lg"
-                onClick={() => refetch()}
-                loading={isFetching}
-                icon={
-                  !isFetching ? <RefreshCw className="w-4 h-4" /> : undefined
-                }
-              >
-                {t("common.refresh")}
-              </Button>
-            </div>
-          </div>
+      <PageToolbar
+        search={filter.search || ""}
+        onSearchChange={(value) =>
+          setFilter({ ...filter, search: value, page: 1 })
+        }
+        searchPlaceholder={t("actionLogs.searchByDescriptionOrIpAddress")}
+        panel={
+          showFilters && (
+            <div className="space-y-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                {/* Module Filter */}
+                <div>
+                  <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
+                    {t("actionLogs.module")}
+                  </label>
+                  <Select
+                    size="default"
+                    value={filter.module || ""}
+                    onChange={(v) =>
+                      setFilter({ ...filter, module: v, page: 1 })
+                    }
+                    options={[
+                      { value: "", label: t("actionLogs.allModules") },
+                      ...(filterOptionsData?.data?.modules?.map((module) => ({
+                        value: module,
+                        label: module,
+                      })) ?? []),
+                    ]}
+                  />
+                </div>
 
-          {/* Expanded Filters */}
-          {showFilters && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-4 border-t border-[hsl(var(--border))]">
-              {/* Module Filter */}
-              <div>
-                <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
-                  {t("actionLogs.module")}
-                </label>
-                <Select
-                  size="default"
-                  value={filter.module || ""}
-                  onChange={(v) => setFilter({ ...filter, module: v, page: 1 })}
-                  options={[
-                    { value: "", label: t("actionLogs.allModules") },
-                    ...(filterOptionsData?.data?.modules?.map((module) => ({
-                      value: module,
-                      label: module,
-                    })) ?? []),
-                  ]}
-                />
-              </div>
+                {/* Action Filter */}
+                <div>
+                  <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
+                    {t("actionLogs.action")}
+                  </label>
+                  <Select
+                    size="default"
+                    value={filter.action || ""}
+                    onChange={(v) =>
+                      setFilter({ ...filter, action: v, page: 1 })
+                    }
+                    options={[
+                      { value: "", label: t("actionLogs.allActions") },
+                      ...(filterOptionsData?.data?.actions?.map((action) => ({
+                        value: action,
+                        label: action,
+                      })) ?? []),
+                    ]}
+                  />
+                </div>
 
-              {/* Action Filter */}
-              <div>
-                <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
-                  {t("actionLogs.action")}
-                </label>
-                <Select
-                  size="default"
-                  value={filter.action || ""}
-                  onChange={(v) => setFilter({ ...filter, action: v, page: 1 })}
-                  options={[
-                    { value: "", label: t("actionLogs.allActions") },
-                    ...(filterOptionsData?.data?.actions?.map((action) => ({
-                      value: action,
-                      label: action,
-                    })) ?? []),
-                  ]}
-                />
-              </div>
+                {/* Role Filter */}
+                <div>
+                  <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
+                    {t("actionLogs.role")}
+                  </label>
+                  <MultiSelect
+                    options={roles.map((role) => ({
+                      value: role.id,
+                      label: role.name,
+                    }))}
+                    value={filter.role_ids || []}
+                    onChange={(roleIds) =>
+                      setFilter({ ...filter, role_ids: roleIds, page: 1 })
+                    }
+                    placeholder={t("actionLogs.allRoles")}
+                    searchable
+                    showSelectAll
+                    showFooter
+                    maxTagCount={1}
+                    size="sm"
+                  />
+                </div>
 
-              {/* Role Filter */}
-              <div>
-                <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
-                  {t("actionLogs.role")}
-                </label>
-                <MultiSelect
-                  options={roles.map((role) => ({
-                    value: role.id,
-                    label: role.name,
-                  }))}
-                  value={filter.role_ids || []}
-                  onChange={(roleIds) =>
-                    setFilter({ ...filter, role_ids: roleIds, page: 1 })
-                  }
-                  placeholder={t("actionLogs.allRoles")}
-                  searchable
-                  showSelectAll
-                  showFooter
-                  maxTagCount={1}
-                  size="sm"
-                />
-              </div>
+                {/* Status Filter */}
+                <div>
+                  <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
+                    {t("common.status")}
+                  </label>
+                  <Select
+                    size="default"
+                    value={filter.status || ""}
+                    onChange={(v) =>
+                      setFilter({ ...filter, status: v, page: 1 })
+                    }
+                    options={[
+                      {
+                        value: "",
+                        label: t("goals.detail.evidence.allStatuses"),
+                      },
+                      { value: "success", label: t("common.success") },
+                      { value: "failed", label: t("common.failed") },
+                    ]}
+                  />
+                </div>
 
-              {/* Status Filter */}
-              <div>
-                <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
-                  {t("common.status")}
-                </label>
-                <Select
-                  size="default"
-                  value={filter.status || ""}
-                  onChange={(v) => setFilter({ ...filter, status: v, page: 1 })}
-                  options={[
-                    {
-                      value: "",
-                      label: t("goals.detail.evidence.allStatuses"),
-                    },
-                    { value: "success", label: t("common.success") },
-                    { value: "failed", label: t("common.failed") },
-                  ]}
-                />
-              </div>
+                {/* Start Date */}
+                <div>
+                  <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
+                    {t("goals.create.fields.startDate")}
+                  </label>
+                  <input
+                    type="date"
+                    value={filter.start_date || ""}
+                    onChange={(e) =>
+                      setFilter({
+                        ...filter,
+                        start_date: e.target.value,
+                        sort: e.target.value ? "asc" : filter.sort,
+                        page: 1,
+                      })
+                    }
+                    className="w-full px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))]"
+                  />
+                </div>
 
-              {/* Start Date */}
-              <div>
-                <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
-                  {t("goals.create.fields.startDate")}
-                </label>
-                <input
-                  type="date"
-                  value={filter.start_date || ""}
-                  onChange={(e) =>
-                    setFilter({
-                      ...filter,
-                      start_date: e.target.value,
-                      sort: e.target.value ? "asc" : filter.sort,
-                      page: 1,
-                    })
-                  }
-                  className="w-full px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))]"
-                />
-              </div>
+                {/* End Date */}
+                <div>
+                  <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
+                    {t("actionLogs.endDate")}
+                  </label>
+                  <input
+                    type="date"
+                    value={filter.end_date || ""}
+                    onChange={(e) =>
+                      setFilter({
+                        ...filter,
+                        end_date: e.target.value,
+                        page: 1,
+                      })
+                    }
+                    className="w-full px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))]"
+                  />
+                </div>
 
-              {/* End Date */}
-              <div>
-                <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
-                  {t("actionLogs.endDate")}
-                </label>
-                <input
-                  type="date"
-                  value={filter.end_date || ""}
-                  onChange={(e) =>
-                    setFilter({ ...filter, end_date: e.target.value, page: 1 })
-                  }
-                  className="w-full px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))]"
-                />
-              </div>
-
-              {/* Sort Order */}
-              <div>
-                <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
-                  {t("common.sort")}
-                </label>
-                <Select
-                  size="default"
-                  value={filter.sort || "desc"}
-                  onChange={(v) =>
-                    setFilter({
-                      ...filter,
-                      sort: v as "asc" | "desc",
-                      page: 1,
-                    })
-                  }
-                  options={[
-                    { value: "desc", label: t("common.newest") },
-                    { value: "asc", label: t("common.oldest") },
-                  ]}
-                />
+                {/* Sort Order */}
+                <div>
+                  <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
+                    {t("common.sort")}
+                  </label>
+                  <Select
+                    size="default"
+                    value={filter.sort || "desc"}
+                    onChange={(v) =>
+                      setFilter({
+                        ...filter,
+                        sort: v as "asc" | "desc",
+                        page: 1,
+                      })
+                    }
+                    options={[
+                      { value: "desc", label: t("common.newest") },
+                      { value: "asc", label: t("common.oldest") },
+                    ]}
+                  />
+                </div>
               </div>
             </div>
-          )}
-        </div>
-      </div>
+          )
+        }
+      >
+        <FilterToggle
+          open={showFilters}
+          activeCount={activeFilterCount}
+          onToggle={() => setShowFilters(!showFilters)}
+          onClear={clearFilters}
+          clearVisible={!!hasActiveFilters}
+          label={t("common.filters")}
+          clearLabel={t("common.clear")}
+        />
+        <RefreshButton
+          onClick={() => refetch()}
+          loading={isFetching}
+          label={t("common.refresh")}
+        />
+      </PageToolbar>
 
       {/* Action Logs Table */}
       <DataTable<ActionLog, ActionLogFilter>

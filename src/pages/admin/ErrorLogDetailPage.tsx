@@ -3,7 +3,6 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { ArrowLeft } from "lucide-react";
 import { Button } from "@/ui/button";
 import { Select } from "@/components/form";
 import { errorLogApi } from "../../api/errorLogs";
@@ -17,6 +16,7 @@ import {
   STATUSES,
 } from "../../constants/errorLog";
 import { EmptyState } from "@/components/common/EmptyState";
+import { PageHeader } from "@/components/common/PageHeader";
 
 const RelatedLink = (
   type?: string,
@@ -96,25 +96,21 @@ export const ErrorLogDetailPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-3">
-        <Button
-          className="text-muted-foreground"
-          variant="ghost"
-          size="lg"
-          icon={<ArrowLeft className="w-4 h-4 rtl:rotate-180" />}
-          onClick={() => navigate("/admin/error-logs")}
-        >
-          {t("common.back", "Back")}
-        </Button>
-        <h1 className="text-2xl font-bold text-[hsl(var(--foreground))]">
-          {log.error_code}
-        </h1>
-        <span
-          className={`px-2 py-1 rounded-full text-xs font-medium ${StatusColors[log.status] || ""}`}
-        >
-          {t(`errorLogs.statuses.${log.status}`, log.status)}
-        </span>
-      </div>
+      <PageHeader
+        back={{
+          onClick: () => navigate("/admin/error-logs"),
+          label: t("common.back", "Back"),
+          showLabel: true,
+        }}
+        title={log.error_code}
+        titleExtra={
+          <span
+            className={`px-2 py-1 rounded-full text-xs font-medium ${StatusColors[log.status] || ""}`}
+          >
+            {t(`errorLogs.statuses.${log.status}`, log.status)}
+          </span>
+        }
+      />
 
       {/* Details */}
       <div className="bg-[hsl(var(--card))] rounded-xl border border-[hsl(var(--border))] p-6 shadow-sm grid grid-cols-1 md:grid-cols-3 gap-6">

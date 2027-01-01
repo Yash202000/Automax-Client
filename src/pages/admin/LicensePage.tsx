@@ -26,6 +26,7 @@ import {
 import { usePermissions } from "../../hooks/usePermissions";
 import { PERMISSIONS } from "../../constants/permissions";
 import { EmptyState } from "@/components/common/EmptyState";
+import { PageHeader } from "@/components/common/PageHeader";
 
 const LICENSE_TYPE_COLORS: Record<string, string> = {
   trial: "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300",
@@ -186,12 +187,7 @@ export const LicensePage: React.FC = () => {
   if (isLoading) {
     return (
       <div className="animate-fade-in p-6">
-        <div className="flex items-center gap-3 mb-6">
-          <KeyRound className="w-6 h-6 text-slate-400" />
-          <h1 className="text-2xl font-bold text-slate-800 dark:text-slate-100">
-            {t("license.licenseManagement")}
-          </h1>
-        </div>
+        <PageHeader className="mb-6" title={t("license.licenseManagement")} />
         <div className="rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 p-8 text-center text-slate-500">
           {t("license.loadingLicenseInformation")}
         </div>
@@ -201,36 +197,33 @@ export const LicensePage: React.FC = () => {
 
   return (
     <div className="animate-fade-in p-6 space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <KeyRound className="w-6 h-6 text-indigo-500" />
-          <h1 className="text-2xl font-bold text-slate-800 dark:text-slate-100">
-            {t("license.licenseManagement")}
-          </h1>
-        </div>
-        {canManage && hasLicense && (
-          <div className="flex gap-2">
-            <Button
-              variant="outline"
-              size="lg"
-              onClick={() => setShowActivationForm(!showActivationForm)}
-            >
-              <RefreshCw className="w-4 h-4 mr-1.5" />
-              {t("license.replaceLicense")}
-            </Button>
-            <Button
-              variant="outline"
-              size="lg"
-              className="text-red-600 hover:text-red-700 border-red-200 hover:border-red-300"
-              onClick={() => setShowDeactivateConfirm(true)}
-            >
-              <Trash2 className="w-4 h-4 mr-1.5" />
-              {t("license.deactivate")}
-            </Button>
-          </div>
-        )}
-      </div>
+      <PageHeader
+        title={t("license.licenseManagement")}
+        actions={
+          canManage &&
+          hasLicense && (
+            <>
+              <Button
+                variant="outline"
+                size="xl"
+                icon={<RefreshCw className="w-4 h-4" />}
+                onClick={() => setShowActivationForm(!showActivationForm)}
+              >
+                {t("license.replaceLicense")}
+              </Button>
+              <Button
+                variant="outline"
+                size="xl"
+                icon={<Trash2 className="w-4 h-4" />}
+                className="text-red-600 hover:text-red-700 border-red-200 hover:border-red-300"
+                onClick={() => setShowDeactivateConfirm(true)}
+              >
+                {t("license.deactivate")}
+              </Button>
+            </>
+          )
+        }
+      />
 
       {/* Grace Period Warning Banner */}
       {license?.is_grace_period && (

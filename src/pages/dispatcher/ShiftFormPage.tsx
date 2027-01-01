@@ -2,7 +2,7 @@ import React, { useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { ArrowLeft, Clock, Calendar } from "lucide-react";
+import { Clock, Calendar } from "lucide-react";
 import { toast } from "sonner";
 import { shiftApi, type Shift, type ShiftInput } from "../../api/dispatcher";
 import { departmentApi } from "../../api/admin";
@@ -12,6 +12,7 @@ import type { TreeSelectNode } from "../../utils/treeUtils";
 import { Section } from "./UnitFormPage";
 import { parseApiError } from "./apiError";
 import { Input, Checkbox } from "@/components/form";
+import { PageHeader } from "@/components/common/PageHeader";
 
 const WEEK_DAYS = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"] as const;
 // Backend stores days_of_week in a 20-char column: 5 three-letter codes +
@@ -183,28 +184,21 @@ const ShiftFormPageInner: React.FC<{ id?: string; existing?: Shift }> = ({
 
   return (
     <div className="space-y-6 max-w-5xl mx-auto">
-      <div className="flex items-center gap-3">
-        <button
-          onClick={goBack}
-          title={t("unitManagement.backToShifts", "Back to shifts")}
-          className="p-2 rounded-lg text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))] transition-colors"
-        >
-          <ArrowLeft className="w-5 h-5" />
-        </button>
-        <div>
-          <h1 className="text-2xl font-bold text-[hsl(var(--foreground))]">
-            {isEdit
-              ? t("unitManagement.editShift", "Edit Shift")
-              : t("unitManagement.newShift", "New Shift")}
-          </h1>
-          <p className="text-sm text-[hsl(var(--muted-foreground))]">
-            {t(
-              "unitManagement.shiftFormSubtitle",
-              "Duty windows a driver can be scheduled on",
-            )}
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        back={{
+          onClick: goBack,
+          label: t("unitManagement.backToShifts", "Back to shifts"),
+        }}
+        title={
+          isEdit
+            ? t("unitManagement.editShift", "Edit Shift")
+            : t("unitManagement.newShift", "New Shift")
+        }
+        subtitle={t(
+          "unitManagement.shiftFormSubtitle",
+          "Duty windows a driver can be scheduled on",
+        )}
+      />
 
       <Section
         icon={Clock}

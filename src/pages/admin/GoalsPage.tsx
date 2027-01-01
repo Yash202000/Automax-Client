@@ -7,10 +7,8 @@ import {
   ChevronRight,
   AlertCircle,
   Target,
-  Download,
   FileSpreadsheet,
   FileText,
-  LayoutTemplate,
   Upload,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -34,6 +32,8 @@ import type { GoalFilter, Goal } from "../../types/goal";
 import { useGoalListWebSocket } from "../../lib/services/goalListWebSocket";
 import { isHiddenModulePath } from "../../constants/hiddenModules";
 import { ModuleLink } from "../../components/common/ModuleLink";
+import { PageHeader } from "@/components/common/PageHeader";
+import { Button } from "@/ui/button";
 
 function ExportDropdown({ filters }: { filters: GoalFilter }) {
   const { t } = useTranslation();
@@ -64,13 +64,9 @@ function ExportDropdown({ filters }: { filters: GoalFilter }) {
 
   return (
     <div className="relative" ref={ref}>
-      <button
-        onClick={() => setOpen(!open)}
-        className="inline-flex items-center gap-2 px-3 py-2 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-lg text-sm font-medium transition-colors"
-      >
-        <Download className="w-4 h-4" />
+      <Button variant="outline" size="xl" onClick={() => setOpen(!open)}>
         {t("goals.export")}
-      </button>
+      </Button>
       {open && (
         <div className="absolute end-0 mt-1 w-44 rounded-lg border border-slate-200 bg-white shadow-lg dark:border-slate-700 dark:bg-slate-800 z-50">
           <button
@@ -207,66 +203,52 @@ export const GoalsPage: React.FC = () => {
 
   return (
     <div className="space-y-6 animate-fade-in">
-      {/* Page Header */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="p-2 rounded-lg bg-blue-500/10">
-            <Target className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-                {isMyGoals ? t("goals.myGoalsTitle") : t("goals.title")}
-              </h1>
-              {!isLoading && (
-                <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold tabular-nums bg-blue-500/10 text-blue-700 dark:text-blue-300">
-                  {total}
-                </span>
-              )}
-            </div>
-            <p className="text-sm text-slate-500 dark:text-slate-400">
-              {isMyGoals ? t("goals.myGoalsSubtitle") : t("goals.subtitle")}
-            </p>
-          </div>
-        </div>
-        <div className="flex items-center gap-2">
-          <ModuleLink
-            to="/goals/templates"
-            className="inline-flex items-center gap-2 px-3 py-2 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-lg text-sm font-medium transition-colors"
-          >
-            <LayoutTemplate className="w-4 h-4" />
-            {t("goals.templates.title")}
-          </ModuleLink>
-          {canCreate && (
-            <button
-              onClick={() => setShowImportModal(true)}
-              className="inline-flex items-center gap-2 px-3 py-2 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-lg text-sm font-medium transition-colors"
-            >
-              <Upload className="w-4 h-4" />
-              {t("goals.import")}
-            </button>
-          )}
-          {!isHiddenModulePath("/goals/metric-batches") && (
-            <button
-              onClick={() => setShowMetricImportModal(true)}
-              className="inline-flex items-center gap-2 px-3 py-2 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-lg text-sm font-medium transition-colors"
-            >
-              <FileSpreadsheet className="w-4 h-4" />
-              {t("goals.metricImport.title")}
-            </button>
-          )}
-          <ExportDropdown filters={effectiveFilters} />
-          {canCreate && (
-            <Link
-              to="/goals/new"
-              className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition-colors"
-            >
-              <Plus className="w-4 h-4" />
-              {t("goals.newGoal")}
-            </Link>
-          )}
-        </div>
-      </div>
+      <PageHeader
+        title={isMyGoals ? t("goals.myGoalsTitle") : t("goals.title")}
+        subtitle={isMyGoals ? t("goals.myGoalsSubtitle") : t("goals.subtitle")}
+        titleExtra={
+          !isLoading && (
+            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold tabular-nums bg-blue-500/10 text-blue-700 dark:text-blue-300">
+              {total}
+            </span>
+          )
+        }
+        actions={
+          <>
+            <Button asChild variant="outline" size="xl">
+              <ModuleLink to="/goals/templates">
+                {t("goals.templates.title")}
+              </ModuleLink>
+            </Button>
+            {canCreate && (
+              <Button
+                variant="outline"
+                size="xl"
+                onClick={() => setShowImportModal(true)}
+                icon={<Upload className="w-4 h-4" />}
+              >
+                {t("goals.import")}
+              </Button>
+            )}
+            {!isHiddenModulePath("/goals/metric-batches") && (
+              <Button
+                variant="outline"
+                size="xl"
+                onClick={() => setShowMetricImportModal(true)}
+                icon={<FileSpreadsheet className="w-4 h-4" />}
+              >
+                {t("goals.metricImport.title")}
+              </Button>
+            )}
+            <ExportDropdown filters={effectiveFilters} />
+            {canCreate && (
+              <Button asChild size="xl" icon={<Plus className="w-4 h-4" />}>
+                <Link to="/goals/new">{t("goals.newGoal")}</Link>
+              </Button>
+            )}
+          </>
+        }
+      />
 
       {/* Saved Views (filter presets stored in localStorage) */}
       <SavedViewsBar

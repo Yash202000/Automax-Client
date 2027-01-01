@@ -1,11 +1,12 @@
 import { useState, useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { GitBranch, Target, Filter } from "lucide-react";
+import { GitBranch } from "lucide-react";
 import { Select } from "@/components/form";
 import { useOKRTree } from "../../hooks/useGoalAnalytics";
 import { DepartmentNode } from "../../components/goals/OKRTreeNode";
 import type { OKRTreeFilter } from "../../types/goalAnalytics";
 import { EmptyState } from "@/components/common/EmptyState";
+import { PageHeader } from "@/components/common/PageHeader";
 
 export function OKRAlignmentPage() {
   const { t } = useTranslation();
@@ -29,30 +30,21 @@ export function OKRAlignmentPage() {
 
   return (
     <div className="animate-fade-in space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-            {t("goals.okr.title")}
-          </h1>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            {t("goals.okr.subtitle")}
-          </p>
-        </div>
-        {tree && (
-          <div className="flex items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
-            <Target className="w-4 h-4" />
-            <span className="tabular-nums">
+      <PageHeader
+        title={t("goals.okr.title")}
+        subtitle={t("goals.okr.subtitle")}
+        actions={
+          tree && (
+            <span className="text-sm text-slate-500 dark:text-slate-400 tabular-nums">
               {t("goals.okr.totalGoals", { count: tree.total_goals })}
             </span>
-          </div>
-        )}
-      </div>
+          )
+        }
+      />
 
       {/* Filters */}
       <div className="rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 p-4">
         <div className="flex items-center gap-2 mb-3">
-          <Filter className="w-4 h-4 text-slate-400" />
           <span className="text-sm font-medium text-slate-700 dark:text-slate-300">
             {t("goals.okr.filters")}
           </span>

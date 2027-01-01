@@ -3,7 +3,6 @@ import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   BarChart3,
-  Search,
   Plus,
   Trash2,
   Loader2,
@@ -24,6 +23,8 @@ import {
 import { kpiComposedApi } from "../../../api/kpi";
 import { Button } from "@/ui/button";
 import { Select } from "@/components/form";
+import { PageHeader } from "@/components/common/PageHeader";
+import { PageToolbar } from "@/components/common/PageToolbar";
 import {
   Modal,
   ModalHeader,
@@ -339,37 +340,25 @@ export const KpiBenchmarkPage: React.FC = () => {
 
   return (
     <div className="space-y-6 animate-fade-in">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="p-2 rounded-lg bg-blue-500/10">
-            <BarChart3 className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-          </div>
-          <div>
-            <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-              {t("kpi.benchmarks.title")}
-            </h1>
-            <p className="text-sm text-slate-500 dark:text-slate-400">
-              {t("kpi.benchmarks.subtitle")}
-            </p>
-          </div>
-        </div>
-        <Button size="xl" onClick={openCreateForm}>
-          <Plus className="w-4 h-4" />
-          {t("kpi.benchmarks.addBenchmark")}
-        </Button>
-      </div>
+      <PageHeader
+        title={t("kpi.benchmarks.title")}
+        subtitle={t("kpi.benchmarks.subtitle")}
+        actions={
+          <Button
+            size="xl"
+            onClick={openCreateForm}
+            icon={<Plus className="w-4 h-4" />}
+          >
+            {t("kpi.benchmarks.addBenchmark")}
+          </Button>
+        }
+      />
 
-      <div className="flex items-center gap-4 flex-wrap">
-        <div className="relative">
-          <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder={t("kpi.benchmarks.searchPlaceholder")}
-            className="ps-9 pe-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 w-64"
-          />
-        </div>
+      <PageToolbar
+        search={search}
+        onSearchChange={(value) => setSearch(value)}
+        searchPlaceholder={t("kpi.benchmarks.searchPlaceholder")}
+      >
         <Select
           value={zoneFilter}
           onChange={(v) => setZoneFilter(v)}
@@ -387,7 +376,7 @@ export const KpiBenchmarkPage: React.FC = () => {
           placeholder={t("kpi.targets.table.year")}
           className="px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 w-24"
         />
-      </div>
+      </PageToolbar>
 
       <div className="rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 overflow-hidden">
         {isLoading ? (

@@ -477,7 +477,7 @@ export const DispatcherLayout: React.FC = () => {
                 {t("dispatcher.title", "Dispatch and Registry")}
               </span>
               <span className="text-slate-300">/</span>
-              <span className="font-semibold text-muted-foreground">
+              <span className="font-semibold text-slate-700 dark:text-muted-foreground">
                 {t("sidebar.management")}
               </span>
             </div>

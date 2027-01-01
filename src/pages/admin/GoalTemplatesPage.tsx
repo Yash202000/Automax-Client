@@ -1,15 +1,6 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import {
-  Plus,
-  LayoutTemplate,
-  Search,
-  Pencil,
-  Trash2,
-  X,
-  ArrowLeft,
-} from "lucide-react";
+import { Plus, LayoutTemplate, Pencil, Trash2, X } from "lucide-react";
 import {
   useGoalTemplates,
   useCreateGoalTemplate,
@@ -32,6 +23,9 @@ import {
 } from "../../types/goal";
 import { Select } from "@/components/form";
 import { EmptyState } from "@/components/common/EmptyState";
+import { PageHeader } from "@/components/common/PageHeader";
+import { PageToolbar } from "@/components/common/PageToolbar";
+import { Button } from "@/ui/button";
 
 export const GoalTemplatesPage: React.FC = () => {
   const { t } = useTranslation();
@@ -81,48 +75,26 @@ export const GoalTemplatesPage: React.FC = () => {
 
   return (
     <div className="space-y-6 animate-fade-in">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <Link
-            to="/goals"
-            aria-label={t("goals.backToGoals")}
-            className="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
+      <PageHeader
+        title={t("goals.templates.title")}
+        subtitle={t("goals.templates.subtitle")}
+        back={{ to: "/goals", label: t("goals.backToGoals") }}
+        actions={
+          <Button
+            size="xl"
+            onClick={handleCreate}
+            icon={<Plus className="w-4 h-4" />}
           >
-            <ArrowLeft className="w-5 h-5 text-slate-500 rtl:-rotate-180" />
-          </Link>
-          <div className="p-2 rounded-lg bg-purple-500/10">
-            <LayoutTemplate className="w-5 h-5 text-purple-600 dark:text-purple-400" />
-          </div>
-          <div>
-            <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-              {t("goals.templates.title")}
-            </h1>
-            <p className="text-sm text-slate-500 dark:text-slate-400">
-              {t("goals.templates.subtitle")}
-            </p>
-          </div>
-        </div>
-        <button
-          onClick={handleCreate}
-          className="inline-flex items-center gap-2 px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg text-sm font-medium transition-colors"
-        >
-          <Plus className="w-4 h-4" />
-          {t("goals.templates.newTemplate")}
-        </button>
-      </div>
+            {t("goals.templates.newTemplate")}
+          </Button>
+        }
+      />
 
-      {/* Search */}
-      <div className="relative max-w-md">
-        <Search className="absolute ltr:left-3 rtl:right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-        <input
-          type="text"
-          placeholder={t("goals.templates.searchPlaceholder")}
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="w-full ltr:pl-10 ltr:pr-4 rtl:pr-10 rtl:pl-4 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 dark:text-white"
-        />
-      </div>
+      <PageToolbar
+        search={search}
+        onSearchChange={setSearch}
+        searchPlaceholder={t("goals.templates.searchPlaceholder")}
+      />
 
       {/* Table */}
       <div className="rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 overflow-hidden">

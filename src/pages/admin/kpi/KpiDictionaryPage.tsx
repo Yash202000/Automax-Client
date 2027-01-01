@@ -5,7 +5,6 @@ import { useTranslation } from "react-i18next";
 import {
   BookOpen,
   Plus,
-  Search,
   ChevronLeft,
   ChevronRight,
   AlertCircle,
@@ -17,7 +16,7 @@ import {
   Award,
   Pencil,
   Crosshair,
-  FileSpreadsheet,
+  Upload,
 } from "lucide-react";
 import {
   useStrategicKPIs,
@@ -27,6 +26,9 @@ import {
 } from "../../../hooks/useKpi";
 import { usePermissions } from "../../../hooks/usePermissions";
 import { Select } from "@/components/form";
+import { Button } from "@/ui/button";
+import { PageHeader } from "@/components/common/PageHeader";
+import { PageToolbar } from "@/components/common/PageToolbar";
 import type {
   PaginatedResponse,
   StrategicKPI,
@@ -178,102 +180,99 @@ export const KpiDictionaryPage: React.FC = () => {
 
   return (
     <div className="space-y-6 animate-fade-in">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="p-2 rounded-lg bg-blue-500/10">
-            <BookOpen className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-          </div>
-          <div>
-            <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-              {t("kpi.dictionary.title")}
-            </h1>
-            <p className="text-sm text-slate-500 dark:text-slate-400">
-              {t("kpi.dictionary.subtitle")}
-            </p>
-          </div>
-        </div>
-        <div className="flex items-center gap-2">
-          {KPI_BULK_IMPORT_ENABLED && canCreateKpi() && (
-            <>
-              <Link
-                to="/goals/kpi/dictionary/import"
-                className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg border border-slate-300 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
-              >
-                <FileSpreadsheet className="w-4 h-4" />
-                {t("kpi.dictionaryImport.button")}
-              </Link>
-              <Link
-                to="/goals/kpi/metrics/import"
-                className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg border border-slate-300 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
-              >
-                <FileSpreadsheet className="w-4 h-4" />
-                {t("kpi.metricsImport.button")}
-              </Link>
-            </>
-          )}
-          <div className="relative">
-            <button
-              onClick={() => setNewMenuOpen((prev) => !prev)}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium transition-colors"
-            >
-              <Plus className="w-4 h-4" />
-              {t("kpi.dictionary.newKpi")}
-              <ChevronDown className="w-4 h-4" />
-            </button>
-            {newMenuOpen && (
+      <PageHeader
+        title={t("kpi.dictionary.title")}
+        subtitle={t("kpi.dictionary.subtitle")}
+        actions={
+          <>
+            {KPI_BULK_IMPORT_ENABLED && canCreateKpi() && (
               <>
-                <div
-                  className="fixed inset-0 z-10"
-                  onClick={() => setNewMenuOpen(false)}
-                />
-                <div className="absolute end-0 mt-2 w-56 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-lg z-20 overflow-hidden">
-                  <Link
-                    to="/goals/kpi/dictionary/new"
-                    onClick={() => setNewMenuOpen(false)}
-                    className="flex items-center gap-3 px-4 py-3 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700/50 transition-colors"
-                  >
-                    <Target size={18} className="text-blue-500" />
-                    <div>
-                      <p className="font-medium">Strategic KPI</p>
-                      <p className="text-xs text-slate-400">
-                        Linked to strategic goals
-                      </p>
-                    </div>
+                <Button
+                  asChild
+                  variant="outline"
+                  size="xl"
+                  icon={<Upload className="w-4 h-4" />}
+                >
+                  <Link to="/goals/kpi/dictionary/import">
+                    {t("kpi.dictionaryImport.button")}
                   </Link>
-                  <Link
-                    to="/goals/kpi/dictionary/new/operational"
-                    onClick={() => setNewMenuOpen(false)}
-                    className="flex items-center gap-3 px-4 py-3 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700/50 transition-colors border-t border-slate-100 dark:border-slate-700"
-                  >
-                    <TrendingUp size={18} className="text-green-500" />
-                    <div>
-                      <p className="font-medium">Operational KPI</p>
-                      <p className="text-xs text-slate-400">
-                        Linked to processes
-                      </p>
-                    </div>
+                </Button>
+                <Button
+                  asChild
+                  variant="outline"
+                  size="xl"
+                  icon={<Upload className="w-4 h-4" />}
+                >
+                  <Link to="/goals/kpi/metrics/import">
+                    {t("kpi.metricsImport.button")}
                   </Link>
-                  <Link
-                    to="/goals/kpi/dictionary/new/award"
-                    onClick={() => setNewMenuOpen(false)}
-                    className="flex items-center gap-3 px-4 py-3 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700/50 transition-colors border-t border-slate-100 dark:border-slate-700"
-                  >
-                    <Award size={18} className="text-purple-500" />
-                    <div>
-                      <p className="font-medium">Award KPI</p>
-                      <p className="text-xs text-slate-400">
-                        Linked to award criteria
-                      </p>
-                    </div>
-                  </Link>
-                </div>
+                </Button>
               </>
             )}
-          </div>
-        </div>
-      </div>
+            <div className="relative">
+              <Button
+                size="xl"
+                onClick={() => setNewMenuOpen((prev) => !prev)}
+                icon={<Plus className="w-4 h-4" />}
+              >
+                {t("kpi.dictionary.newKpi")}
+                <ChevronDown className="w-4 h-4" />
+              </Button>
+              {newMenuOpen && (
+                <>
+                  <div
+                    className="fixed inset-0 z-10"
+                    onClick={() => setNewMenuOpen(false)}
+                  />
+                  <div className="absolute end-0 mt-2 w-56 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-lg z-20 overflow-hidden">
+                    <Link
+                      to="/goals/kpi/dictionary/new"
+                      onClick={() => setNewMenuOpen(false)}
+                      className="flex items-center gap-3 px-4 py-3 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700/50 transition-colors"
+                    >
+                      <Target size={18} className="text-blue-500" />
+                      <div>
+                        <p className="font-medium">Strategic KPI</p>
+                        <p className="text-xs text-slate-400">
+                          Linked to strategic goals
+                        </p>
+                      </div>
+                    </Link>
+                    <Link
+                      to="/goals/kpi/dictionary/new/operational"
+                      onClick={() => setNewMenuOpen(false)}
+                      className="flex items-center gap-3 px-4 py-3 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700/50 transition-colors border-t border-slate-100 dark:border-slate-700"
+                    >
+                      <TrendingUp size={18} className="text-green-500" />
+                      <div>
+                        <p className="font-medium">Operational KPI</p>
+                        <p className="text-xs text-slate-400">
+                          Linked to processes
+                        </p>
+                      </div>
+                    </Link>
+                    <Link
+                      to="/goals/kpi/dictionary/new/award"
+                      onClick={() => setNewMenuOpen(false)}
+                      className="flex items-center gap-3 px-4 py-3 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700/50 transition-colors border-t border-slate-100 dark:border-slate-700"
+                    >
+                      <Award size={18} className="text-purple-500" />
+                      <div>
+                        <p className="font-medium">Award KPI</p>
+                        <p className="text-xs text-slate-400">
+                          Linked to award criteria
+                        </p>
+                      </div>
+                    </Link>
+                  </div>
+                </>
+              )}
+            </div>
+          </>
+        }
+      />
 
-      {/* Tabs + Search + Filter */}
+      {/* Tabs */}
       <div className="flex items-center justify-between flex-wrap gap-4">
         <div className="flex gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800">
           {tabs.map((tab) => (
@@ -295,39 +294,35 @@ export const KpiDictionaryPage: React.FC = () => {
             </button>
           ))}
         </div>
-        <div className="flex items-center gap-3 flex-wrap">
-          <Select
-            value={statusFilter}
-            onChange={(v) => {
-              setStatusFilter(v);
-              setPage(1);
-            }}
-            size="default"
-            className="w-40"
-            options={[
-              { value: "", label: "All statuses" },
-              { value: "draft", label: "Draft" },
-              { value: "reviewed", label: "Reviewed" },
-              { value: "approved", label: "Approved" },
-              { value: "active", label: "Active" },
-              { value: "closed", label: "Closed" },
-            ]}
-          />
-          <div className="relative">
-            <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setPage(1);
-              }}
-              placeholder={t("kpi.dictionary.searchPlaceholder")}
-              className="ps-9 pe-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 w-64"
-            />
-          </div>
-        </div>
       </div>
+
+      {/* Search + Filter */}
+      <PageToolbar
+        search={search}
+        onSearchChange={(value) => {
+          setSearch(value);
+          setPage(1);
+        }}
+        searchPlaceholder={t("kpi.dictionary.searchPlaceholder")}
+      >
+        <Select
+          value={statusFilter}
+          onChange={(v) => {
+            setStatusFilter(v);
+            setPage(1);
+          }}
+          size="default"
+          className="w-40"
+          options={[
+            { value: "", label: "All statuses" },
+            { value: "draft", label: "Draft" },
+            { value: "reviewed", label: "Reviewed" },
+            { value: "approved", label: "Approved" },
+            { value: "active", label: "Active" },
+            { value: "closed", label: "Closed" },
+          ]}
+        />
+      </PageToolbar>
 
       {/* List */}
       <div className="rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 overflow-hidden">

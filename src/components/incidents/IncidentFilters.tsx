@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
-import { Search, Filter, Settings2, Check, X } from "lucide-react";
+import { Settings2, Check, X } from "lucide-react";
 import { Button } from "@/ui/button";
 import { MultiTreeSelect } from "../ui/MultiTreeSelect";
 import {
@@ -30,6 +30,7 @@ import usePermissions from "@/hooks/usePermissions";
 import { useDebounce } from "@/hooks/useDebounce";
 import { isNazahaClient } from "@/utils/nazaha";
 import { Input, Select } from "@/components/form";
+import { PageToolbar, FilterToggle } from "@/components/common/PageToolbar";
 
 // Column configuration (shared across pages)
 export interface ColumnConfig {
@@ -584,510 +585,530 @@ export const IncidentFilters: React.FC<IncidentFiltersProps> = ({
     window.APP_CONFIG?.CLIENT === "EPM940" ||
     import.meta.env.VITE_CLIENT === "EPM940";
 
-  return (
-    <div className="bg-[hsl(var(--card))] rounded-xl border border-[hsl(var(--border))] p-4 shadow-sm">
-      <div className="flex flex-col sm:flex-row gap-4">
-        <div className="relative flex-1">
-          <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-[hsl(var(--muted-foreground))] w-5 h-5" />
-          <input
-            type="text"
-            placeholder={
-              isNazahaClient
-                ? t("incidents.searchPlaceholderWithReporterName")
-                : t("incidents.searchPlaceholder")
-            }
-            value={filter.search || ""}
-            onChange={(e) =>
-              onFilterChange("search", e.target.value || undefined)
-            }
-            className="w-full pl-12 pr-4 py-3 bg-[hsl(var(--muted)/0.5)] border border-[hsl(var(--border))] rounded-lg focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))] focus:bg-[hsl(var(--background))] transition-all text-sm text-[hsl(var(--foreground))] placeholder:text-[hsl(var(--muted-foreground))]"
-          />
-        </div>
-        <div className="flex items-center gap-2">
-          <Button
-            variant={showFilters ? "secondary" : "outline"}
-            size="lg"
-            icon={<Filter className="w-4 h-4" />}
-            onClick={() => setShowFilters(!showFilters)}
+  const activeFilterCount = filterBadges.filter(
+    (badge) => badge.key !== "search",
+  ).length;
+
+  const filterBadgesRow = filterBadges.length > 0 && (
+    <div className="flex flex-wrap gap-2">
+      {filterBadges.map((badge) => (
+        <span
+          key={badge.key}
+          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs bg-[hsl(var(--muted))] text-[hsl(var(--foreground))] border border-[hsl(var(--border))]"
+        >
+          {badge.label}
+          <button
+            type="button"
+            onClick={badge.onClear}
+            className="hover:opacity-70 transition-opacity"
+            aria-label={t("common.clear")}
           >
-            {t("common.filters")}
-            {hasActiveFilters && (
-              <span className="ml-1 w-2 h-2 rounded-full bg-[hsl(var(--primary))]" />
-            )}
-          </Button>
-          {hasActiveFilters && (
-            <Button
-              className="text-muted-foreground"
-              variant="ghost"
-              size="lg"
-              onClick={onClearFilters}
-            >
-              {t("common.clear")}
-            </Button>
-          )}
-          {/* Column Configuration */}
-          {showColumnConfig && columns && onToggleColumn && onResetColumns && (
-            <div className="relative" ref={columnConfigRef}>
-              <Button
-                variant={showColumnDropdown ? "secondary" : "outline"}
-                size="lg"
-                icon={<Settings2 className="w-4 h-4" />}
-                onClick={() => setShowColumnDropdown(!showColumnDropdown)}
-              >
-                {t("common.columns")}
-                <span className="ms-1 text-xs text-[hsl(var(--muted-foreground))]">
-                  ({visibleColumnCount})
-                </span>
-              </Button>
-              {showColumnDropdown && (
-                <div className="absolute end-0 top-full mt-2 w-56 bg-[hsl(var(--card))] rounded-xl border border-[hsl(var(--border))] shadow-xl z-50 overflow-hidden">
-                  <div className="px-4 py-3 border-b border-[hsl(var(--border))] bg-[hsl(var(--muted)/0.3)]">
-                    <p className="text-sm font-semibold text-[hsl(var(--foreground))]">
-                      {t("common.configureColumns")}
-                    </p>
-                    <p className="text-xs text-[hsl(var(--muted-foreground))] mt-0.5">
-                      {t("common.toggleColumnVisibility")}
-                    </p>
-                  </div>
-                  <div className="py-2 max-h-64 overflow-y-auto">
-                    {columns.map((col) => (
-                      <button
-                        key={col.id}
-                        onClick={() => onToggleColumn(col.id)}
-                        disabled={col.required}
-                        className={cn(
-                          "w-full flex items-center gap-3 px-4 py-2.5 text-sm transition-colors",
-                          col.required
-                            ? "opacity-50 cursor-not-allowed"
-                            : "hover:bg-[hsl(var(--muted)/0.5)]",
-                        )}
-                      >
-                        <div
-                          className={cn(
-                            "w-5 h-5 rounded-md border-2 flex items-center justify-center transition-all",
-                            col.visible
-                              ? "bg-[hsl(var(--primary))] border-[hsl(var(--primary))]"
-                              : "border-[hsl(var(--border))]",
-                          )}
-                        >
-                          {col.visible && (
-                            <Check className="w-3.5 h-3.5 text-white" />
-                          )}
-                        </div>
-                        <span
-                          className={cn(
-                            "flex-1 text-start",
-                            col.visible
-                              ? "text-[hsl(var(--foreground))]"
-                              : "text-[hsl(var(--muted-foreground))]",
-                          )}
-                        >
-                          {t(col.label)}
-                        </span>
-                        {col.required && (
-                          <span className="text-xs text-[hsl(var(--muted-foreground))]">
-                            {t("common.required")}
-                          </span>
-                        )}
-                      </button>
-                    ))}
-                  </div>
-                  <div className="px-4 py-3 border-t border-[hsl(var(--border))] bg-[hsl(var(--muted)/0.3)]">
-                    <button
-                      onClick={onResetColumns}
-                      className="text-xs text-[hsl(var(--primary))] hover:text-[hsl(var(--primary)/0.8)] font-medium"
-                    >
-                      {t("common.resetToDefaults")}
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Active Filter Badges */}
-      {filterBadges.length > 0 && (
-        <div className="flex flex-wrap gap-2 mt-3">
-          {filterBadges.map((badge) => (
-            <span
-              key={badge.key}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs bg-[hsl(var(--muted))] text-[hsl(var(--foreground))] border border-[hsl(var(--border))]"
-            >
-              {badge.label}
-              <button
-                type="button"
-                onClick={badge.onClear}
-                className="hover:opacity-70 transition-opacity"
-                aria-label={t("common.clear")}
-              >
-                <X className="w-3 h-3" />
-              </button>
-            </span>
-          ))}
-        </div>
-      )}
-
-      {/* Expanded Filters */}
-      {showFilters && (
-        <div className="mt-4 pt-4 border-t border-[hsl(var(--border))] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div>
-            <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
-              {t("common.workflow")}
-            </label>
-            <Select
-              value={filter.workflow_id || ""}
-              onChange={(v) => onFilterChange("workflow_id", v || undefined)}
-              options={[
-                { value: "", label: t("common.allWorkflows") },
-                ...(workflowsData?.data?.map((workflow: Workflow) => ({
-                  value: String(workflow.id),
-                  label: getLocalizedName(workflow),
-                })) ?? []),
-              ]}
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
-              {t("common.state")}
-            </label>
-            <Select
-              value={filter.current_state_id || ""}
-              onChange={(v) =>
-                onFilterChange("current_state_id", v || undefined)
-              }
-              disabled={disableStateFilter}
-              options={[
-                { value: "", label: t("common.allStates") },
-                ...filteredStates.map((state: WorkflowState) => ({
-                  value: String(state.id),
-                  label: getLocalizedName(state),
-                })),
-              ]}
-            />
-          </div>
-          {filter.current_state_id && searchParams && setSearchParams && (
-            <div>
-              <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
-                {t("incidents.transition")}
-              </label>
-
-              <Select
-                value={
-                  isTransitionsLoading
-                    ? ""
-                    : filter.converted_to_request
-                      ? "__converted_to_request__"
-                      : filter.transition_id || ""
-                }
-                onChange={(val) => {
-                  if (val === "__converted_to_request__") {
-                    const params = new URLSearchParams(searchParams);
-                    params.delete("transition_id");
-                    params.set("converted_to_request", "true");
-                    params.set("page", "1");
-                    setSearchParams(params);
-                  } else {
-                    const params = new URLSearchParams(searchParams);
-                    params.delete("converted_to_request");
-                    params.delete("transition_id");
-                    if (val) params.set("transition_id", val);
-                    params.set("page", "1");
-                    setSearchParams(params);
-                  }
-                }}
-                disabled={isTransitionsLoading}
-                placeholder={isTransitionsLoading ? "Loading..." : undefined}
-                options={
-                  isTransitionsLoading
-                    ? []
-                    : [
-                        { value: "", label: t("incidents.allTransitions") },
-                        ...(availableTransitions?.data?.map(
-                          (transition: any) => ({
-                            value: String(transition.id),
-                            label: getLocalizedName(transition),
-                          }),
-                        ) ?? []),
-                        {
-                          value: "__converted_to_request__",
-                          label: t(
-                            "incidents.convertToRequest",
-                            "Convert to Request",
-                          ),
-                        },
-                      ]
-                }
-              />
-            </div>
-          )}
-          {showAssigneeFilter && (
-            <div>
-              <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
-                {t("common.assignee")}
-              </label>
-              <Select
-                value={filter.assignee_id || ""}
-                onChange={(v) => onFilterChange("assignee_id", v || undefined)}
-                options={[
-                  { value: "", label: t("common.allAssignees") },
-                  ...(usersData?.data?.map((user: UserType) => ({
-                    value: String(user.id),
-                    label: user.first_name
-                      ? `${user.first_name} ${user.last_name || ""}`
-                      : user.username,
-                  })) ?? []),
-                ]}
-              />
-            </div>
-          )}
-          <MultiTreeSelect
-            data={departmentsData?.data || []}
-            selectedIds={filter.department_ids || []}
-            onSelectionChange={(ids) =>
-              onFilterChange("department_ids", ids.length ? ids : undefined)
-            }
-            label={t("common.department")}
-            placeholder={t("common.allDepartments")}
-            leafOnly={false}
-          />
-          <MultiTreeSelect
-            data={classificationsData?.data || []}
-            selectedIds={filter.classification_ids || []}
-            onSelectionChange={(ids) =>
-              onFilterChange("classification_ids", ids.length ? ids : undefined)
-            }
-            label={t("common.classification")}
-            placeholder={t("common.allClassifications")}
-            leafOnly={false}
-          />
-          <MultiTreeSelect
-            data={locationsData?.data || []}
-            selectedIds={filter.location_ids || []}
-            onSelectionChange={(ids) =>
-              onFilterChange("location_ids", ids.length ? ids : undefined)
-            }
-            label={
-              isNazahaClient
-                ? t("nazaha.processingBranch")
-                : t("common.location")
-            }
-            placeholder={
-              isNazahaClient
-                ? t("nazaha.allProcessingBranches")
-                : t("common.allLocations")
-            }
-            leafOnly={false}
-          />
-          <div>
-            <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
-              {t("common.priority", "Priority")}
-            </label>
-            <Select
-              value={String(filter.priority ?? "")}
-              onChange={(v) =>
-                onFilterChange("priority", v === "" ? undefined : Number(v))
-              }
-              options={[
-                {
-                  value: "",
-                  label: t("common.allPriorities", "All Priorities"),
-                },
-                { value: "1", label: t("priorities.critical", "Critical") },
-                { value: "2", label: t("priorities.high", "High") },
-                { value: "3", label: t("priorities.medium", "Medium") },
-                { value: "4", label: t("priorities.low", "Low") },
-                { value: "5", label: t("priorities.veryLow", "Very Low") },
-              ]}
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
-              {t("incidents.fromDate")}
-            </label>
-            <input
-              type="date"
-              value={filter.start_date || ""}
-              onChange={(e) =>
-                onFilterChange("start_date", e.target.value || undefined)
-              }
-              className="w-full px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))]"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
-              {t("incidents.toDate")}
-            </label>
-            <input
-              type="date"
-              value={filter.end_date || ""}
-              min={filter.start_date || undefined}
-              onChange={(e) =>
-                onFilterChange("end_date", e.target.value || undefined)
-              }
-              className="w-full px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))]"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
-              {t("common.slaStatus")}
-            </label>
-            <Select
-              value={
-                filter.sla_breached === undefined
-                  ? ""
-                  : filter.sla_breached.toString()
-              }
-              onChange={(v) =>
-                onFilterChange(
-                  "sla_breached",
-                  v === "" ? undefined : v === "true",
-                )
-              }
-              disabled={disableSlaFilter}
-              options={[
-                { value: "", label: t("common.all") },
-                { value: "true", label: t("common.breached") },
-                { value: "false", label: t("common.onTrack") },
-              ]}
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
-              {t("common.source")}
-            </label>
-            <Select
-              value={filter.source === undefined ? "" : filter.source}
-              onChange={(v) => onFilterChange("source", v)}
-              options={[
-                { value: "", label: t("common.allSources") },
-                ...(sourceOptions?.map((source) => ({
-                  value: source.value,
-                  label: source.label,
-                })) ?? []),
-              ]}
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
-              {t("incidents.cooperationStatus", "Cooperation Status")}
-            </label>
-            <Select
-              value={filter.cooperation_status || ""}
-              onChange={(v) =>
-                onFilterChange("cooperation_status", v || undefined)
-              }
-              options={[
-                { value: "", label: t("common.all", "All") },
-                {
-                  value: "cooperative",
-                  label: t(
-                    "incidents.cooperationStatus.cooperative",
-                    "Cooperative",
-                  ),
-                },
-                {
-                  value: "uncooperative",
-                  label: t(
-                    "incidents.cooperationStatus.uncooperative",
-                    "Uncooperative",
-                  ),
-                },
-              ]}
-            />
-          </div>
-          {hasReporterPhonePermission ? (
-            <div>
-              <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
-                {t("common.reporterPhone", "Reporter Phone")}
-              </label>
-              <Input
-                value={reporterPhoneInput}
-                type="tel"
-                onChange={(e) => {
-                  const value = e.target.value;
-                  setReporterPhoneInput(value);
-                  // const telValidation = /^\+?\d+$/;
-                  const telValidation = /^\+?\d*$/;
-                  if (value && !telValidation.test(value)) {
-                    setReporterPhoneError(
-                      t("common.invalidPhoneNumber", "invalid phone number"),
-                    );
-                  } else {
-                    setReporterPhoneError("");
-                  }
-                }}
-                placeholder={t("profile.phoneNumber", "Phone number")}
-                inputMode="tel"
-                className={cn(
-                  "w-full px-3 py-2 bg-[hsl(var(--background))] border rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2",
-                  reporterPhoneError
-                    ? "border-[hsl(var(--destructive))] focus:border-[hsl(var(--destructive))] focus:ring-[hsl(var(--destructive)/0.2)]"
-                    : "border-[hsl(var(--border))] focus:border-[hsl(var(--primary))] focus:ring-[hsl(var(--primary)/0.2)]",
-                )}
-              />
-              {reporterPhoneError && (
-                <p className="mt-1 text-xs text-[hsl(var(--destructive))]">
-                  {t("users.invalidPhone")}
-                </p>
-              )}
-            </div>
-          ) : null}
-          {isNazahaClient && hasReporterPhonePermission ? (
-            <div>
-              <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
-                {t("nazaha.callerNumber", "Caller Number")}
-              </label>
-              <Input
-                value={callerNumberInput}
-                type="tel"
-                onChange={(e) => {
-                  const value = e.target.value;
-                  setCallerNumberInput(value);
-                  if (value && !/^\+?\d*$/.test(value)) {
-                    setCallerNumberError(
-                      t("common.invalidPhoneNumber", "invalid phone number"),
-                    );
-                  } else {
-                    setCallerNumberError("");
-                  }
-                }}
-                placeholder={t("nazaha.callerNumber", "Caller Number")}
-                inputMode="tel"
-                className={cn(
-                  "w-full px-3 py-2 bg-[hsl(var(--background))] border rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2",
-                  callerNumberError
-                    ? "border-[hsl(var(--destructive))] focus:border-[hsl(var(--destructive))] focus:ring-[hsl(var(--destructive)/0.2)]"
-                    : "border-[hsl(var(--border))] focus:border-[hsl(var(--primary))] focus:ring-[hsl(var(--primary)/0.2)]",
-                )}
-              />
-              {callerNumberError && (
-                <p className="mt-1 text-xs text-[hsl(var(--destructive))]">
-                  {t("users.invalidPhone")}
-                </p>
-              )}
-            </div>
-          ) : null}
-          {isEPM940 ? (
-            <div>
-              <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
-                {t("incidents.momraRefNumLabel", "MOMRA Reference Number")}
-              </label>
-              <Input
-                value={momraRefNum}
-                onChange={(e) => setMomraRefNum(e.target.value)}
-                placeholder={t(
-                  "incidents.momraRefNumPlaceholder",
-                  "Enter MOMRA reference number",
-                )}
-                className="w-full px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))]"
-              />
-            </div>
-          ) : null}
-        </div>
-      )}
+            <X className="w-3 h-3" />
+          </button>
+        </span>
+      ))}
     </div>
+  );
+
+  return (
+    <PageToolbar
+      search={filter.search || ""}
+      onSearchChange={(value) => onFilterChange("search", value || undefined)}
+      searchPlaceholder={
+        isNazahaClient
+          ? t("incidents.searchPlaceholderWithReporterName")
+          : t("incidents.searchPlaceholder")
+      }
+      panel={
+        (filterBadges.length > 0 || showFilters) && (
+          <div className="space-y-5">
+            {/* Active Filter Badges */}
+            {filterBadgesRow}
+
+            {/* Expanded Filters */}
+            {showFilters && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div>
+                  <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
+                    {t("common.workflow")}
+                  </label>
+                  <Select
+                    value={filter.workflow_id || ""}
+                    onChange={(v) =>
+                      onFilterChange("workflow_id", v || undefined)
+                    }
+                    options={[
+                      { value: "", label: t("common.allWorkflows") },
+                      ...(workflowsData?.data?.map((workflow: Workflow) => ({
+                        value: String(workflow.id),
+                        label: getLocalizedName(workflow),
+                      })) ?? []),
+                    ]}
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
+                    {t("common.state")}
+                  </label>
+                  <Select
+                    value={filter.current_state_id || ""}
+                    onChange={(v) =>
+                      onFilterChange("current_state_id", v || undefined)
+                    }
+                    disabled={disableStateFilter}
+                    options={[
+                      { value: "", label: t("common.allStates") },
+                      ...filteredStates.map((state: WorkflowState) => ({
+                        value: String(state.id),
+                        label: getLocalizedName(state),
+                      })),
+                    ]}
+                  />
+                </div>
+                {filter.current_state_id && searchParams && setSearchParams && (
+                  <div>
+                    <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
+                      {t("incidents.transition")}
+                    </label>
+
+                    <Select
+                      value={
+                        isTransitionsLoading
+                          ? ""
+                          : filter.converted_to_request
+                            ? "__converted_to_request__"
+                            : filter.transition_id || ""
+                      }
+                      onChange={(val) => {
+                        if (val === "__converted_to_request__") {
+                          const params = new URLSearchParams(searchParams);
+                          params.delete("transition_id");
+                          params.set("converted_to_request", "true");
+                          params.set("page", "1");
+                          setSearchParams(params);
+                        } else {
+                          const params = new URLSearchParams(searchParams);
+                          params.delete("converted_to_request");
+                          params.delete("transition_id");
+                          if (val) params.set("transition_id", val);
+                          params.set("page", "1");
+                          setSearchParams(params);
+                        }
+                      }}
+                      disabled={isTransitionsLoading}
+                      placeholder={
+                        isTransitionsLoading ? "Loading..." : undefined
+                      }
+                      options={
+                        isTransitionsLoading
+                          ? []
+                          : [
+                              {
+                                value: "",
+                                label: t("incidents.allTransitions"),
+                              },
+                              ...(availableTransitions?.data?.map(
+                                (transition: any) => ({
+                                  value: String(transition.id),
+                                  label: getLocalizedName(transition),
+                                }),
+                              ) ?? []),
+                              {
+                                value: "__converted_to_request__",
+                                label: t(
+                                  "incidents.convertToRequest",
+                                  "Convert to Request",
+                                ),
+                              },
+                            ]
+                      }
+                    />
+                  </div>
+                )}
+                {showAssigneeFilter && (
+                  <div>
+                    <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
+                      {t("common.assignee")}
+                    </label>
+                    <Select
+                      value={filter.assignee_id || ""}
+                      onChange={(v) =>
+                        onFilterChange("assignee_id", v || undefined)
+                      }
+                      options={[
+                        { value: "", label: t("common.allAssignees") },
+                        ...(usersData?.data?.map((user: UserType) => ({
+                          value: String(user.id),
+                          label: user.first_name
+                            ? `${user.first_name} ${user.last_name || ""}`
+                            : user.username,
+                        })) ?? []),
+                      ]}
+                    />
+                  </div>
+                )}
+                <MultiTreeSelect
+                  data={departmentsData?.data || []}
+                  selectedIds={filter.department_ids || []}
+                  onSelectionChange={(ids) =>
+                    onFilterChange(
+                      "department_ids",
+                      ids.length ? ids : undefined,
+                    )
+                  }
+                  label={t("common.department")}
+                  placeholder={t("common.allDepartments")}
+                  leafOnly={false}
+                />
+                <MultiTreeSelect
+                  data={classificationsData?.data || []}
+                  selectedIds={filter.classification_ids || []}
+                  onSelectionChange={(ids) =>
+                    onFilterChange(
+                      "classification_ids",
+                      ids.length ? ids : undefined,
+                    )
+                  }
+                  label={t("common.classification")}
+                  placeholder={t("common.allClassifications")}
+                  leafOnly={false}
+                />
+                <MultiTreeSelect
+                  data={locationsData?.data || []}
+                  selectedIds={filter.location_ids || []}
+                  onSelectionChange={(ids) =>
+                    onFilterChange("location_ids", ids.length ? ids : undefined)
+                  }
+                  label={
+                    isNazahaClient
+                      ? t("nazaha.processingBranch")
+                      : t("common.location")
+                  }
+                  placeholder={
+                    isNazahaClient
+                      ? t("nazaha.allProcessingBranches")
+                      : t("common.allLocations")
+                  }
+                  leafOnly={false}
+                />
+                <div>
+                  <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
+                    {t("common.priority", "Priority")}
+                  </label>
+                  <Select
+                    value={String(filter.priority ?? "")}
+                    onChange={(v) =>
+                      onFilterChange(
+                        "priority",
+                        v === "" ? undefined : Number(v),
+                      )
+                    }
+                    options={[
+                      {
+                        value: "",
+                        label: t("common.allPriorities", "All Priorities"),
+                      },
+                      {
+                        value: "1",
+                        label: t("priorities.critical", "Critical"),
+                      },
+                      { value: "2", label: t("priorities.high", "High") },
+                      { value: "3", label: t("priorities.medium", "Medium") },
+                      { value: "4", label: t("priorities.low", "Low") },
+                      {
+                        value: "5",
+                        label: t("priorities.veryLow", "Very Low"),
+                      },
+                    ]}
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
+                    {t("incidents.fromDate")}
+                  </label>
+                  <input
+                    type="date"
+                    value={filter.start_date || ""}
+                    onChange={(e) =>
+                      onFilterChange("start_date", e.target.value || undefined)
+                    }
+                    className="w-full px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
+                    {t("incidents.toDate")}
+                  </label>
+                  <input
+                    type="date"
+                    value={filter.end_date || ""}
+                    min={filter.start_date || undefined}
+                    onChange={(e) =>
+                      onFilterChange("end_date", e.target.value || undefined)
+                    }
+                    className="w-full px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
+                    {t("common.slaStatus")}
+                  </label>
+                  <Select
+                    value={
+                      filter.sla_breached === undefined
+                        ? ""
+                        : filter.sla_breached.toString()
+                    }
+                    onChange={(v) =>
+                      onFilterChange(
+                        "sla_breached",
+                        v === "" ? undefined : v === "true",
+                      )
+                    }
+                    disabled={disableSlaFilter}
+                    options={[
+                      { value: "", label: t("common.all") },
+                      { value: "true", label: t("common.breached") },
+                      { value: "false", label: t("common.onTrack") },
+                    ]}
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
+                    {t("common.source")}
+                  </label>
+                  <Select
+                    value={filter.source === undefined ? "" : filter.source}
+                    onChange={(v) => onFilterChange("source", v)}
+                    options={[
+                      { value: "", label: t("common.allSources") },
+                      ...(sourceOptions?.map((source) => ({
+                        value: source.value,
+                        label: source.label,
+                      })) ?? []),
+                    ]}
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
+                    {t("incidents.cooperationStatus", "Cooperation Status")}
+                  </label>
+                  <Select
+                    value={filter.cooperation_status || ""}
+                    onChange={(v) =>
+                      onFilterChange("cooperation_status", v || undefined)
+                    }
+                    options={[
+                      { value: "", label: t("common.all", "All") },
+                      {
+                        value: "cooperative",
+                        label: t(
+                          "incidents.cooperationStatus.cooperative",
+                          "Cooperative",
+                        ),
+                      },
+                      {
+                        value: "uncooperative",
+                        label: t(
+                          "incidents.cooperationStatus.uncooperative",
+                          "Uncooperative",
+                        ),
+                      },
+                    ]}
+                  />
+                </div>
+                {hasReporterPhonePermission ? (
+                  <div>
+                    <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
+                      {t("common.reporterPhone", "Reporter Phone")}
+                    </label>
+                    <Input
+                      value={reporterPhoneInput}
+                      type="tel"
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        setReporterPhoneInput(value);
+                        // const telValidation = /^\+?\d+$/;
+                        const telValidation = /^\+?\d*$/;
+                        if (value && !telValidation.test(value)) {
+                          setReporterPhoneError(
+                            t(
+                              "common.invalidPhoneNumber",
+                              "invalid phone number",
+                            ),
+                          );
+                        } else {
+                          setReporterPhoneError("");
+                        }
+                      }}
+                      placeholder={t("profile.phoneNumber", "Phone number")}
+                      inputMode="tel"
+                      className={cn(
+                        "w-full px-3 py-2 bg-[hsl(var(--background))] border rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2",
+                        reporterPhoneError
+                          ? "border-[hsl(var(--destructive))] focus:border-[hsl(var(--destructive))] focus:ring-[hsl(var(--destructive)/0.2)]"
+                          : "border-[hsl(var(--border))] focus:border-[hsl(var(--primary))] focus:ring-[hsl(var(--primary)/0.2)]",
+                      )}
+                    />
+                    {reporterPhoneError && (
+                      <p className="mt-1 text-xs text-[hsl(var(--destructive))]">
+                        {t("users.invalidPhone")}
+                      </p>
+                    )}
+                  </div>
+                ) : null}
+                {isNazahaClient && hasReporterPhonePermission ? (
+                  <div>
+                    <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
+                      {t("nazaha.callerNumber", "Caller Number")}
+                    </label>
+                    <Input
+                      value={callerNumberInput}
+                      type="tel"
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        setCallerNumberInput(value);
+                        if (value && !/^\+?\d*$/.test(value)) {
+                          setCallerNumberError(
+                            t(
+                              "common.invalidPhoneNumber",
+                              "invalid phone number",
+                            ),
+                          );
+                        } else {
+                          setCallerNumberError("");
+                        }
+                      }}
+                      placeholder={t("nazaha.callerNumber", "Caller Number")}
+                      inputMode="tel"
+                      className={cn(
+                        "w-full px-3 py-2 bg-[hsl(var(--background))] border rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2",
+                        callerNumberError
+                          ? "border-[hsl(var(--destructive))] focus:border-[hsl(var(--destructive))] focus:ring-[hsl(var(--destructive)/0.2)]"
+                          : "border-[hsl(var(--border))] focus:border-[hsl(var(--primary))] focus:ring-[hsl(var(--primary)/0.2)]",
+                      )}
+                    />
+                    {callerNumberError && (
+                      <p className="mt-1 text-xs text-[hsl(var(--destructive))]">
+                        {t("users.invalidPhone")}
+                      </p>
+                    )}
+                  </div>
+                ) : null}
+                {isEPM940 ? (
+                  <div>
+                    <label className="block text-xs font-medium text-[hsl(var(--muted-foreground))] mb-1.5">
+                      {t(
+                        "incidents.momraRefNumLabel",
+                        "MOMRA Reference Number",
+                      )}
+                    </label>
+                    <Input
+                      value={momraRefNum}
+                      onChange={(e) => setMomraRefNum(e.target.value)}
+                      placeholder={t(
+                        "incidents.momraRefNumPlaceholder",
+                        "Enter MOMRA reference number",
+                      )}
+                      className="w-full px-3 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))]"
+                    />
+                  </div>
+                ) : null}
+              </div>
+            )}
+          </div>
+        )
+      }
+    >
+      <FilterToggle
+        open={showFilters}
+        activeCount={activeFilterCount}
+        onToggle={() => setShowFilters(!showFilters)}
+        onClear={onClearFilters}
+        clearVisible={hasActiveFilters}
+        label={t("common.filters")}
+        clearLabel={t("common.clear")}
+      />
+      {/* Column Configuration */}
+      {showColumnConfig && columns && onToggleColumn && onResetColumns && (
+        <div className="relative" ref={columnConfigRef}>
+          <Button
+            variant={showColumnDropdown ? "secondary" : "outline"}
+            size="lg"
+            icon={<Settings2 className="w-4 h-4" />}
+            onClick={() => setShowColumnDropdown(!showColumnDropdown)}
+          >
+            {t("common.columns")}
+            <span className="ms-1 text-xs text-[hsl(var(--muted-foreground))]">
+              ({visibleColumnCount})
+            </span>
+          </Button>
+          {showColumnDropdown && (
+            <div className="absolute end-0 top-full mt-2 w-56 bg-[hsl(var(--card))] rounded-xl border border-[hsl(var(--border))] shadow-xl z-50 overflow-hidden">
+              <div className="px-4 py-3 border-b border-[hsl(var(--border))] bg-[hsl(var(--muted)/0.3)]">
+                <p className="text-sm font-semibold text-[hsl(var(--foreground))]">
+                  {t("common.configureColumns")}
+                </p>
+                <p className="text-xs text-[hsl(var(--muted-foreground))] mt-0.5">
+                  {t("common.toggleColumnVisibility")}
+                </p>
+              </div>
+              <div className="py-2 max-h-64 overflow-y-auto">
+                {columns.map((col) => (
+                  <button
+                    key={col.id}
+                    onClick={() => onToggleColumn(col.id)}
+                    disabled={col.required}
+                    className={cn(
+                      "w-full flex items-center gap-3 px-4 py-2.5 text-sm transition-colors",
+                      col.required
+                        ? "opacity-50 cursor-not-allowed"
+                        : "hover:bg-[hsl(var(--muted)/0.5)]",
+                    )}
+                  >
+                    <div
+                      className={cn(
+                        "w-5 h-5 rounded-md border-2 flex items-center justify-center transition-all",
+                        col.visible
+                          ? "bg-[hsl(var(--primary))] border-[hsl(var(--primary))]"
+                          : "border-[hsl(var(--border))]",
+                      )}
+                    >
+                      {col.visible && (
+                        <Check className="w-3.5 h-3.5 text-white" />
+                      )}
+                    </div>
+                    <span
+                      className={cn(
+                        "flex-1 text-start",
+                        col.visible
+                          ? "text-[hsl(var(--foreground))]"
+                          : "text-[hsl(var(--muted-foreground))]",
+                      )}
+                    >
+                      {t(col.label)}
+                    </span>
+                    {col.required && (
+                      <span className="text-xs text-[hsl(var(--muted-foreground))]">
+                        {t("common.required")}
+                      </span>
+                    )}
+                  </button>
+                ))}
+              </div>
+              <div className="px-4 py-3 border-t border-[hsl(var(--border))] bg-[hsl(var(--muted)/0.3)]">
+                <button
+                  onClick={onResetColumns}
+                  className="text-xs text-[hsl(var(--primary))] hover:text-[hsl(var(--primary)/0.8)] font-medium"
+                >
+                  {t("common.resetToDefaults")}
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+    </PageToolbar>
   );
 };
 

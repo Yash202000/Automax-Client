@@ -3,8 +3,6 @@ import { useParams, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import {
-  ArrowLeft,
-  ClipboardCheck,
   Calendar,
   Building2,
   Users,
@@ -28,6 +26,8 @@ import type { ReviewAssignmentStatus } from "../../types/review";
 import { useConfirm } from "@/components/common/ConfirmProvider";
 import { Select } from "@/components/form";
 import { EmptyState } from "@/components/common/EmptyState";
+import { PageHeader } from "@/components/common/PageHeader";
+import { Button } from "@/ui/button";
 
 // ── Helpers ────────────────────────────────────────────
 
@@ -221,45 +221,61 @@ export const ReviewCycleDetailPage: React.FC = () => {
 
   return (
     <div className="animate-fade-in">
-      {/* Back link */}
-      <Link
-        to="/goals/reviews"
-        className="inline-flex items-center gap-1.5 text-sm text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 mb-4 transition-colors"
-      >
-        <ArrowLeft size={16} className="rtl:-rotate-180" />
-        {t("goals.reviews.detail.backToCycles")}
-      </Link>
-
-      {/* Cycle Header Card */}
-      <div className="rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 p-6 mb-6">
-        <div className="flex items-start justify-between">
-          <div className="flex items-center gap-3">
-            <div className="p-2.5 bg-violet-100 dark:bg-violet-900/40 rounded-xl">
-              <ClipboardCheck
-                size={22}
-                className="text-violet-600 dark:text-violet-400"
-              />
-            </div>
-            <div>
-              <h1 className="text-xl font-bold text-slate-900 dark:text-white">
-                {cycle.title}
-              </h1>
-              {cycle.description && (
-                <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-                  {cycle.description}
-                </p>
-              )}
-            </div>
-          </div>
+      <PageHeader
+        className="mb-6"
+        title={cycle.title}
+        subtitle={cycle.description || undefined}
+        back={{
+          to: "/goals/reviews",
+          label: t("goals.reviews.detail.backToCycles"),
+          showLabel: true,
+        }}
+        titleExtra={
           <span
             className={`inline-flex px-3 py-1 rounded-full text-xs font-medium ${cycleStatusColor[cycle.status]}`}
           >
             {cycleStatusLabel(cycle.status)}
           </span>
-        </div>
+        }
+        actions={
+          <>
+            {cycle.status === "draft" && (
+              <Button
+                size="xl"
+                onClick={() => activateCycle.mutate(cycle.id)}
+                icon={<Play className="w-4 h-4" />}
+              >
+                {t("goals.reviews.activate")}
+              </Button>
+            )}
+            {cycle.status === "active" && (
+              <Button
+                variant="success"
+                size="xl"
+                onClick={() => completeCycle.mutate(cycle.id)}
+                icon={<CheckCircle2 className="w-4 h-4" />}
+              >
+                {t("goals.reviews.detail.completeCycle")}
+              </Button>
+            )}
+            {(cycle.status === "draft" || cycle.status === "active") && (
+              <Button
+                variant="outline"
+                size="xl"
+                onClick={() => setShowAddModal(true)}
+                icon={<UserPlus className="w-4 h-4" />}
+              >
+                {t("goals.reviews.detail.addAssignment")}
+              </Button>
+            )}
+          </>
+        }
+      />
 
+      {/* Cycle Meta Card */}
+      <div className="rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 p-6 mb-6">
         {/* Meta row */}
-        <div className="flex items-center gap-6 mt-4 text-sm text-slate-600 dark:text-slate-300">
+        <div className="flex items-center gap-6 text-sm text-slate-600 dark:text-slate-300">
           <div className="flex items-center gap-1.5">
             <Calendar size={14} className="text-slate-400" />
             <span className="tabular-nums">
@@ -281,37 +297,6 @@ export const ReviewCycleDetailPage: React.FC = () => {
               })}
             </span>
           </div>
-        </div>
-
-        {/* Action buttons */}
-        <div className="flex items-center gap-2 mt-4 pt-4 border-t border-slate-200 dark:border-slate-700/60">
-          {cycle.status === "draft" && (
-            <button
-              onClick={() => activateCycle.mutate(cycle.id)}
-              className="flex items-center gap-2 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition-colors"
-            >
-              <Play size={14} />
-              {t("goals.reviews.activate")}
-            </button>
-          )}
-          {cycle.status === "active" && (
-            <button
-              onClick={() => completeCycle.mutate(cycle.id)}
-              className="flex items-center gap-2 px-3 py-1.5 bg-green-600 hover:bg-green-700 text-white text-sm font-medium rounded-lg transition-colors"
-            >
-              <CheckCircle2 size={14} />
-              {t("goals.reviews.detail.completeCycle")}
-            </button>
-          )}
-          {(cycle.status === "draft" || cycle.status === "active") && (
-            <button
-              onClick={() => setShowAddModal(true)}
-              className="flex items-center gap-2 px-3 py-1.5 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 text-sm font-medium rounded-lg transition-colors"
-            >
-              <UserPlus size={14} />
-              {t("goals.reviews.detail.addAssignment")}
-            </button>
-          )}
         </div>
       </div>
 

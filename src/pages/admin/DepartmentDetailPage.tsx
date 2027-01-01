@@ -45,6 +45,7 @@ import { usePermissions } from "../../hooks/usePermissions";
 import { PERMISSIONS } from "../../constants/permissions";
 import { toast } from "sonner";
 import { EmptyState } from "@/components/common/EmptyState";
+import { PageHeader } from "@/components/common/PageHeader";
 import { useDebounce } from "@/hooks/useDebounce";
 import {
   SEARCH_DEBOUNCE_MS,
@@ -444,71 +445,64 @@ export const DepartmentDetailPage: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Page Header */}
-      <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
-        <div>
-          <button
-            onClick={() => navigate("/admin/departments")}
-            className="flex items-center gap-2 text-sm text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] mb-3 transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            {t("departments.backToDepartments")}
-          </button>
-          <div className="flex items-center gap-4">
-            <div className="w-14 h-14 bg-gradient-to-br from-[hsl(var(--primary))] to-[hsl(var(--accent))] rounded-2xl flex items-center justify-center shadow-lg shadow-[hsl(var(--primary)/0.25)]">
-              <Building2 className="w-7 h-7 text-white" />
-            </div>
-            <div>
-              <div className="flex items-center gap-3 flex-wrap">
-                <h1 className="text-2xl font-bold text-[hsl(var(--foreground))]">
-                  {department.name}
-                </h1>
-                <span
-                  className={cn(
-                    "px-2.5 py-1 text-xs font-semibold rounded-full",
-                    department.is_active
-                      ? "bg-[hsl(var(--success)/0.1)] text-[hsl(var(--success))]"
-                      : "bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))]",
-                  )}
-                >
-                  {department.is_active
-                    ? t("departments.active")
-                    : t("departments.inactive")}
-                </span>
-                <span
-                  className={cn(
-                    "px-2.5 py-1 text-xs font-semibold rounded-full",
-                    deptType === "internal"
-                      ? "bg-[hsl(var(--primary)/0.1)] text-[hsl(var(--primary))]"
-                      : "bg-amber-100 text-amber-700",
-                  )}
-                >
-                  {deptType === "internal"
-                    ? t("departments.typeInternal")
-                    : t("departments.typeExternal")}
-                </span>
-              </div>
-              <p className="text-[hsl(var(--muted-foreground))] mt-1 font-mono text-sm">
-                {department.code}
-              </p>
-            </div>
-          </div>
-          {department.description && (
-            <p className="text-[hsl(var(--muted-foreground))] mt-3 ml-[4.5rem] max-w-xl">
-              {department.description}
-            </p>
-          )}
-        </div>
-        {canEditDepartment && (
-          <Button
-            size="xl"
-            variant="outline"
-            onClick={openEditModal}
-            icon={<Edit2 className="w-4 h-4" />}
-          >
-            {t("departments.editDepartment")}
-          </Button>
-        )}
-      </div>
+      <PageHeader
+        back={{
+          onClick: () => navigate("/admin/departments"),
+          label: t("departments.backToDepartments"),
+          showLabel: true,
+        }}
+        title={department.name}
+        titleExtra={
+          <>
+            <span
+              className={cn(
+                "px-2.5 py-1 text-xs font-semibold rounded-full",
+                department.is_active
+                  ? "bg-[hsl(var(--success)/0.1)] text-[hsl(var(--success))]"
+                  : "bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))]",
+              )}
+            >
+              {department.is_active
+                ? t("departments.active")
+                : t("departments.inactive")}
+            </span>
+            <span
+              className={cn(
+                "px-2.5 py-1 text-xs font-semibold rounded-full",
+                deptType === "internal"
+                  ? "bg-[hsl(var(--primary)/0.1)] text-[hsl(var(--primary))]"
+                  : "bg-amber-100 text-amber-700",
+              )}
+            >
+              {deptType === "internal"
+                ? t("departments.typeInternal")
+                : t("departments.typeExternal")}
+            </span>
+          </>
+        }
+        subtitle={
+          <>
+            <span className="block font-mono text-sm">{department.code}</span>
+            {department.description && (
+              <span className="block mt-2 max-w-xl">
+                {department.description}
+              </span>
+            )}
+          </>
+        }
+        actions={
+          canEditDepartment && (
+            <Button
+              size="xl"
+              variant="outline"
+              onClick={openEditModal}
+              icon={<Edit2 className="w-4 h-4" />}
+            >
+              {t("departments.editDepartment")}
+            </Button>
+          )
+        }
+      />
 
       {/* Stats Overview */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">

@@ -26,7 +26,6 @@ import {
   Mail,
   Search,
   Power,
-  MoreHorizontal,
 } from "lucide-react";
 import { loadExcelJS } from "@/utils/loadExcelJS";
 import { saveAs } from "file-saver";
@@ -54,6 +53,8 @@ import { usePermissions } from "../../hooks/usePermissions";
 import { PERMISSIONS } from "../../constants/permissions";
 import { toast } from "sonner";
 import { EmptyState } from "@/components/common/EmptyState";
+import { PageHeader } from "@/components/common/PageHeader";
+import { PageToolbar } from "@/components/common/PageToolbar";
 
 interface DepartmentFormData {
   name: string;
@@ -1173,46 +1174,15 @@ export const DepartmentsPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-3 mb-1">
-            <div className="p-2 rounded-lg bg-[hsl(var(--primary)/0.1)]">
-              <Building2 className="w-5 h-5 text-[hsl(var(--primary))]" />
-            </div>
-            <h2 className="text-2xl font-bold text-[hsl(var(--foreground))]">
-              {t("departments.title")}
-            </h2>
-          </div>
-          <p className="text-[hsl(var(--muted-foreground))] mt-1 ml-12">
-            {t("departments.subtitle")}
-          </p>
-        </div>
-      </div>
-
-      {/* Department Tree */}
-      <div className="bg-[hsl(var(--card))] rounded-xl border border-[hsl(var(--border))] overflow-hidden">
-        {/* Header with Add Root Button */}
-        <div className="px-6 py-4 bg-[hsl(var(--muted)/0.5)] border-b border-[hsl(var(--border))] flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-gradient-to-br from-[hsl(var(--primary))] to-[hsl(var(--accent))] rounded-xl flex items-center justify-center shadow-lg shadow-[hsl(var(--primary)/0.2)]">
-              <Building2 className="w-5 h-5 text-white" />
-            </div>
-            <div>
-              <h3 className="text-lg font-semibold text-[hsl(var(--foreground))]">
-                {t("departments.hierarchy")}
-              </h3>
-              <p className="text-sm text-[hsl(var(--muted-foreground))]">
-                {treeData?.data?.length || 0} {t("departments.rootDepartments")}
-              </p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
+      <PageHeader
+        title={t("departments.title")}
+        subtitle={t("departments.subtitle")}
+        actions={
+          <>
             <div className="relative">
               <Button
                 variant="outline"
-                size="lg"
-                icon={<MoreHorizontal className="w-4 h-4" />}
+                size="xl"
                 onClick={() => setIsActionsMenuOpen((v) => !v)}
               >
                 {t("common.moreActions", { defaultValue: "More Actions" })}
@@ -1275,35 +1245,44 @@ export const DepartmentsPage: React.FC = () => {
             </div>
             <Button
               variant="outline"
-              size="lg"
+              size="xl"
               icon={<Upload className="w-4 h-4" />}
               onClick={() => setIsImportModalOpen(true)}
             >
               {isImporting ? t("common.importing") : t("common.import")}
             </Button>
             {canCreateDepartment && (
-              <button
+              <Button
+                size="xl"
+                icon={<Plus className="w-4 h-4" />}
                 onClick={() => openCreateModal()}
-                className="flex items-center gap-2 px-4 py-2 bg-linear-to-r from-primary to-accent text-[hsl(var(--primary-foreground))] rounded-lg hover:bg-[hsl(var(--primary)/0.9)] transition-colors text-sm font-medium shadow-md shadow-[hsl(var(--primary)/0.25)]"
               >
-                <Plus className="w-4 h-4" />
                 {t("departments.addRootDepartment")}
-              </button>
+              </Button>
             )}
-          </div>
-        </div>
+          </>
+        }
+      />
 
-        {/* Search */}
-        <div className="px-6 py-3 border-b border-[hsl(var(--border))]">
-          <div className="relative">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[hsl(var(--muted-foreground))]" />
-            <input
-              type="text"
-              placeholder="Search..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 bg-[hsl(var(--background))] border border-[hsl(var(--border))] rounded-lg text-sm text-[hsl(var(--foreground))] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))] transition-all"
-            />
+      <PageToolbar
+        search={search}
+        onSearchChange={setSearch}
+        searchPlaceholder="Search..."
+      />
+
+      {/* Department Tree */}
+      <div className="bg-[hsl(var(--card))] rounded-xl border border-[hsl(var(--border))] overflow-hidden">
+        {/* Header with Add Root Button */}
+        <div className="px-6 py-4 bg-[hsl(var(--muted)/0.5)] border-b border-[hsl(var(--border))] flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div>
+              <h3 className="text-lg font-semibold text-[hsl(var(--foreground))]">
+                {t("departments.hierarchy")}
+              </h3>
+              <p className="text-sm text-[hsl(var(--muted-foreground))]">
+                {treeData?.data?.length || 0} {t("departments.rootDepartments")}
+              </p>
+            </div>
           </div>
         </div>
 

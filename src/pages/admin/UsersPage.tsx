@@ -8,7 +8,6 @@ import {
   Mail,
   Shield,
   Building2,
-  Filter,
   Download,
   RefreshCw,
   Plus,
@@ -66,6 +65,12 @@ import i18n from "@/i18n";
 import { ConfirmationModal } from "@/components/common/ConfirmationModal";
 import { useSettings } from "@/contexts/SettingsContext";
 import { EmptyState } from "@/components/common/EmptyState";
+import { PageHeader } from "@/components/common/PageHeader";
+import {
+  PageToolbar,
+  FilterToggle,
+  RefreshButton,
+} from "@/components/common/PageToolbar";
 import { useDebounce } from "@/hooks/useDebounce";
 import { SEARCH_DEBOUNCE_MS, searchTermFor } from "@/constants/search";
 
@@ -2100,396 +2105,349 @@ export const UsersPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Page Header */}
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-3 mb-1">
-            <div className="p-2 rounded-lg bg-[hsl(var(--primary)/0.1)]">
-              <UsersIcon className="w-5 h-5 text-[hsl(var(--primary))]" />
-            </div>
-            <h1 className="text-2xl font-bold text-[hsl(var(--foreground))]">
-              {t("users.title")}
-            </h1>
-          </div>
-          <p className="text-[hsl(var(--muted-foreground))] mt-1 ml-12">
-            {t("users.subtitle")}
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center justify-start lg:justify-end gap-3">
-          <div className="relative">
-            <Button
-              variant="outline"
-              size="lg"
-              icon={<MoreHorizontal className="w-4 h-4" />}
-              onClick={() => setIsActionsMenuOpen((v) => !v)}
-            >
-              {t("common.moreActions", { defaultValue: "More Actions" })}
-              {
-                <ChevronDown
-                  className={cn(
-                    "w-4 h-4 transition-transform",
-                    isActionsMenuOpen && "rotate-180",
-                  )}
-                />
-              }
-            </Button>
-            {isActionsMenuOpen && (
-              <>
-                <div
-                  className="fixed inset-0 z-[60]"
-                  onClick={() => setIsActionsMenuOpen(false)}
-                />
-                <div className="absolute right-0 rtl:right-auto rtl:left-0 mt-2 w-72 bg-[hsl(var(--card))] rounded-xl shadow-xl border border-[hsl(var(--border))] py-1.5 z-[70] animate-scale-in origin-top-right">
-                  <button
-                    onClick={() => {
-                      setIsActionsMenuOpen(false);
-                      handleExport();
-                    }}
-                    disabled={isExporting}
-                    className="flex items-center gap-3 w-full px-4 py-2.5 text-sm text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))] transition-colors disabled:opacity-50"
-                  >
-                    <FileSpreadsheet className="w-4 h-4" />
-                    {isExporting
-                      ? t("common.exporting")
-                      : t("common.exportExcel")}
-                  </button>
-                  <button
-                    onClick={() => {
-                      setIsActionsMenuOpen(false);
-                      handleExportJson();
-                    }}
-                    disabled={isExporting}
-                    className="flex items-center gap-3 w-full px-4 py-2.5 text-sm text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))] transition-colors disabled:opacity-50"
-                  >
-                    <Download className="w-4 h-4" />
-                    {isExporting
-                      ? t("common.exporting")
-                      : t("common.exportJson")}
-                  </button>
-                  <div className="my-1 border-t border-[hsl(var(--border))]" />
-                  <button
-                    onClick={() => {
-                      setIsActionsMenuOpen(false);
-                      handleDownloadTemplate();
-                    }}
-                    className="flex items-center gap-3 w-full px-4 py-2.5 text-sm text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))] transition-colors"
-                  >
-                    <FileSpreadsheet className="w-4 h-4" />
-                    {t("users.downloadTemplate", {
-                      defaultValue: "Download User Import Template",
-                    })}
-                  </button>
-                </div>
-              </>
-            )}
-          </div>
-          <Button
-            variant="outline"
-            size="lg"
-            icon={<Upload className="w-4 h-4" />}
-            onClick={() => setIsImportModalOpen(true)}
-          >
-            {t("common.import")}
-          </Button>
-          {canCreateUser && (
-            <Button
-              size="xl"
-              icon={<Plus className="w-4 h-4" />}
-              onClick={openCreateModal}
-            >
-              {t("users.addUser")}
-            </Button>
-          )}
-          {canCreateUser && adDirectoryEnabled && (
-            <Button
-              size="xl"
-              icon={<Building2 className="w-4 h-4" />}
-              onClick={async () => {
-                setIsADModalOpen(true);
-                setAdUsersLoading(true);
-                setAdSearchQuery("");
-                try {
-                  const res = await ldapApi.fetchUsers();
-                  if (res.success && res.data) {
-                    setAdUsers(res.data);
-                  }
-                } catch {
-                  toast.error("Failed to fetch Active Directory users");
-                } finally {
-                  setAdUsersLoading(false);
+      <PageHeader
+        title={t("users.title")}
+        subtitle={t("users.subtitle")}
+        actions={
+          <>
+            <div className="relative">
+              <Button
+                variant="outline"
+                size="xl"
+                onClick={() => setIsActionsMenuOpen((v) => !v)}
+              >
+                {t("common.moreActions", { defaultValue: "More Actions" })}
+                {
+                  <ChevronDown
+                    className={cn(
+                      "w-4 h-4 transition-transform",
+                      isActionsMenuOpen && "rotate-180",
+                    )}
+                  />
                 }
-              }}
+              </Button>
+              {isActionsMenuOpen && (
+                <>
+                  <div
+                    className="fixed inset-0 z-[60]"
+                    onClick={() => setIsActionsMenuOpen(false)}
+                  />
+                  <div className="absolute right-0 rtl:right-auto rtl:left-0 mt-2 w-72 bg-[hsl(var(--card))] rounded-xl shadow-xl border border-[hsl(var(--border))] py-1.5 z-[70] animate-scale-in origin-top-right">
+                    <button
+                      onClick={() => {
+                        setIsActionsMenuOpen(false);
+                        handleExport();
+                      }}
+                      disabled={isExporting}
+                      className="flex items-center gap-3 w-full px-4 py-2.5 text-sm text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))] transition-colors disabled:opacity-50"
+                    >
+                      <FileSpreadsheet className="w-4 h-4" />
+                      {isExporting
+                        ? t("common.exporting")
+                        : t("common.exportExcel")}
+                    </button>
+                    <button
+                      onClick={() => {
+                        setIsActionsMenuOpen(false);
+                        handleExportJson();
+                      }}
+                      disabled={isExporting}
+                      className="flex items-center gap-3 w-full px-4 py-2.5 text-sm text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))] transition-colors disabled:opacity-50"
+                    >
+                      <Download className="w-4 h-4" />
+                      {isExporting
+                        ? t("common.exporting")
+                        : t("common.exportJson")}
+                    </button>
+                    <div className="my-1 border-t border-[hsl(var(--border))]" />
+                    <button
+                      onClick={() => {
+                        setIsActionsMenuOpen(false);
+                        handleDownloadTemplate();
+                      }}
+                      className="flex items-center gap-3 w-full px-4 py-2.5 text-sm text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))] transition-colors"
+                    >
+                      <FileSpreadsheet className="w-4 h-4" />
+                      {t("users.downloadTemplate", {
+                        defaultValue: "Download User Import Template",
+                      })}
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
+            <Button
               variant="outline"
+              size="xl"
+              icon={<Upload className="w-4 h-4" />}
+              onClick={() => setIsImportModalOpen(true)}
             >
-              {t("users.AddAdUser")}
+              {t("common.import")}
             </Button>
-          )}
-        </div>
-      </div>
+            {canCreateUser && (
+              <Button
+                size="xl"
+                icon={<Plus className="w-4 h-4" />}
+                onClick={openCreateModal}
+              >
+                {t("users.addUser")}
+              </Button>
+            )}
+            {canCreateUser && adDirectoryEnabled && (
+              <Button
+                size="xl"
+                onClick={async () => {
+                  setIsADModalOpen(true);
+                  setAdUsersLoading(true);
+                  setAdSearchQuery("");
+                  try {
+                    const res = await ldapApi.fetchUsers();
+                    if (res.success && res.data) {
+                      setAdUsers(res.data);
+                    }
+                  } catch {
+                    toast.error("Failed to fetch Active Directory users");
+                  } finally {
+                    setAdUsersLoading(false);
+                  }
+                }}
+                variant="outline"
+              >
+                {t("users.AddAdUser")}
+              </Button>
+            )}
+          </>
+        }
+      />
 
       {/* Filters Bar */}
-      <div className="bg-[hsl(var(--card))] rounded-xl border border-[hsl(var(--border))] shadow-sm">
-        <div className="p-4 flex flex-col sm:flex-row gap-4">
-          <div className="relative flex-1">
-            <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-[hsl(var(--muted-foreground))] w-5 h-5" />
-            <input
-              type="text"
-              placeholder={t("users.searchPlaceholder")}
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setPage(1);
-              }}
-              className="w-full pl-12 pr-4 py-3 bg-[hsl(var(--muted)/0.5)] border border-[hsl(var(--border))] rounded-lg focus:outline-none focus:ring-2 focus:ring-[hsl(var(--primary)/0.2)] focus:border-[hsl(var(--primary))] focus:bg-[hsl(var(--background))] transition-all text-sm text-[hsl(var(--foreground))] placeholder:text-[hsl(var(--muted-foreground))]"
-            />
-          </div>
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => setIsFilterOpen((v) => !v)}
-              className={cn(
-                "inline-flex items-center gap-2 px-3 py-2 text-sm font-medium rounded-lg border transition-all",
-                isFilterOpen || activeFilterCount > 0
-                  ? "bg-[hsl(var(--primary)/0.1)] border-[hsl(var(--primary)/0.3)] text-[hsl(var(--primary))]"
-                  : "bg-transparent border-[hsl(var(--border))] text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]",
-              )}
-            >
-              <Filter className="w-4 h-4" />
-              {t("common.filter")}
-              {activeFilterCount > 0 && (
-                <span className="flex items-center justify-center w-5 h-5 text-xs font-bold bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] rounded-full">
-                  {activeFilterCount}
-                </span>
-              )}
-            </button>
-            {activeFilterCount > 0 && (
-              <button
-                onClick={clearAllFilters}
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-[hsl(var(--destructive))] hover:bg-[hsl(var(--destructive)/0.1)] rounded-lg border border-transparent transition-all"
-              >
-                <X className="w-3.5 h-3.5" />
-                {t("common.clear")}
-              </button>
-            )}
-            <Button
-              className="text-muted-foreground"
-              variant="ghost"
-              size="lg"
-              onClick={() => refetch()}
-              loading={isFetching}
-              icon={!isFetching ? <RefreshCw className="w-4 h-4" /> : undefined}
-            >
-              {t("common.refresh")}
-            </Button>
-          </div>
-        </div>
-
-        {/* Filter Panel */}
-        {isFilterOpen && (
-          <div className="border-t border-[hsl(var(--border))] p-5 space-y-5">
-            {/* Roles — flat chips */}
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <p className="text-xs font-semibold text-[hsl(var(--muted-foreground))] uppercase tracking-wider flex items-center gap-1.5">
-                  <Shield className="w-3.5 h-3.5" /> {t("users.roles")}
+      <PageToolbar
+        search={search}
+        onSearchChange={(value) => {
+          setSearch(value);
+          setPage(1);
+        }}
+        searchPlaceholder={t("users.searchPlaceholder")}
+        panel={
+          isFilterOpen && (
+            <div className="space-y-5">
+              {/* Roles — flat chips */}
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <p className="text-xs font-semibold text-[hsl(var(--muted-foreground))] uppercase tracking-wider flex items-center gap-1.5">
+                    {t("users.roles")}
+                    {filterRoleIds.length > 0 && (
+                      <span className="ml-1 px-1.5 py-0.5 text-xs font-bold bg-[hsl(var(--primary)/0.1)] text-[hsl(var(--primary))] rounded">
+                        {filterRoleIds.length}
+                      </span>
+                    )}
+                  </p>
                   {filterRoleIds.length > 0 && (
-                    <span className="ml-1 px-1.5 py-0.5 text-xs font-bold bg-[hsl(var(--primary)/0.1)] text-[hsl(var(--primary))] rounded">
-                      {filterRoleIds.length}
+                    <button
+                      onClick={() => {
+                        setFilterRoleIds([]);
+                        setPage(1);
+                      }}
+                      className="text-xs text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] transition-colors"
+                    >
+                      {t("common.clear")}
+                    </button>
+                  )}
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {rolesData?.data?.map((role: Role) => (
+                    <button
+                      key={role.id}
+                      onClick={() => toggleRoleId(role.id)}
+                      className={cn(
+                        "px-3 py-1.5 rounded-lg text-xs font-medium transition-all border",
+                        filterRoleIds.includes(role.id)
+                          ? "bg-[hsl(var(--primary)/0.1)] text-[hsl(var(--primary))] border-[hsl(var(--primary)/0.3)]"
+                          : "bg-[hsl(var(--muted)/0.5)] text-[hsl(var(--foreground))] border-[hsl(var(--border))] hover:bg-[hsl(var(--muted))]",
+                      )}
+                    >
+                      {filterRoleIds.includes(role.id) && (
+                        <Check className="inline w-3 h-3 mr-1" />
+                      )}
+                      {role.is_department_manager && (
+                        <Crown className="inline w-3 h-3 mr-1 text-indigo-500" />
+                      )}
+                      {role.name}
+                    </button>
+                  ))}
+                  {!rolesData?.data?.length && (
+                    <span className="text-xs text-[hsl(var(--muted-foreground))]">
+                      {t("users.noRolesAvailable")}
                     </span>
                   )}
-                </p>
-                {filterRoleIds.length > 0 && (
-                  <button
-                    onClick={() => {
-                      setFilterRoleIds([]);
-                      setPage(1);
-                    }}
-                    className="text-xs text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] transition-colors"
-                  >
-                    {t("common.clear")}
-                  </button>
-                )}
+                </div>
               </div>
-              <div className="flex flex-wrap gap-2">
-                {rolesData?.data?.map((role: Role) => (
-                  <button
-                    key={role.id}
-                    onClick={() => toggleRoleId(role.id)}
-                    className={cn(
-                      "px-3 py-1.5 rounded-lg text-xs font-medium transition-all border",
-                      filterRoleIds.includes(role.id)
-                        ? "bg-[hsl(var(--primary)/0.1)] text-[hsl(var(--primary))] border-[hsl(var(--primary)/0.3)]"
-                        : "bg-[hsl(var(--muted)/0.5)] text-[hsl(var(--foreground))] border-[hsl(var(--border))] hover:bg-[hsl(var(--muted))]",
-                    )}
-                  >
-                    {filterRoleIds.includes(role.id) && (
-                      <Check className="inline w-3 h-3 mr-1" />
-                    )}
-                    {role.is_department_manager && (
-                      <Crown className="inline w-3 h-3 mr-1 text-indigo-500" />
-                    )}
-                    {role.name}
-                  </button>
-                ))}
-                {!rolesData?.data?.length && (
-                  <span className="text-xs text-[hsl(var(--muted-foreground))]">
-                    {t("users.noRolesAvailable")}
-                  </span>
-                )}
-              </div>
-            </div>
 
-            {/* Tree selects — 3-column grid */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-              {/* Departments */}
-              <div className="flex flex-col gap-2">
-                <div className="flex items-center justify-between">
-                  <p className="text-xs font-semibold text-[hsl(var(--muted-foreground))] uppercase tracking-wider flex items-center gap-1.5">
-                    <Building2 className="w-3.5 h-3.5" />{" "}
-                    {t("users.department")}
+              {/* Tree selects — 3-column grid */}
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                {/* Departments */}
+                <div className="flex flex-col gap-2">
+                  <div className="flex items-center justify-between">
+                    <p className="text-xs font-semibold text-[hsl(var(--muted-foreground))] uppercase tracking-wider flex items-center gap-1.5">
+                      {t("users.department")}
+                      {filterDepartmentIds.length > 0 && (
+                        <span className="ml-1 px-1.5 py-0.5 text-xs font-bold bg-[hsl(var(--accent)/0.2)] text-[hsl(var(--accent-foreground))] rounded">
+                          {filterDepartmentIds.length}
+                        </span>
+                      )}
+                    </p>
                     {filterDepartmentIds.length > 0 && (
-                      <span className="ml-1 px-1.5 py-0.5 text-xs font-bold bg-[hsl(var(--accent)/0.2)] text-[hsl(var(--accent-foreground))] rounded">
-                        {filterDepartmentIds.length}
-                      </span>
+                      <button
+                        onClick={() => {
+                          setFilterDepartmentIds([]);
+                          setPage(1);
+                        }}
+                        className="text-xs text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] transition-colors"
+                      >
+                        {t("common.clear")}
+                      </button>
                     )}
-                  </p>
-                  {filterDepartmentIds.length > 0 && (
-                    <button
-                      onClick={() => {
-                        setFilterDepartmentIds([]);
+                  </div>
+
+                  <div className="relative">
+                    <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[hsl(var(--muted-foreground))]" />
+                    <input
+                      type="text"
+                      placeholder={t("incidents.searchDepartments")}
+                      value={deptSearch}
+                      onChange={(e) => setDeptSearch(e.target.value)}
+                      className="w-full pl-8 pr-3 py-1.5 text-xs bg-[hsl(var(--muted)/0.5)] border border-[hsl(var(--border))] rounded-lg focus:outline-none focus:ring-1 focus:ring-[hsl(var(--primary)/0.3)] focus:border-[hsl(var(--primary))] transition-all"
+                    />
+                  </div>
+                  <div>
+                    <HierarchicalTreeSelect
+                      data={filteredDepartmentsTree}
+                      selectedIds={filterDepartmentIds}
+                      onSelectionChange={(ids) => {
+                        setFilterDepartmentIds(ids);
                         setPage(1);
                       }}
-                      className="text-xs text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] transition-colors"
-                    >
-                      {t("common.clear")}
-                    </button>
-                  )}
+                      emptyMessage="No departments found"
+                      colorScheme="accent"
+                      maxHeight="220px"
+                    />
+                  </div>
                 </div>
 
-                <div className="relative">
-                  <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[hsl(var(--muted-foreground))]" />
-                  <input
-                    type="text"
-                    placeholder={t("incidents.searchDepartments")}
-                    value={deptSearch}
-                    onChange={(e) => setDeptSearch(e.target.value)}
-                    className="w-full pl-8 pr-3 py-1.5 text-xs bg-[hsl(var(--muted)/0.5)] border border-[hsl(var(--border))] rounded-lg focus:outline-none focus:ring-1 focus:ring-[hsl(var(--primary)/0.3)] focus:border-[hsl(var(--primary))] transition-all"
-                  />
-                </div>
-                <div>
-                  <HierarchicalTreeSelect
-                    data={filteredDepartmentsTree}
-                    selectedIds={filterDepartmentIds}
-                    onSelectionChange={(ids) => {
-                      setFilterDepartmentIds(ids);
-                      setPage(1);
-                    }}
-                    emptyMessage="No departments found"
-                    colorScheme="accent"
-                    maxHeight="220px"
-                  />
-                </div>
-              </div>
-
-              {/* Locations */}
-              <div className="flex flex-col gap-2">
-                <div className="flex items-center justify-between">
-                  <p className="text-xs font-semibold text-[hsl(var(--muted-foreground))] uppercase tracking-wider flex items-center gap-1.5">
-                    <MapPin className="w-3.5 h-3.5" /> {t("users.location")}
+                {/* Locations */}
+                <div className="flex flex-col gap-2">
+                  <div className="flex items-center justify-between">
+                    <p className="text-xs font-semibold text-[hsl(var(--muted-foreground))] uppercase tracking-wider flex items-center gap-1.5">
+                      {t("users.location")}
+                      {filterLocationIds.length > 0 && (
+                        <span className="ml-1 px-1.5 py-0.5 text-xs font-bold bg-[hsl(var(--success)/0.2)] text-[hsl(var(--success))] rounded">
+                          {filterLocationIds.length}
+                        </span>
+                      )}
+                    </p>
                     {filterLocationIds.length > 0 && (
-                      <span className="ml-1 px-1.5 py-0.5 text-xs font-bold bg-[hsl(var(--success)/0.2)] text-[hsl(var(--success))] rounded">
-                        {filterLocationIds.length}
-                      </span>
+                      <button
+                        onClick={() => {
+                          setFilterLocationIds([]);
+                          setPage(1);
+                        }}
+                        className="text-xs text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] transition-colors"
+                      >
+                        {t("common.clear")}
+                      </button>
                     )}
-                  </p>
-                  {filterLocationIds.length > 0 && (
-                    <button
-                      onClick={() => {
-                        setFilterLocationIds([]);
+                  </div>
+                  <div className="relative">
+                    <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[hsl(var(--muted-foreground))]" />
+                    <input
+                      type="text"
+                      placeholder={t("users.searchLocations")}
+                      value={locSearch}
+                      onChange={(e) => setLocSearch(e.target.value)}
+                      className="w-full pl-8 pr-3 py-1.5 text-xs bg-[hsl(var(--muted)/0.5)] border border-[hsl(var(--border))] rounded-lg focus:outline-none focus:ring-1 focus:ring-[hsl(var(--primary)/0.3)] focus:border-[hsl(var(--primary))] transition-all"
+                    />
+                  </div>
+                  <div>
+                    <HierarchicalTreeSelect
+                      data={filteredLocationsTree}
+                      selectedIds={filterLocationIds}
+                      onSelectionChange={(ids) => {
+                        setFilterLocationIds(ids);
                         setPage(1);
                       }}
-                      className="text-xs text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] transition-colors"
-                    >
-                      {t("common.clear")}
-                    </button>
-                  )}
+                      emptyMessage="No locations found"
+                      colorScheme="success"
+                      maxHeight="220px"
+                    />
+                  </div>
                 </div>
-                <div className="relative">
-                  <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[hsl(var(--muted-foreground))]" />
-                  <input
-                    type="text"
-                    placeholder={t("users.searchLocations")}
-                    value={locSearch}
-                    onChange={(e) => setLocSearch(e.target.value)}
-                    className="w-full pl-8 pr-3 py-1.5 text-xs bg-[hsl(var(--muted)/0.5)] border border-[hsl(var(--border))] rounded-lg focus:outline-none focus:ring-1 focus:ring-[hsl(var(--primary)/0.3)] focus:border-[hsl(var(--primary))] transition-all"
-                  />
-                </div>
-                <div>
-                  <HierarchicalTreeSelect
-                    data={filteredLocationsTree}
-                    selectedIds={filterLocationIds}
-                    onSelectionChange={(ids) => {
-                      setFilterLocationIds(ids);
-                      setPage(1);
-                    }}
-                    emptyMessage="No locations found"
-                    colorScheme="success"
-                    maxHeight="220px"
-                  />
-                </div>
-              </div>
 
-              {/* Classifications */}
-              <div className="flex flex-col gap-2">
-                <div className="flex items-center justify-between">
-                  <p className="text-xs font-semibold text-[hsl(var(--muted-foreground))] uppercase tracking-wider flex items-center gap-1.5">
-                    <FolderTree className="w-3.5 h-3.5" />{" "}
-                    {t("users.classifications")}
+                {/* Classifications */}
+                <div className="flex flex-col gap-2">
+                  <div className="flex items-center justify-between">
+                    <p className="text-xs font-semibold text-[hsl(var(--muted-foreground))] uppercase tracking-wider flex items-center gap-1.5">
+                      {t("users.classifications")}
+                      {filterClassificationIds.length > 0 && (
+                        <span className="ml-1 px-1.5 py-0.5 text-xs font-bold bg-[hsl(var(--warning)/0.2)] text-[hsl(var(--warning))] rounded">
+                          {filterClassificationIds.length}
+                        </span>
+                      )}
+                    </p>
                     {filterClassificationIds.length > 0 && (
-                      <span className="ml-1 px-1.5 py-0.5 text-xs font-bold bg-[hsl(var(--warning)/0.2)] text-[hsl(var(--warning))] rounded">
-                        {filterClassificationIds.length}
-                      </span>
+                      <button
+                        onClick={() => {
+                          setFilterClassificationIds([]);
+                          setPage(1);
+                        }}
+                        className="text-xs text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] transition-colors"
+                      >
+                        {t("common.clear")}
+                      </button>
                     )}
-                  </p>
-                  {filterClassificationIds.length > 0 && (
-                    <button
-                      onClick={() => {
-                        setFilterClassificationIds([]);
+                  </div>
+                  <div className="relative">
+                    <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[hsl(var(--muted-foreground))]" />
+                    <input
+                      type="text"
+                      placeholder={t("users.searchClassifications")}
+                      value={classSearch}
+                      onChange={(e) => setClassSearch(e.target.value)}
+                      className="w-full pl-8 pr-3 py-1.5 text-xs bg-[hsl(var(--muted)/0.5)] border border-[hsl(var(--border))] rounded-lg focus:outline-none focus:ring-1 focus:ring-[hsl(var(--primary)/0.3)] focus:border-[hsl(var(--primary))] transition-all"
+                    />
+                  </div>
+                  <div>
+                    <HierarchicalTreeSelect
+                      data={filteredClassificationsTree}
+                      selectedIds={filterClassificationIds}
+                      onSelectionChange={(ids) => {
+                        setFilterClassificationIds(ids);
                         setPage(1);
                       }}
-                      className="text-xs text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] transition-colors"
-                    >
-                      {t("common.clear")}
-                    </button>
-                  )}
-                </div>
-                <div className="relative">
-                  <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[hsl(var(--muted-foreground))]" />
-                  <input
-                    type="text"
-                    placeholder={t("users.searchClassifications")}
-                    value={classSearch}
-                    onChange={(e) => setClassSearch(e.target.value)}
-                    className="w-full pl-8 pr-3 py-1.5 text-xs bg-[hsl(var(--muted)/0.5)] border border-[hsl(var(--border))] rounded-lg focus:outline-none focus:ring-1 focus:ring-[hsl(var(--primary)/0.3)] focus:border-[hsl(var(--primary))] transition-all"
-                  />
-                </div>
-                <div>
-                  <HierarchicalTreeSelect
-                    data={filteredClassificationsTree}
-                    selectedIds={filterClassificationIds}
-                    onSelectionChange={(ids) => {
-                      setFilterClassificationIds(ids);
-                      setPage(1);
-                    }}
-                    emptyMessage="No classifications found"
-                    colorScheme="warning"
-                    maxHeight="220px"
-                  />
+                      emptyMessage="No classifications found"
+                      colorScheme="warning"
+                      maxHeight="220px"
+                    />
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-        )}
-      </div>
+          )
+        }
+      >
+        <FilterToggle
+          open={isFilterOpen}
+          activeCount={activeFilterCount}
+          onToggle={() => setIsFilterOpen((v) => !v)}
+          onClear={clearAllFilters}
+          label={t("common.filter")}
+          clearLabel={t("common.clear")}
+        />
+        <RefreshButton
+          onClick={() => refetch()}
+          loading={isFetching}
+          label={t("common.refresh")}
+        />
+      </PageToolbar>
 
       {/* Users Table */}
       <DataTable<User, UsersViewFilters>

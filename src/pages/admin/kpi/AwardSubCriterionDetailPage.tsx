@@ -3,7 +3,6 @@ import { useParams, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   ArrowLeft,
-  ClipboardCheck,
   BarChart3,
   Users,
   Paperclip,
@@ -27,6 +26,7 @@ import {
   RelatedEvidenceTable,
 } from "../../../components/kpi/TaxonomyRelatedTabs";
 import { statusColorMap } from "../../../utils/taxonomyRelated";
+import { PageHeader } from "@/components/common/PageHeader";
 
 type TabType = "overview" | "kpis" | "collaborators" | "evidence";
 
@@ -125,66 +125,56 @@ export const AwardSubCriterionDetailPage: React.FC = () => {
 
   return (
     <div className="space-y-6 animate-fade-in">
-      {backLink}
-
-      {/* ── Header ────────────────────────────────── */}
-      <div className="rounded-xl border border-slate-200 dark:border-slate-700/60 bg-white dark:bg-slate-800/80 p-6">
-        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
-          <div className="flex items-start gap-3 min-w-0">
-            <div className="p-2.5 rounded-lg bg-purple-500/10 shrink-0">
-              <ClipboardCheck className="w-5 h-5 text-purple-600 dark:text-purple-400" />
-            </div>
-            <div className="min-w-0">
-              <div className="flex items-center flex-wrap gap-2 mb-1">
-                <h1 className="text-xl font-bold text-slate-900 dark:text-white truncate">
-                  {subCriterion.name_en}
-                </h1>
-                <span
-                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium ${
-                    subCriterion.is_active
-                      ? statusColorMap.active
-                      : statusColorMap.inactive
-                  }`}
-                >
-                  {subCriterion.is_active ? (
-                    <CheckCircle2 className="w-3.5 h-3.5" />
-                  ) : (
-                    <XCircle className="w-3.5 h-3.5" />
-                  )}
-                  {subCriterion.is_active
-                    ? t("common.active")
-                    : t("common.inactive")}
+      <PageHeader
+        back={{
+          to: "/goals/kpi/master-data",
+          label: t("kpi.masterData.title", "Master Data"),
+          showLabel: true,
+        }}
+        title={subCriterion.name_en}
+        titleExtra={
+          <span
+            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium ${
+              subCriterion.is_active
+                ? statusColorMap.active
+                : statusColorMap.inactive
+            }`}
+          >
+            {subCriterion.is_active ? (
+              <CheckCircle2 className="w-3.5 h-3.5" />
+            ) : (
+              <XCircle className="w-3.5 h-3.5" />
+            )}
+            {subCriterion.is_active ? t("common.active") : t("common.inactive")}
+          </span>
+        }
+        subtitle={
+          <>
+            {subCriterion.name_ar && (
+              <span className="block text-sm" dir="rtl">
+                {subCriterion.name_ar}
+              </span>
+            )}
+            <span className="flex items-center flex-wrap gap-x-3 gap-y-1 text-xs text-slate-400 dark:text-slate-500 mt-1">
+              <span className="flex items-center gap-1 font-mono">
+                <Hash className="w-3 h-3" />
+                {t("kpi.masterData.subNo")} {subCriterion.sub_no}
+              </span>
+              {subCriterion.award_criterion && (
+                <span>
+                  {t("kpi.masterData.awardCriterion")}:{" "}
+                  <Link
+                    to={`/goals/kpi/master-data/award-criteria/${subCriterion.award_criterion.id}`}
+                    className="text-blue-600 dark:text-blue-400 hover:underline"
+                  >
+                    {subCriterion.award_criterion.name_en}
+                  </Link>
                 </span>
-              </div>
-              {subCriterion.name_ar && (
-                <p
-                  className="text-sm text-slate-500 dark:text-slate-400"
-                  dir="rtl"
-                >
-                  {subCriterion.name_ar}
-                </p>
               )}
-              <div className="flex items-center flex-wrap gap-x-3 gap-y-1 text-xs text-slate-400 dark:text-slate-500 mt-1">
-                <span className="flex items-center gap-1 font-mono">
-                  <Hash className="w-3 h-3" />
-                  {t("kpi.masterData.subNo")} {subCriterion.sub_no}
-                </span>
-                {subCriterion.award_criterion && (
-                  <span>
-                    {t("kpi.masterData.awardCriterion")}:{" "}
-                    <Link
-                      to={`/goals/kpi/master-data/award-criteria/${subCriterion.award_criterion.id}`}
-                      className="text-blue-600 dark:text-blue-400 hover:underline"
-                    >
-                      {subCriterion.award_criterion.name_en}
-                    </Link>
-                  </span>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+            </span>
+          </>
+        }
+      />
 
       {/* ── Tabs ──────────────────────────────────── */}
       <div className="border-b border-slate-200 dark:border-slate-700/60">
