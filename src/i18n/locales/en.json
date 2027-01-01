@@ -1492,6 +1492,7 @@
     "otpPlaceholder": "000000"
   },
   "admin": {
+    "feedback": "Feedback",
     "title": "Admin Panel",
     "dashboard": "Dashboard",
     "users": "Users",
