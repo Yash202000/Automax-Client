@@ -45,6 +45,7 @@ import { usePermissions } from "../../hooks/usePermissions";
 import { PERMISSIONS } from "../../constants/permissions";
 import { useAuthStore } from "@/stores/authStore";
 import { EmptyState } from "@/components/common/EmptyState";
+import { SatisfactionBadge } from "@/components/common/SatisfactionBadge";
 
 // Column configuration
 interface ColumnConfig {
@@ -914,6 +915,10 @@ export const ComplaintsPage: React.FC<ComplaintsPageProps> = ({ listType }) => {
                               -
                             </span>
                           )}
+                          <SatisfactionBadge
+                            flag={complaint.satisfaction_flag}
+                            className="mt-1 flex"
+                          />
                         </td>
                       )}
                       {isColumnVisible("assignee") && (
