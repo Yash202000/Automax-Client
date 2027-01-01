@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import {
@@ -31,6 +31,9 @@ export interface AttachmentCheckResult {
 export function useAttachmentPolicy(audience: AttachmentAudience) {
   const { t } = useTranslation();
   const [rejected, setRejected] = useState<RejectedAttachment[]>([]);
+  // Rejection reasons the logger can't recompute later.
+  const contentMismatchFiles = useRef(new WeakSet<File>());
+  const limitReachedFiles = useRef(new WeakSet<File>());
 
   // Refetched on every mount so admin changes apply without a reload.
   const { data: config, isPending: isLoadingRules } = useQuery({
@@ -57,6 +60,8 @@ export function useAttachmentPolicy(audience: AttachmentAudience) {
       let remaining = policy.maxFiles - existingCount;
 
       const getReason = async (file: File) => {
+        contentMismatchFiles.current.delete(file);
+        limitReachedFiles.current.delete(file);
         // Don't fall back to permissive defaults before the rules arrive.
         if (isLoadingRules) {
           return t(
@@ -83,6 +88,7 @@ export function useAttachmentPolicy(audience: AttachmentAudience) {
         if (
           !(await contentMatchesExtension(file, getFileExtension(file.name)))
         ) {
+          contentMismatchFiles.current.add(file);
           return t(
             "attachments.contentMismatch",
             "The file content does not match its extension. This file cannot be uploaded.",
@@ -96,6 +102,7 @@ export function useAttachmentPolicy(audience: AttachmentAudience) {
           });
         }
         if (remaining <= 0) {
+          limitReachedFiles.current.add(file);
           return t("attachments.limitReached", {
             max: policy.maxFiles,
             defaultValue: "Only {{max}} attachments are allowed.",
@@ -119,8 +126,8 @@ export function useAttachmentPolicy(audience: AttachmentAudience) {
   );
 
   /**
-   * Logs files rejected for type or size to the Error Log. Call after
-   * `filterFiles` with the same files. Not for citizen pages (no login).
+   * Logs rejected files to the Error Log. Call after `filterFiles` with the
+   * same files. Not for citizen pages (no login).
    */
   const logRejectedAttachments = useCallback(
     (files: File[], accepted: File[], relatedId?: string) => {
@@ -128,17 +135,35 @@ export function useAttachmentPolicy(audience: AttachmentAudience) {
       for (const file of files) {
         if (accepted.includes(file)) continue;
         const badType = !isExtensionAllowed(file.name, policy);
+        const contentMismatch =
+          !badType && contentMismatchFiles.current.has(file);
         const tooLarge = file.size > policy.maxSizeMB * 1024 * 1024;
-        if (!badType && !tooLarge) continue;
+        const limitReached =
+          !badType &&
+          !contentMismatch &&
+          !tooLarge &&
+          limitReachedFiles.current.has(file);
+        if (!badType && !contentMismatch && !tooLarge && !limitReached) {
+          continue;
+        }
         void errorLogApi.Report({
           module: "attachment",
           action: "Upload attachment",
-          error_type: badType ? "invalid_file" : "file_too_large",
+          error_type:
+            !badType && !contentMismatch && tooLarge
+              ? "file_too_large"
+              : "invalid_file",
           severity: "low",
           message: badType
             ? "Attachment file type is not allowed"
-            : "Attachment exceeds the maximum allowed size",
-          details: `size=${file.size} bytes, limit=${policy.maxSizeMB}MB, type=${file.type || "unknown"}`,
+            : contentMismatch
+              ? "Attachment content does not match its file extension"
+              : tooLarge
+                ? "Attachment exceeds the maximum allowed size"
+                : "Attachment limit reached",
+          details: limitReached
+            ? `size=${file.size} bytes, max_files=${policy.maxFiles}, type=${file.type || "unknown"}`
+            : `size=${file.size} bytes, limit=${policy.maxSizeMB}MB, type=${file.type || "unknown"}`,
           related_type: relatedId ? "incident" : undefined,
           related_id: relatedId,
           related_label: file.name,
